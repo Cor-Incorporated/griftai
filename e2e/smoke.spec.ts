@@ -12,6 +12,13 @@ test.describe('Landing page smoke tests', () => {
     await expect(page).toHaveTitle(/Grift/);
   });
 
+  test('proof section shows the public repository validation figures', async ({ page }) => {
+    const proof = page.locator('#proof');
+    for (const value of ['117', '22', '23.8%', '7.2%']) {
+      await expect(proof).toContainText(value);
+    }
+  });
+
   test('hero section is visible with content', async ({ page }) => {
     const hero = page.locator('#hero');
     await expect(hero).toBeVisible();

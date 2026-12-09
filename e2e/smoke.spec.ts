@@ -2292,3 +2292,48 @@ test.describe('Audience: the people who promote in-house development', () => {
     }
   });
 });
+
+// 2026-12-09: 「3つの約束」の下の、思想の記事への link の帯。並びを画面の幅（px）で横にすると、
+// 文字を 200% にした人（幅 1024〜1280px）では、右の列が頁から出た。置かれた箱の幅（rem）で切り替える。
+test.describe('Value band: the links to the philosophy articles stay inside the page', () => {
+  for (const { width, scale, direction } of [
+    { width: 1280, scale: 100, direction: 'row' },
+    { width: 1024, scale: 100, direction: 'row' },
+    { width: 1280, scale: 200, direction: 'column' },
+    { width: 1024, scale: 200, direction: 'column' },
+  ]) {
+    test(`at ${width}px with ${scale}% text the band is a ${direction} and nothing sticks out`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      if (scale !== 100)
+        await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+      const band = page.locator('#value .fade-in-section', { hasText: 'なぜ点数にしないのか' });
+      await expect(band).toHaveCount(1);
+      await band.scrollIntoViewIfNeeded();
+      const result = await band.evaluate((element) => {
+        const problems: string[] = [];
+        const box = element.getBoundingClientRect();
+        const links = [...element.querySelectorAll('a')];
+        for (const link of links) {
+          const rect = link.getBoundingClientRect();
+          if (rect.left < box.left - 0.5 || rect.right > box.right + 0.5)
+            problems.push(`link が帯の外に出る: ${link.textContent?.trim()}`);
+          if (rect.right > innerWidth + 0.5)
+            problems.push(`link が画面の右に出る: ${link.textContent?.trim()}`);
+        }
+        if (document.documentElement.scrollWidth > innerWidth + 1)
+          problems.push('横スクロールが出る');
+        return {
+          direction: getComputedStyle(element).flexDirection,
+          links: links.length,
+          problems,
+        };
+      });
+      expect(result.links, 'link の数').toBeGreaterThan(0);
+      expect(result.direction, '帯の並び').toBe(direction);
+      expect(result.problems).toEqual([]);
+    });
+  }
+});

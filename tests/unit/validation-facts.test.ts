@@ -39,6 +39,15 @@ describe('validationFacts', () => {
     expect(failureCount, `Expected 0 failures, found ${failureCount}`).toBe(0);
   });
 
+  it('accounts for every pattern study repository by language', () => {
+    const { repoCount, languages } = validationFacts.patternStudy;
+    const languageTotal = Object.values(languages).reduce((total, count) => total + count, 0);
+    expect(
+      languageTotal,
+      `Expected ${repoCount} pattern study repositories, found ${languageTotal} across languages`
+    ).toBe(repoCount);
+  });
+
   it('records the same sample count for groups A and D in the comparison', () => {
     const { aCount, dCount } = validationFacts.comparisons.aVsD;
     expect(aCount, `Expected group A to match group D's count of ${dCount}, found ${aCount}`).toBe(
@@ -61,7 +70,7 @@ describe('validationText', () => {
   it.each(['card', 'faq', 'llms'] as const)('includes the reported figures in %s', (surface) => {
     const content = validationText[surface];
     const figures = content.match(/\d+(?:\.\d+)?%?/g) ?? [];
-    const expected = ['117', '22', '15', '44', '36', '23.8%', '7.2%', '18'];
+    const expected = ['117', '22', '15', '44', '36', '23.8%', '7.2%', '18', '29', '238'];
     if (surface !== 'card') expected.push('0.92');
 
     const message = `Expected ${expected.join(', ')} in ${surface}, found ${figures.join(', ')}`;

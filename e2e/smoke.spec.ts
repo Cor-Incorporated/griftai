@@ -361,6 +361,47 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     });
   }
 
+  // 2026-12-09: 幅 320px で、運営会社の札の「OSSの開発・運用実績」が、ロゴの横の細い列（1 行 8 字ほど）に押し込まれていた。
+  for (const width of [320, 375]) {
+    test(`home company OSS card keeps its text column readable at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const item = page.locator('#social-proof li').filter({ hasText: 'OSSの開発・運用実績' });
+      const emWidth = await item
+        .locator('p')
+        .nth(1)
+        .evaluate(
+          (element) =>
+            element.getBoundingClientRect().width / parseFloat(getComputedStyle(element).fontSize)
+        );
+      expect(emWidth).toBeGreaterThanOrEqual(12);
+    });
+  }
+
+  // 2026-12-09: 幅 320px で、運営会社の札の ISMS の日付が「2026年11月 / 7日から…」のように行の途中で割れていた。
+  for (const width of [320, 375]) {
+    test(`home company dates stay whole at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
+      const item = page.locator('#social-proof li').filter({ hasText: 'ISO/IEC' });
+      await expect(item.locator(tokenSelector).filter({ hasText: '2026年11月7日' })).toHaveCount(1);
+      await expect(item.locator(tokenSelector).filter({ hasText: '2029年11月7日' })).toHaveCount(1);
+      const fukuoka = page.locator('#social-proof li').filter({ hasText: 'Made In Local' });
+      await expect(fukuoka.locator(tokenSelector).filter({ hasText: '2026-2027' })).toHaveCount(1);
+      const tokens = page.locator(`#social-proof ${tokenSelector}`);
+      const split = await tokens.evaluateAll((spans) =>
+        spans
+          .filter((span) => {
+            const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
+            return span.getBoundingClientRect().height > lineHeight * 1.5;
+          })
+          .map((span) => span.textContent)
+      );
+      expect(split).toEqual([]);
+    });
+  }
+
   test('home publishes the CLI version in its software structured data', async ({ page }) => {
     await page.goto('/');
     const blocks = await page

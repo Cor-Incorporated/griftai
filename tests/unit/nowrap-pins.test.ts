@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { keepTogetherClass, nowrapFacts, nowrapPins } from '../../src/lib/nowrap-pins';
+
+const wrap = (text: string): string => `<span class="${keepTogetherClass}">${text}</span>`;
+
+describe('nowrapPins', () => {
+  it('パッケージ名==版を、途中で割れない塊にする', () => {
+    expect(nowrapPins('uv tool install grift-cli==1.0.0a1 でインストールします')).toBe(
+      `uv tool install ${wrap('grift-cli==1.0.0a1')} でインストールします`
+    );
+  });
+
+  it('最初のコマンドを、語の間で割れない塊にする', () => {
+    expect(nowrapPins('grift me で試せます')).toBe(`${wrap('grift me')} で試せます`);
+    expect(nowrapPins('grift verify で検算します')).toBe(`${wrap('grift verify')} で検算します`);
+  });
+
+  it('HTML として働く文字は先に escape する', () => {
+    const out = nowrapPins('<img src=x onerror=alert(1)> & "grift-cli==1.0.0a1"');
+    expect(out).not.toContain('<img');
+    expect(out).toContain('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;');
+    expect(out).toContain(wrap('grift-cli==1.0.0a1'));
+  });
+
+  it('対象が無い文は escape だけして返す', () => {
+    expect(nowrapPins('版を付けずに入れると入ります')).toBe('版を付けずに入れると入ります');
+  });
+});
+
+describe('nowrapFacts', () => {
+  it('日付と期間を、途中のハイフンで割れない塊にする', () => {
+    expect(nowrapFacts('（2024-11-13〜2025-11-12）に')).toBe(
+      `（${wrap('2024-11-13〜2025-11-12')}）に`
+    );
+    expect(nowrapFacts('2024-01〜2025-11 の')).toBe(`${wrap('2024-01〜2025-11')} の`);
+  });
+
+  it.each(['58 件', '23 か月', '12か月', '53%', '1 年', '20回', '30日', '3分'])(
+    '数字と単位「%s」を同じ行に置く',
+    (token) => {
+      expect(nowrapFacts(`前 ${token} 後`)).toBe(`前 ${wrap(token)} 後`);
+    }
+  );
+
+  it('HTML として働く文字は先に escape する', () => {
+    const out = nowrapFacts('<script>alert(1)</script> 58 件');
+    expect(out).not.toContain('<script>');
+    expect(out).toContain('&lt;script&gt;');
+    expect(out).toContain(wrap('58 件'));
+  });
+});

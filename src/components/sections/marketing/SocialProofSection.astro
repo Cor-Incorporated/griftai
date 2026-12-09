@@ -1,6 +1,7 @@
 ---
 import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
+import { keepTogetherClass } from '@/lib/nowrap-pins';
 
 /**
  * SocialProofSection - Trust building section
@@ -78,7 +79,7 @@ const engineerCafeCaseUrl = getCorUrl('/works/engineer-cafe-navigator/');
       <article class="card-lift rounded-2xl border border-border bg-background p-6">
         <p class="text-sm font-semibold text-primary">運営会社</p>
         <h3 class="mt-3 text-xl font-semibold text-balance text-text">
-          内製化支援の開発ファーム、<span class="whitespace-nowrap">Cor.株式会社が</span
+          内製化支援の開発ファーム、<span class={keepTogetherClass}>Cor.株式会社が</span
           >開発しています。
         </h3>
         <ul class="mt-5 space-y-4">

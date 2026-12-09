@@ -156,6 +156,8 @@ export interface TepObservationGroup {
   question: string;
   /** 扱いの補足（合否に使わない、指定したときだけ など） */
   note?: string;
+  /** まとまりのどの観測にも当たる「分からないこと」。観測ごとの `cannotTell` が空のとき、まとまりの下に 1 回だけ出す */
+  limit?: string;
   observations: readonly TepObservation[];
 }
 
@@ -298,35 +300,36 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
     id: 'patterns',
     question: 'どんな進め方の傾向が見られるか',
     note: '1.0.0 alpha の grift me で出ます。合否には使いません。',
+    limit: patternLimit,
     observations: [
       {
         plain: '領域をテストと一緒に変えること',
         counts: `ある領域（画面・サーバー側など）の変更が${patternFacts.areaMin}件以上で、本人の変更の${patternFacts.areaShare}%以上を占め、そのうちテストも一緒に変えた割合が${patternFacts.areaTestShare}%以上のとき、「その領域を、テストと一緒に変えてきた傾向が見られます」と書きます。`,
-        cannotTell: patternLimit,
+        cannotTell: '',
         cli: 'area_with_tests',
       },
       {
         plain: '文書の手入れ',
         counts: `文書だけの変更が${patternFacts.docsMin}件以上で、本人の変更の${patternFacts.docsShare}%以上を占め、文書を直した月が${patternFacts.docsMonths}か月以上のとき、「文書を、こまめに整えてきたように見えます」と書きます。`,
-        cannotTell: patternLimit,
+        cannotTell: '',
         cli: 'docs_steward',
       },
       {
         plain: '期間を区切った実装',
         counts: `本番のコードの変更が${patternFacts.sprintMin}件以上で、その${patternFacts.sprintShare}%以上がいちばん密な${patternFacts.sprintWindowDays}日に集まっているとき、「期間を区切って、一気に実装まで持っていく傾向が見られます」と書きます。`,
-        cannotTell: patternLimit,
+        cannotTell: '',
         cli: 'sprint',
       },
       {
         plain: '定期的な手入れ',
         counts: `変更が${patternFacts.steadyMin}件以上、最初と最後が${patternFacts.steadySpanMonths}か月以上離れ、その間の月の${patternFacts.steadyActiveShare}%以上で変更しているとき、「間を空けずに、定期的に手入れを続けてきたように見えます」と書きます。`,
-        cannotTell: patternLimit,
+        cannotTell: '',
         cli: 'steady_maintenance',
       },
       {
         plain: '変更の統合',
         counts: `取り込み（マージ）が${patternFacts.mergeMin}回以上で、本人のコミットの3分の1以上のとき、「変更を統合して、リリースに向けて進める役割を担っていたように見えます」と書きます。`,
-        cannotTell: `${patternLimit}レビューの中身はgitに残らないので、レビューの仕方は問いで聞きます。`,
+        cannotTell: 'レビューの中身はgitに残らないので、レビューの仕方は問いで聞きます。',
         cli: 'integrator',
       },
     ],

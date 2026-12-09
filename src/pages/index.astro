@@ -22,6 +22,7 @@ import {
   validationText,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
+import { keepTogetherClass, nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
 
 const heroPrimaryUrl = corCta.griftTrial('grift-lp-hero');
 const midCtaUrl = corCta.griftTrial('grift-lp-mid');
@@ -270,6 +271,21 @@ const griftFacts: Array<{ term: string; detail: string; link?: { href: string; l
       detail: 'CLIは無償。テスト導入（PoC）は個別にご案内。正式版は2027年の提供開始を目指す',
     },
   ];
+
+// 出力の例（架空）の 1 行。grift-cli の README の架空の例のまま（値を変えない）。
+// 狭い幅では「項目名と値」の縦の並び、1280px 以上では 1 行の表に見せる（同じ文字を 1 組だけ出す）。
+const outputExample = [
+  { label: 'プロジェクト', value: 'my-app', strong: true },
+  { label: '主な言語', value: 'py' },
+  { label: 'あなたの変更 / 全体', value: '58 / 81', nowrap: true },
+  {
+    label: '担った領域（あなた / 全体）',
+    value: 'サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7',
+  },
+  { label: '期間', value: '2024-01〜2025-11', nowrap: true },
+  { label: '本番の変更にテストも添えた割合', value: '0%（28 件のうち 0 件）' },
+  { label: '取り込み方', value: '履歴が一直線' },
+] as const;
 
 const tocItems = [
   { id: 'about', label: 'Griftとは' },
@@ -628,18 +644,18 @@ const tocItems = [
       >
         <div class="bg-text p-4 sm:p-6">
           <pre
-            class="text-xs leading-7 break-words whitespace-pre-wrap text-background sm:text-sm"><code><span class="text-background/60"># インストール（alpha の版を指定）</span>
-<span class="text-secondary">$</span> {griftCli.installCommand}
+            class="text-[11px] leading-7 break-words whitespace-pre-wrap text-background min-[375px]:text-xs sm:text-sm"><code><span class="text-background/60"># インストール（alpha の版を指定）</span>
+<span class="text-secondary">$</span> <span class={keepTogetherClass}>{griftCli.installCommand}</span>
 
 <span class="text-background/60"># 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）</span>
 <span class="text-secondary">$</span> cd your-repo
 <span class="text-secondary">$</span> {griftCli.firstRunCommand}
 
 <span class="text-background/60"># 渡すために保存する</span>
-<span class="text-secondary">$</span> grift me --save-identity me-identity.toml --format both --out me
+<span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--save-identity me-identity.toml</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me</span>
 
 <span class="text-background/60"># 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）</span>
-<span class="text-secondary">$</span> grift verify me/me.json --repo . --identity me-identity.toml</code></pre>
+<span class="text-secondary">$</span> grift verify me/me.json --repo . <span class={keepTogetherClass}>--identity me-identity.toml</span></code></pre>
         </div>
         <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label="出力の例（架空の値）">
           <LbHeading as="h3" class="text-lg font-semibold text-text" text="出力の例（架空）" />
@@ -648,44 +664,39 @@ const tocItems = [
               >本人向けの1枚の先頭は、このように出ます。傾向は言い切らず、使った数字・確からしさ・目安と、面談で確かめる問いを添えます。</LbText
             >
           </p>
-          <div
-            class="overflow-x-auto"
-            role="region"
-            aria-label="出力の例の表。横スクロール可能です"
-            tabindex="0"
+          <dl
+            class="grid gap-3 text-sm leading-6 text-text xl:grid-cols-[auto_auto_auto_minmax(14rem,1.5fr)_auto_minmax(10rem,1fr)_auto] xl:gap-x-6 xl:gap-y-0"
+            aria-label="出力の例の表（架空の値）"
           >
-            <table
-              class="w-full min-w-[52rem] border-collapse text-left text-sm leading-6 text-text [&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:py-3"
-            >
-              <thead>
-                <tr class="border-b-2 border-border bg-background">
-                  <th scope="col">プロジェクト</th>
-                  <th scope="col">主な言語</th>
-                  <th scope="col">あなたの変更 / 全体</th>
-                  <th scope="col">担った領域（あなた / 全体）</th>
-                  <th scope="col">期間</th>
-                  <th scope="col">本番の変更にテストも添えた割合</th>
-                  <th scope="col">取り込み方</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="border-b border-border align-top">
-                  <th scope="row" class="font-semibold">my-app</th>
-                  <td>py</td>
-                  <td class="whitespace-nowrap">58 / 81</td>
-                  <td>サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7</td>
-                  <td class="whitespace-nowrap">2024-01〜2025-11</td>
-                  <td>0%（28 件のうち 0 件）</td>
-                  <td>履歴が一直線</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+            {
+              outputExample.map((row) => (
+                <div class="rounded-lg border border-border bg-background px-4 py-3 sm:grid sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-4 xl:contents">
+                  <dt class="text-xs font-semibold text-text-muted xl:row-start-1 xl:border-b-2 xl:border-border xl:pb-3 xl:text-sm xl:whitespace-nowrap xl:text-text">
+                    {row.label}
+                  </dt>
+                  <dd
+                    class:list={[
+                      'mt-1 sm:mt-0 xl:row-start-2 xl:border-b xl:border-border xl:py-3',
+                      'strong' in row && row.strong && 'font-semibold',
+                    ]}
+                  >
+                    {'nowrap' in row && row.nowrap ? (
+                      <span class={keepTogetherClass}>{row.value}</span>
+                    ) : (
+                      row.value
+                    )}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
           <p class="max-w-[40em] text-sm leading-7 text-text-muted">
             <LbText
-              >{
-                '間を空けずに、定期的に手入れを続けてきたように見えます。（根拠: 2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更、変更 58 件。根拠になった変更は 2024-01-05〜2025-11-06、そのうち直近 1 年（2024-11-13〜2025-11-12）に 31 件（53%）。確からしさ: 弱い。目安: 変更が 20 件以上、最初と最後が 12 か月以上離れ、その間の月の 50% 以上で変更している）'
-              }</LbText
+              ><Fragment
+                set:html={nowrapFacts(
+                  '間を空けずに、定期的に手入れを続けてきたように見えます。（根拠: 2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更、変更 58 件。根拠になった変更は 2024-01-05〜2025-11-06、そのうち直近 1 年（2024-11-13〜2025-11-12）に 31 件（53%）。確からしさ: 弱い。目安: 変更が 20 件以上、最初と最後が 12 か月以上離れ、その間の月の 50% 以上で変更している）'
+                )}
+              /></LbText
             >
           </p>
           <p class="max-w-[40em] text-sm leading-7 text-text">
@@ -908,7 +919,7 @@ const tocItems = [
               <p class="mt-2 text-sm font-semibold text-primary">{item.target}</p>
               <p class="mt-5 text-2xl font-bold text-text">{item.price}</p>
               <p class="mt-5 flex-1 text-sm leading-7 text-text-muted text-pretty">
-                {item.description}
+                <Fragment set:html={nowrapPins(item.description)} />
               </p>
               {item.href && item.cta && (
                 <div class="mt-7 flex flex-col gap-2">

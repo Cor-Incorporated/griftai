@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { cliKeyNames, keyNamePattern } from '../scripts/lib/cli-key-names.mjs';
 import { griftCli } from '../src/config/site';
+import { keepTogetherClass } from '../src/lib/nowrap-pins';
 import { tepComparisons, tepTerms } from '../src/config/tep';
 import siteChrome from '../src/config/site-chrome.json' with { type: 'json' };
 
@@ -289,6 +290,76 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     await expect(pricing).toContainText(`v${griftCli.stableVersion}`);
     await expect(page.locator('#product-demo')).toContainText('架空');
   });
+
+  // 2026-12-09: 幅 375 で「出力の例」の表が横に切れて読めなかった。
+  // 幅ごとに、7 項目がどの並びで出るか（縦に積む・左右に並べる・表になる）と、割れてはいけない塊を確かめる。
+  for (const width of [320, 375, 768, 1440]) {
+    test(`home output example is readable at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+
+      const demo = page.locator('#product-demo');
+      const list = demo.locator('dl[aria-label="出力の例の表（架空の値）"]');
+      await expect(list).toBeVisible();
+      await expect(list.locator('dt')).toHaveCount(7);
+      await expect(list.locator('dd')).toHaveCount(7);
+      await expect(page.locator('#product-demo [role="region"][tabindex="0"]')).toHaveCount(0);
+
+      const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
+      const failures = await demo.evaluate(
+        (root, [viewport, tokens]) => {
+          const problems: string[] = [];
+          const rect = (element: Element) => element.getBoundingClientRect();
+          const dts = [...root.querySelectorAll('dl[aria-label] dt')];
+          const dds = [...root.querySelectorAll('dl[aria-label] dd')];
+
+          if (document.documentElement.scrollWidth > viewport + 1)
+            problems.push('横スクロールが出る');
+          for (const element of [...dts, ...dds]) {
+            const box = rect(element);
+            const name = element.textContent?.trim().slice(0, 16) ?? '';
+            if (box.left < -0.5 || box.right > viewport + 0.5) problems.push(`${name}: 画面の外`);
+            if (element.scrollWidth > element.clientWidth + 1)
+              problems.push(`${name}: 中身が切れる`);
+          }
+
+          dts.forEach((dt, index) => {
+            const dd = dds[index];
+            const name = dt.textContent?.trim().slice(0, 16) ?? '';
+            if (viewport < 640 && rect(dd).top < rect(dt).bottom - 1) {
+              problems.push(`${name}: 狭い幅では項目名の下に値を置く`);
+            }
+            if (viewport >= 640 && viewport < 1280 && rect(dd).left < rect(dt).right) {
+              problems.push(`${name}: 中くらいの幅では項目名の右に値を置く`);
+            }
+          });
+          if (viewport >= 1280) {
+            const tops = (elements: Element[]) =>
+              new Set(elements.map((e) => Math.round(rect(e).top)));
+            if (tops(dts).size !== 1) problems.push('広い幅では項目名が 1 行に並ぶ');
+            if (tops(dds).size !== 1) problems.push('広い幅では値が 1 行に並ぶ');
+            if (rect(dds[0]).top < rect(dts[0]).bottom)
+              problems.push('広い幅では値は項目名の下の行');
+          }
+
+          // 割れてはいけない塊（コマンドの引数・版・日付・数字と単位）が、行をまたいでいないこと
+          for (const span of root.querySelectorAll(tokens)) {
+            const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
+            if (Number.isFinite(lineHeight) && rect(span).height > lineHeight * 1.5) {
+              problems.push(`${span.textContent?.slice(0, 24)}: 行をまたぐ`);
+            }
+          }
+          return problems;
+        },
+        [width, tokenSelector] as const
+      );
+      expect(failures).toEqual([]);
+    });
+  }
 
   test('home publishes the CLI version in its software structured data', async ({ page }) => {
     await page.goto('/');
@@ -1369,7 +1440,8 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route);
       await page.evaluate(installLineBreakProbe);
-      const issues = await page.evaluate(() => {
+      const keepTogether = `.${keepTogetherClass.split(' ').join('.')}`;
+      const issues = await page.evaluate((keepSelector) => {
         const failures: string[] = [];
         const probe = window.__lineBreakProbe;
         if (!probe) return ['折り返しを測る関数が仕込まれていない'];
@@ -1380,7 +1452,7 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
           const text = heading.textContent ?? '';
           if (!text.includes('、')) continue;
           if (heading.querySelector('span.block')) continue; // 手動改行の題はそのまま
-          if (heading.querySelector('.whitespace-nowrap')) continue; // 折り返し防止を手で入れた題もそのまま
+          if (heading.querySelector(`.whitespace-nowrap, ${keepSelector}`)) continue; // 折り返し防止を手で入れた題もそのまま
           if (heading.closest('[data-testid="document-download"]')) continue; // 共有部品（GMO 納品枠でも使うため触らない）
           const clauses = Array.from(heading.querySelectorAll('.lb-clause'));
           // 「まずは、」のような 5 字以下の出だしは、次の塊と続けるのが決まり（R1）
@@ -1402,7 +1474,7 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
           }
         }
         return failures;
-      });
+      }, keepTogether);
       expect(issues, `${route}: 題の塊`).toEqual([]);
     }
   });

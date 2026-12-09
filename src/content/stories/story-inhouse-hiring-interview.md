@@ -31,7 +31,7 @@ publishedDate: 2026-10-26
 候補者の一人、伊藤さん（仮名）は休日に続けている公開リポジトリで、自分のPCから次のように実行しました。
 
 ```bash
-pipx install grift-cli
+pipx install grift-cli==1.0.0a1
 cd your-repo
 grift report
 ```

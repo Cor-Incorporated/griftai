@@ -19,7 +19,6 @@ import {
   griftCli,
   griftCliDeck,
   tepComparisonSummary,
-  tepFacts,
   validationText,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
@@ -28,8 +27,6 @@ const heroPrimaryUrl = corCta.griftTrial('grift-lp-hero');
 const midCtaUrl = corCta.griftTrial('grift-lp-mid');
 const pricingCtaUrl = corCta.griftTrial('grift-lp-pricing-trial');
 const finalCtaUrl = corCta.griftTrial('grift-lp-final');
-
-const example = tepFacts.cochangeExample;
 
 const asOfLabel = new Date(`${contentAsOf}T00:00:00+09:00`).toLocaleDateString('ja-JP', {
   timeZone: 'Asia/Tokyo',
@@ -200,7 +197,7 @@ const pricingCards = [
     name: 'Grift CLI',
     target: 'エンジニア本人・どなたでも',
     price: '無償（MITライセンス）',
-    description: `PyPI と GitHub で公開しています（${griftCli.packageName} v${griftCli.version}）。${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます。`,
+    description: `PyPI と GitHub で公開しています（${griftCli.packageName} v${griftCli.version}・${griftCli.stage}）。${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます。${griftCli.alphaNote}`,
     cta: 'GitHubでGrift CLIを見る',
     href: griftCli.github,
     primary: false,
@@ -266,7 +263,7 @@ const griftFacts: Array<{ term: string; detail: string; link?: { href: string; l
     },
     {
       term: '提供状況',
-      detail: `CLIはPyPI・GitHubで公開中（${griftCli.packageName} v${griftCli.version}・${griftCli.license}ライセンス）。紹介会社さま向けの機能はテスト導入を準備中`,
+      detail: `CLIはPyPI・GitHubで公開中（${griftCli.packageName} v${griftCli.version}・${griftCli.stage}・${griftCli.license}ライセンス。正式版の最新はv${griftCli.stableVersion}）。紹介会社さま向けの機能はテスト導入を準備中`,
     },
     {
       term: '料金',
@@ -631,36 +628,84 @@ const tocItems = [
       >
         <div class="bg-text p-4 sm:p-6">
           <pre
-            class="text-xs leading-7 break-words whitespace-pre-wrap text-background sm:text-sm"><code><span class="text-background/60"># インストール</span>
+            class="text-xs leading-7 break-words whitespace-pre-wrap text-background sm:text-sm"><code><span class="text-background/60"># インストール（alpha の版を指定）</span>
 <span class="text-secondary">$</span> {griftCli.installCommand}
 
-<span class="text-background/60"># リポジトリ全体の記録を見る</span>
+<span class="text-background/60"># 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）</span>
 <span class="text-secondary">$</span> cd your-repo
 <span class="text-secondary">$</span> {griftCli.firstRunCommand}
 
-<span class="text-background/60"># 計測して .grift/report.json と report.md に記録</span>
-<span class="text-secondary">$</span> grift report
+<span class="text-background/60"># 渡すために保存する</span>
+<span class="text-secondary">$</span> grift me --save-identity me-identity.toml --format both --out me
 
-<span class="text-background/60"># 同じ条件で再計算し、書き換えや食い違いを検出</span>
-<span class="text-secondary">$</span> grift verify
-VERIFIED: all fields match recomputation under recorded provenance
-
-<span class="text-background/60"># 出力の一例（架空の値。何件のうち何件かが必ず付く）</span>
-test co-change: {example.ratio} ratio（{example.numerator} of {example.denominator}）</code></pre>
+<span class="text-background/60"># 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）</span>
+<span class="text-secondary">$</span> grift verify me/me.json --repo . --identity me-identity.toml</code></pre>
         </div>
+        <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label="出力の例（架空の値）">
+          <LbHeading as="h3" class="text-lg font-semibold text-text" text="出力の例（架空）" />
+          <p class="max-w-[40em] text-sm leading-7 text-text-muted">
+            <LbText
+              >本人向けの1枚の先頭は、このように出ます。傾向は言い切らず、使った数字・確からしさ・目安と、面談で確かめる問いを添えます。</LbText
+            >
+          </p>
+          <div
+            class="overflow-x-auto"
+            role="region"
+            aria-label="出力の例の表。横スクロール可能です"
+            tabindex="0"
+          >
+            <table
+              class="w-full min-w-[52rem] border-collapse text-left text-sm leading-6 text-text [&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:py-3"
+            >
+              <thead>
+                <tr class="border-b-2 border-border bg-background">
+                  <th scope="col">プロジェクト</th>
+                  <th scope="col">主な言語</th>
+                  <th scope="col">あなたの変更 / 全体</th>
+                  <th scope="col">担った領域（あなた / 全体）</th>
+                  <th scope="col">期間</th>
+                  <th scope="col">本番の変更にテストも添えた割合</th>
+                  <th scope="col">取り込み方</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-border align-top">
+                  <th scope="row" class="font-semibold">my-app</th>
+                  <td>py</td>
+                  <td class="whitespace-nowrap">58 / 81</td>
+                  <td>サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7</td>
+                  <td class="whitespace-nowrap">2024-01〜2025-11</td>
+                  <td>0%（28 件のうち 0 件）</td>
+                  <td>履歴が一直線</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="max-w-[40em] text-sm leading-7 text-text-muted">
+            <LbText
+              >{
+                '間を空けずに、定期的に手入れを続けてきたように見えます。（根拠: 2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更、変更 58 件。根拠になった変更は 2024-01-05〜2025-11-06、そのうち直近 1 年（2024-11-13〜2025-11-12）に 31 件（53%）。確からしさ: 弱い。目安: 変更が 20 件以上、最初と最後が 12 か月以上離れ、その間の月の 50% 以上で変更している）'
+              }</LbText
+            >
+          </p>
+          <p class="max-w-[40em] text-sm leading-7 text-text">
+            <LbText>確かめる問い: 手入れを続ける中で、優先して直したのはどんなことでしたか。</LbText
+            >
+          </p>
+        </section>
         <figcaption
           class="border-t border-border px-4 py-3 text-xs leading-6 text-text-muted sm:px-6"
         >
-          出力の一例は架空の値です。本番のコードを変えた{example.denominator}件のコミットのうち{
-            example.numerator
-          }件で、テストも一緒に変えていた、という意味です。コマンドの詳細は
-          <a
-            href={griftCli.github}
-            target="_blank"
-            rel="noreferrer"
-            class="text-primary underline underline-offset-2">GitHub</a
-          >
-          をご覧ください。
+          <p class="max-w-[40em]">
+            <LbText
+              >出力の例は、架空の人の架空のリポジトリの値です。実在の人やリポジトリの値ではありません。コマンドの詳細は<a
+                href={griftCli.github}
+                target="_blank"
+                rel="noreferrer"
+                class="text-primary underline underline-offset-2">GitHub</a
+              >をご覧ください。</LbText
+            >
+          </p>
         </figcaption>
       </figure>
     </div>

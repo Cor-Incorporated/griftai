@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { cliKeyNames, keyNamePattern } from '../scripts/lib/cli-key-names.mjs';
+import { griftCli } from '../src/config/site';
 import { tepComparisons, tepTerms } from '../src/config/tep';
 import siteChrome from '../src/config/site-chrome.json' with { type: 'json' };
 
@@ -270,13 +271,32 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     await page.goto('/');
     const demo = page.locator('#product-demo');
     await expect(demo).toBeVisible();
-    await expect(demo).toContainText('uv tool install grift-cli');
-    await expect(demo).toContainText('grift repo');
-    await expect(page.locator('#pricing')).toContainText('v0.9.6');
+    await expect(demo).toContainText(griftCli.installCommand);
+    await expect(demo).toContainText(griftCli.firstRunCommand);
+    await expect(page.locator('#pricing')).toContainText(`v${griftCli.version}`);
     await expect(demo).toContainText('grift verify');
 
     const github = page.locator('#hero a[href="https://github.com/Cor-Incorporated/grift-cli"]');
     await expect(github.first()).toBeVisible();
+  });
+
+  test('home labels the alpha release, stable version, and fictional output example', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const pricing = page.locator('#pricing');
+    await expect(pricing).toContainText('alpha');
+    await expect(pricing).toContainText(`v${griftCli.stableVersion}`);
+    await expect(page.locator('#product-demo')).toContainText('架空');
+  });
+
+  test('home publishes the CLI version in its software structured data', async ({ page }) => {
+    await page.goto('/');
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((nodes) => nodes.map((node) => JSON.parse(node.textContent ?? '{}')));
+    const software = blocks.find((block) => block['@type'] === 'SoftwareApplication');
+    expect(software?.softwareVersion).toBe(griftCli.version);
   });
 
   test('home no longer offers the withdrawn plans or contract-dev CTA', async ({ page }) => {
@@ -1687,7 +1707,7 @@ test.describe('トップのクリック領域', () => {
 // 料金ページを 320px・文字200%にしたとき、カードの中で欠けていた4行と、
 // 固定ヘッダーの下に隠れていた相談リンク。15行は、そのページで押すリンクの行き先。
 const PRICING_LINES_AT_200 = [
-  'uv tool install grift-cli でインストールし、grift repo で試せます',
+  `${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます`,
   '候補者の同意と共有の手順を含めて設計します',
   '費用は範囲が決まってから個別にお見積りします',
   'テスト導入を相談する',

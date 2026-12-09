@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
 const BASE = 'http://localhost:4321';
-const OUT = '/tmp/gmo-screenshots';
+const OUT = '/tmp/column-screenshots';
 
 const targets = [
   { url: '/', name: 'top-desktop', viewport: { width: 1280, height: 800 } },

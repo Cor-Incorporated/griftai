@@ -82,6 +82,7 @@ Open PRs against `develop`. `main` is production and changes only through a rele
 - Sitemap is filtered to an allowlist of published pages (configured in `astro.config.mjs`).
 - Grift CLI facts (version, release date, license, links) come from `griftCli` in `src/config/site.ts`; keep them in sync with PyPI / Cor-Incorporated/grift-cli.
 - Plain words for non-engineers: what Grift CLI counts, the numbers fixed by the CLI (`tepFacts`), and the glossary (plain wording ↔ site term ↔ CLI name) live in `src/config/tep.ts`, read by `/tep`, the top page's ProductShowcase, the FAQ, llms.txt and the structured data. CLI key names (snake_case keys and versioned output names such as `report-v2`; the rule is in `scripts/lib/cli-key-names.mjs`) go only in the `cli` / `cliNote` values of that file. English metric names and commands may still appear as the original term in parentheses. `npm run check:terms` (`scripts/check-plain-terms.mjs`) checks the source (pages, components, layouts, config including the rest of `tep.ts`, stories), and the e2e smoke test checks every page in the sitemap except `/tep/`.
+  公開リポジトリでの検証の数は `validationFacts`（`src/config/tep.ts`）が出典で、トップ・FAQ・llms.txt が読む。
 - Icons use `astro-icon` with `@iconify-json/lucide` and `@iconify-json/simple-icons`.
 - ESLint flat config (`eslint.config.mjs`): recommended + astro plugin + typescript-eslint + prettier.
 

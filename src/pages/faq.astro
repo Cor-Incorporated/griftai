@@ -5,7 +5,14 @@ import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
 import NextStep from '@/components/common/NextStep.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import { Icon } from 'astro-icon/components';
-import { griftCli, siteConfig, tepComparisonSummary, tepFacts, tepReportOpening } from '@/config';
+import {
+  griftCli,
+  siteConfig,
+  tepComparisonSummary,
+  tepFacts,
+  tepReportOpening,
+  validationText,
+} from '@/config';
 import { corCta } from '@/lib/cor-cta';
 import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
@@ -82,8 +89,8 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '指標の信頼性はどう確かめていますか？',
-        answer:
-          '公開117リポジトリで指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。社内での測定で、第三者による監査は受けていません。',
+        answer: validationText.faq,
+        link: { href: griftCli.validation, label: '検証の詳しい数字（validation）' },
       },
     ],
   },

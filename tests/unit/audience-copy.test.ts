@@ -40,10 +40,23 @@ const POC_PLACES = [
   'src/pages/terms.astro',
 ];
 
-const adrSection = () => {
-  const adr = read('docs/adr/ADR-0005-grift-cli-pivot.md');
-  return adr.slice(adr.indexOf('### 改訂（2026-12-09）'));
+const ADR = 'docs/adr/ADR-0005-grift-cli-pivot.md';
+const REVISION_HEADING = '### 改訂（2026-12-09）';
+const DISPLAY_HEADING = '### 表示の都合で決めた事（保守の判断・2026-12-09）';
+
+// 節の本文: 見出しから、次の見出し（### か ##）の前まで
+const sectionOf = (heading: string) => {
+  const adr = read(ADR);
+  expect(count(adr, heading), `ADR-0005 に「${heading}」がちょうど 1 つ無い`).toBe(1);
+  const rest = adr.slice(adr.indexOf(heading) + heading.length);
+  const next = rest.search(/\n#{2,3} /);
+  return next === -1 ? rest : rest.slice(0, next);
 };
+
+// 代表の判断で改めた節（対象の説明に加える・加えない場所）
+const adrSection = () => sectionOf(REVISION_HEADING);
+// 書き手（保守）が表示の都合で決めた節。代表の判断の節の外に置く
+const displaySection = () => sectionOf(DISPLAY_HEADING);
 
 describe('対象の説明（内製化を進める企業の推進担当）', () => {
   for (const { file, times, why } of AUDIENCE_PLACES) {
@@ -89,18 +102,39 @@ describe('対象の説明（内製化を進める企業の推進担当）', () =
     });
   }
 
-  it('メニューの名前だけが短い形で、ADR-0005 の改訂がその短い形を例外として書いている', () => {
+  it('メニューの名前だけが短い形で、navigation.ts と ADR-0005 の「表示の都合で決めた事」が同じ', () => {
     const nav = read('src/config/navigation.ts');
     expect(count(nav, `label: '${MENU_LABEL}'`), 'navigation.ts のメニューの名前').toBe(1);
     expect(count(nav, PHRASE), 'メニューに正式な名前が入っている').toBe(0);
-    const section = adrSection();
-    expect(section, `ADR-0005 の改訂に、メニューの短い形「${MENU_LABEL}」が無い`).toContain(
+    const display = displaySection();
+    expect(display, `「表示の都合で決めた事」に、短い形「${MENU_LABEL}」が無い`).toContain(
       MENU_LABEL
     );
-    expect(section, 'ADR-0005 の改訂に「メニュー」の例外が無い').toContain('メニューの名前だけは');
+    for (const text of [
+      'の名前だけ、短い形にする',
+      '対象の範囲を変えない',
+      '対象の説明には使わない',
+    ]) {
+      expect(display, `「表示の都合で決めた事」に「${text}」が無い`).toContain(text);
+    }
     for (const { file } of AUDIENCE_PLACES) {
       expect(count(read(file), SHORT_PHRASE), `${file} に短い形がある`).toBe(0);
     }
+  });
+
+  it('メニューの短い形の決めは、代表の判断で改めた節の外にある（書き手の決めが代表の判断に読めない）', () => {
+    const revision = adrSection();
+    expect(revision, '代表の判断の節に短い形がある').not.toContain(MENU_LABEL);
+    expect(revision, '代表の判断の節に短い形の語がある').not.toContain(SHORT_PHRASE);
+    const display = displaySection();
+    expect(display, '書き手の決めの節に「代表の判断で改めた」がある').not.toContain(
+      '代表の判断で改めた'
+    );
+    expect(DISPLAY_HEADING, '見出しに「保守の判断」が無い').toContain('保守の判断');
+    expect(
+      read(ADR).indexOf(DISPLAY_HEADING),
+      '「表示の都合で決めた事」が、改訂の節の後ろに置かれていない'
+    ).toBeGreaterThan(read(ADR).indexOf(REVISION_HEADING));
   });
 
   it('料金の行・カードの「次の一歩」・検索の説明文・最初の文には、語を出さない', () => {

@@ -273,7 +273,8 @@ const griftFacts: Array<{ term: string; detail: string; link?: { href: string; l
   ];
 
 // 出力の例（架空）の 1 行。grift-cli の README の架空の例のまま（値を変えない）。
-// 狭い幅では「項目名と値」の縦の並び、1280px 以上では 1 行の表に見せる（同じ文字を 1 組だけ出す）。
+// 狭い箱では「項目名と値」の縦の並び、60rem 以上の箱では 1 行の表に見せる（同じ文字を 1 組だけ出す）。
+// 画面の幅（xl）でなく箱の幅（rem）で切り替えるので、文字を大きくしたときは表にならず、切れない。
 const outputExample = [
   { label: 'プロジェクト', value: 'my-app', strong: true },
   { label: '主な言語', value: 'py' },
@@ -664,32 +665,34 @@ const tocItems = [
               >本人向けの1枚の先頭は、このように出ます。傾向は言い切らず、使った数字・確からしさ・目安と、面談で確かめる問いを添えます。</LbText
             >
           </p>
-          <dl
-            class="grid gap-3 text-sm leading-6 text-text xl:grid-cols-[auto_auto_auto_minmax(14rem,1.5fr)_auto_minmax(10rem,1fr)_auto] xl:gap-x-6 xl:gap-y-0"
-            aria-label="出力の例の表（架空の値）"
-          >
-            {
-              outputExample.map((row) => (
-                <div class="rounded-lg border border-border bg-background px-4 py-3 sm:grid sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-4 xl:contents">
-                  <dt class="text-xs font-semibold text-text-muted xl:row-start-1 xl:border-b-2 xl:border-border xl:pb-3 xl:text-sm xl:whitespace-nowrap xl:text-text">
-                    {row.label}
-                  </dt>
-                  <dd
-                    class:list={[
-                      'mt-1 sm:mt-0 xl:row-start-2 xl:border-b xl:border-border xl:py-3',
-                      'strong' in row && row.strong && 'font-semibold',
-                    ]}
-                  >
-                    {'nowrap' in row && row.nowrap ? (
-                      <span class={keepTogetherClass}>{row.value}</span>
-                    ) : (
-                      row.value
-                    )}
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
+          <div class="@container">
+            <dl
+              class="grid gap-3 text-sm leading-6 text-text @min-[60rem]:grid-cols-[auto_auto_auto_minmax(14rem,1.5fr)_auto_minmax(10rem,1fr)_auto] @min-[60rem]:gap-x-6 @min-[60rem]:gap-y-0"
+              aria-label="出力の例の表（架空の値）"
+            >
+              {
+                outputExample.map((row) => (
+                  <div class="rounded-lg border border-border bg-background px-4 py-3 @min-[32rem]:grid @min-[32rem]:grid-cols-[12rem_1fr] @min-[32rem]:items-baseline @min-[32rem]:gap-4 @min-[60rem]:contents">
+                    <dt class="text-xs font-semibold text-text-muted @min-[60rem]:row-start-1 @min-[60rem]:border-b-2 @min-[60rem]:border-border @min-[60rem]:pb-3 @min-[60rem]:text-sm @min-[60rem]:whitespace-nowrap @min-[60rem]:text-text">
+                      {row.label}
+                    </dt>
+                    <dd
+                      class:list={[
+                        'mt-1 @min-[32rem]:mt-0 @min-[60rem]:row-start-2 @min-[60rem]:border-b @min-[60rem]:border-border @min-[60rem]:py-3',
+                        'strong' in row && row.strong && 'font-semibold',
+                      ]}
+                    >
+                      {'nowrap' in row && row.nowrap ? (
+                        <span class={keepTogetherClass}>{row.value}</span>
+                      ) : (
+                        row.value
+                      )}
+                    </dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
           <p class="max-w-[40em] text-sm leading-7 text-text-muted">
             <LbText
               ><Fragment

@@ -22,6 +22,18 @@ describe('nowrapPins', () => {
     expect(out).toContain(wrap('grift-cli==1.0.0a1'));
   });
 
+  it('直後の句点・閉じ括弧を塊に含める（行頭禁則）', () => {
+    expect(nowrapPins('入れ方は grift me。次に（grift verify）をします')).toBe(
+      `入れ方は ${wrap('grift me。')}次に${wrap('（grift verify）')}をします`
+    );
+  });
+
+  it('別の語の一部は包まない', () => {
+    expect(nowrapPins('grift verify-local と not-grift me')).toBe(
+      'grift verify-local と not-grift me'
+    );
+  });
+
   it('対象が無い文は escape だけして返す', () => {
     expect(nowrapPins('版を付けずに入れると入ります')).toBe('版を付けずに入れると入ります');
   });
@@ -30,7 +42,7 @@ describe('nowrapPins', () => {
 describe('nowrapFacts', () => {
   it('日付と期間を、途中のハイフンで割れない塊にする', () => {
     expect(nowrapFacts('（2024-11-13〜2025-11-12）に')).toBe(
-      `（${wrap('2024-11-13〜2025-11-12')}）に`
+      `${wrap('（2024-11-13〜2025-11-12）')}に`
     );
     expect(nowrapFacts('2024-01〜2025-11 の')).toBe(`${wrap('2024-01〜2025-11')} の`);
   });
@@ -41,12 +53,26 @@ describe('nowrapFacts', () => {
     );
   });
 
-  it.each(['58 件', '23 か月', '12か月', '53%', '1 年', '20回', '30日', '3分'])(
-    '数字と単位「%s」を同じ行に置く',
-    (token) => {
-      expect(nowrapFacts(`前 ${token} 後`)).toBe(`前 ${wrap(token)} 後`);
-    }
-  );
+  it.each([
+    '1,000 件',
+    '3分の1',
+    '58 件',
+    '23 か月',
+    '12か月',
+    '53%',
+    '1 年',
+    '20回',
+    '30日',
+    '3分',
+  ])('数字と単位「%s」を同じ行に置く', (token) => {
+    expect(nowrapFacts(`前 ${token} 後`)).toBe(`前 ${wrap(token)} 後`);
+  });
+
+  it('直後の句点・読点・閉じ括弧と、直前の開き括弧を塊に含める（行頭禁則）', () => {
+    expect(nowrapFacts('変更 58 件。根拠は（2024-01 の 23 か月）、')).toBe(
+      `変更 ${wrap('58 件。')}根拠は${wrap('（2024-01')} の ${wrap('23 か月）、')}`
+    );
+  });
 
   it('HTML として働く文字は先に escape する', () => {
     const out = nowrapFacts('<script>alert(1)</script> 58 件');

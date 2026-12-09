@@ -144,7 +144,7 @@ const articleSchema =
       }
     : null;
 
-// GMO 納品コラム配下では、ページ本体の microdata が独自の 3 階層 breadcrumb
+// 納品されたコラム配下では、ページ本体の microdata が独自の 3 階層 breadcrumb
 // (Top → コラム一覧 → 記事) を持つため、SEO.astro 側の 2 階層自動 schema を
 // 出すと Google が複数の breadcrumb を観測して rich result を取り合う。
 // 当面はページ側 microdata を権威ソースとし、ここでは出力しない。

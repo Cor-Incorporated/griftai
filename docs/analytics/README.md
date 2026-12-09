@@ -52,6 +52,6 @@ PUBLIC_GA4_ID=G-CITEST0001 PUBLIC_CLARITY_ID=citest0001 npm run test:e2e -- --gr
 
 ## 2026-11-06 の変更
 
-- `src/config/analytics.ts` に直書きしていた 2 つの ID（GA4 `G-3E8328E5V6`、Clarity `wk1nad97m0`）を、環境変数に変えた。2026-05-12 のコミット a7619d6「SEO内部対策（第1回納品分）反映」で、GMO の納品データを社内で反映したものだった。
+- `src/config/analytics.ts` に直書きしていた 2 つの ID（GA4 `G-3E8328E5V6`、Clarity `wk1nad97m0`）を、環境変数に変えた。2026-05-12 のコミット a7619d6「SEO内部対策（第1回納品分）反映」で、納品元（外部の SEO 支援の事業者）から納品されたデータを社内で反映したものだった。
 - 2 サイトの計測を Cor. 所有のプロパティ / プロジェクトにそろえるため。ID の切り替えは、コードを直さずに Pages の変数で行える。
 - **Pages の Production に変数を入れる前に、この変更を本番へ release すると、griftai.org の GA4 と Clarity が止まる。** 順序は [runbook.md](./runbook.md) の「1. 守る順序」にある。

@@ -23,7 +23,7 @@ publishedDate: 2026-10-20
 「ここなら、自分の仕事の仕方が残っているかもしれない」。鈴木さんはそのリポジトリでGrift CLIを実行しました。
 
 ```bash
-pipx install grift-cli
+pipx install grift-cli==1.0.0a1
 cd household-api
 grift report
 ```

@@ -2,14 +2,14 @@
  * TEP（Technical Evidence Pipeline）の説明に使う言葉と、TEP が数えるものの一覧。
  * /tep/、トップの「観測すること」（ProductShowcase）、FAQ、llms.txt、構造化データがここを読む。
  *
- * 読み手の中心は、紹介会社・SES の営業と案件の担当（非エンジニア）、自社開発企業の採用担当、エンジニア本人。
+ * 読み手の中心は、紹介会社・SES の営業と案件の担当（非エンジニア）、自社開発企業の採用担当、内製化を進める企業の推進担当、エンジニア本人。
  * 本文は平易な言い方（plain）を主にし、サイトの用語（site。2026-10-25 の #77 で決めた訳語）は括弧に添える。
  * CLI のキー名（下線を含む名前と、report-v2 のような版付きの出力形式の名前。規則は
  * scripts/lib/cli-key-names.mjs）は、このファイルの `cli` / `cliNote` の値にだけ書き、ページはここから読んで出す。
  * ほかの場所にキー名を書くと `npm run check:terms`（scripts/check-plain-terms.mjs）と e2e が落ちる。
  * 英語の指標名（test co-change など）とコマンド名は、元の語として括弧や脚注に出してよい。
  *
- * 事実の出典は Cor-Incorporated/grift-cli（v0.9.6。tag v0.9.6 = commit 315c7022 のコードで 2026-11-25 に確かめた）。
+ * 事実の出典は Cor-Incorporated/grift-cli（v1.0.0a1。tag v1.0.0a1 = commit 0b5ac05a のコードで 2026-12-09 に確かめた。数は v0.9.6 でも同じ）。
  * どの版で確かめたかは tepFactsConfirmedWith に書き、site.ts の griftCli.version と一致することを
  * tests/unit/tep-facts.test.ts が検査する。数は tepFacts にまとめた:
  * - 変えた部分: src/tep_core/v2_constants.py の SURFACES と path_surface.py（ファイルの場所と拡張子で分ける）
@@ -28,9 +28,10 @@
 /**
  * tepFacts を grift-cli のどの版のコードで確かめたか。
  * site.ts の griftCli.version を上げたら、tepFacts の数を新しい版で確かめ直してから、ここも上げる。
+ * 版を上げるときは、公開リポジトリでの検証の数（validationFacts）も確かめ直す。
  * 2 つがずれると tests/unit/tep-facts.test.ts が両方の値を挙げて落ちる。
  */
-export const tepFactsConfirmedWith = '0.9.6';
+export const tepFactsConfirmedWith = '1.0.0a1';
 
 /** grift-cli のコードで決まっている数（確かめた版は tepFactsConfirmedWith）。本文に出す数はここから読む */
 export const tepFacts = {
@@ -61,6 +62,76 @@ export const tepFacts = {
   cochangeExample: { numerator: 12, denominator: 40, ratio: '0.3' },
 } as const;
 
+/** 出典: grift-cli の src/tep_core/patterns.py:21-40・src/tep_core/timeline.py:23 */
+export const patternFacts = {
+  areaMin: 20,
+  areaShare: 40,
+  areaTestShare: 40,
+  docsMin: 5,
+  docsShare: 30,
+  docsMonths: 3,
+  sprintMin: 20,
+  sprintShare: 50,
+  sprintWindowDays: 30,
+  steadyMin: 20,
+  steadySpanMonths: 12,
+  steadyActiveShare: 50,
+  mergeMin: 20,
+} as const;
+
+/**
+ * 出典: grift-cli の `corpus/DISCRIMINANT-v2026.09.md`・`corpus/pins-v2026.11.toml`・
+ * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6 と v1.0.0a1 で同じ file
+ * 傾向の目安の検証は `docs/adr/ADR-0007-work-patterns.md:54,56`（v1.0.0a1 だけ）
+ */
+export const validationFacts = {
+  repoCount: 117,
+  failureCount: 0,
+  groups: {
+    A: { repoCount: 22 },
+    B: { repoCount: 15 },
+    C: { repoCount: 44 },
+    D: { repoCount: 36 },
+  },
+  rounds: {
+    initial: { repoCount: 47, failureCount: 0, groupCounts: { A: 22, B: 7, C: 11, D: 7 } },
+    additional: { repoCount: 70, failureCount: 0, groupCounts: { B: 8, C: 33, D: 29 } },
+  },
+  comparisons: {
+    aVsD: { aMedian: 0.2379, dMedian: 0.0718, aCount: 18, dCount: 18, cliffsDelta: 0.9198 },
+    aVsC: { aCount: 18, cCount: 21, cliffsDelta: 0.291 },
+  },
+  patternStudy: {
+    repoCount: 29,
+    languages: { Python: 9, Go: 7, JavaScript: 7, Rust: 6 },
+    personRepoCount: 238,
+  },
+} as const;
+
+export function formatValidationPercentage(rate: number): string {
+  return `${(rate * 100).toFixed(1)}%`;
+}
+
+const { repoCount, failureCount, groups, comparisons, patternStudy } = validationFacts;
+const { aMedian, dMedian, aCount, cliffsDelta } = comparisons.aVsD;
+const validationGroups = `検証の文化がある${groups.A.repoCount}・個人の代表作${groups.B.repoCount}・AIを多く使った${groups.C.repoCount}・テンプレートなどテストの無い${groups.D.repoCount}`;
+const validationAMedian = formatValidationPercentage(aMedian);
+const validationDMedian = formatValidationPercentage(dMedian);
+const validationDelta = cliffsDelta.toFixed(2);
+const validationAudit = '社内での測定で、第三者による監査は受けていません。';
+const patternStudyLanguages = Object.entries(patternStudy.languages)
+  .map(([language, count]) => `${language} ${count}`)
+  .join('・');
+const patternStudyRepos = `見られる傾向の目安は、公開OSS${patternStudy.repoCount}本（${patternStudyLanguages}）`;
+const patternStudyResult = `1つのリポジトリで20件以上書いた人×リポジトリ${patternStudy.personRepoCount}件を測って決め、どの傾向も半分以下にしか出ないことを確かめ`;
+const patternStudyText = `${patternStudyRepos}で、${patternStudyResult}ました。`;
+
+export const validationText = {
+  card: `性格の違う公開リポジトリ${repoCount}件（${validationGroups}）で、処理に失敗したものは${failureCount}件でした。測る前に決めた合格の基準を、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつで比べました）と、区別できました。一方、AIを多く使った群との差は基準に届かず、その結果もそのまま公開しています。${patternStudyText}${validationAudit}`,
+  faq: `公開${repoCount}リポジトリで指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。内訳は、${validationGroups}で、処理に失敗したものは${failureCount}件でした。測る前に合格の基準を決め、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べ、差の大きさ（Cliff's δ）は${validationDelta}で、区別できました。AIを多く使った群との差は基準に届かず、区別できていません。${patternStudyText}${validationAudit}`,
+  llms: `- 検証: 公開${repoCount}リポジトリ（${validationGroups}）で指標を検証し、処理の失敗は${failureCount}件。測る前に決めた合格の基準を、結果を見たあとも下げていない。テスト併修率の中央値は検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつ、Cliff's δ は${validationDelta}）で、区別できた。AIを多く使った群との差は基準に届かず、区別できていない。${patternStudyRepos}の、${patternStudyResult}た。社内での測定で、第三者による監査は受けていない`,
+} as const;
+
 /** TEP が数えるもの 1 つ */
 export interface TepObservation {
   /** 本文で使う平易な名前 */
@@ -85,6 +156,8 @@ export interface TepObservationGroup {
   question: string;
   /** 扱いの補足（合否に使わない、指定したときだけ など） */
   note?: string;
+  /** まとまりのどの観測にも当たる「分からないこと」。観測ごとの `cannotTell` が空のとき、まとまりの下に 1 回だけ出す */
+  limit?: string;
   observations: readonly TepObservation[];
 }
 
@@ -95,6 +168,9 @@ export const tepLabel = (item: { plain: string; site?: string }): string =>
 /** CLI の名前に補足を添えた文字列（llms.txt など、文字だけで出す場所で使う） */
 export const tepCliText = (item: { cli: string; cliNote?: string }): string =>
   item.cliNote ? `${item.cli}（${item.cliNote}）` : item.cli;
+
+const patternLimit =
+  '傾向であって、能力や役割の評価ではありません。どの傾向も、使った数字・確からしさ・目安と、面談で確かめる問いが付き、1人に複数出ることも、1つも出ないこともあります。';
 
 export const tepObservationGroups: readonly TepObservationGroup[] = [
   {
@@ -217,6 +293,44 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
         cannotTell: `${tepFacts.survivalTauDays}日後に残った行の割合や、コードの品質ではありません。リポジトリ全体の値で、一人ひとりの値ではありません。`,
         cli: 'survival',
         cliNote: '--survival を付けたとき',
+      },
+    ],
+  },
+  {
+    id: 'patterns',
+    question: 'どんな進め方の傾向が見られるか',
+    note: '1.0.0 alpha の grift me で出ます。合否には使いません。',
+    limit: patternLimit,
+    observations: [
+      {
+        plain: '領域をテストと一緒に変えること',
+        counts: `ある領域（画面・サーバー側など）の変更が${patternFacts.areaMin}件以上で、本人の変更の${patternFacts.areaShare}%以上を占め、そのうちテストも一緒に変えた割合が${patternFacts.areaTestShare}%以上のとき、「その領域を、テストと一緒に変えてきた傾向が見られます」と書きます。`,
+        cannotTell: '',
+        cli: 'area_with_tests',
+      },
+      {
+        plain: '文書の手入れ',
+        counts: `文書だけの変更が${patternFacts.docsMin}件以上で、本人の変更の${patternFacts.docsShare}%以上を占め、文書を直した月が${patternFacts.docsMonths}か月以上のとき、「文書を、こまめに整えてきたように見えます」と書きます。`,
+        cannotTell: '',
+        cli: 'docs_steward',
+      },
+      {
+        plain: '期間を区切った実装',
+        counts: `本番のコードの変更が${patternFacts.sprintMin}件以上で、その${patternFacts.sprintShare}%以上がいちばん密な${patternFacts.sprintWindowDays}日に集まっているとき、「期間を区切って、一気に実装まで持っていく傾向が見られます」と書きます。`,
+        cannotTell: '',
+        cli: 'sprint',
+      },
+      {
+        plain: '定期的な手入れ',
+        counts: `変更が${patternFacts.steadyMin}件以上、最初と最後が${patternFacts.steadySpanMonths}か月以上離れ、その間の月の${patternFacts.steadyActiveShare}%以上で変更しているとき、「間を空けずに、定期的に手入れを続けてきたように見えます」と書きます。`,
+        cannotTell: '',
+        cli: 'steady_maintenance',
+      },
+      {
+        plain: '変更の統合',
+        counts: `取り込み（マージ）が${patternFacts.mergeMin}回以上で、本人のコミットの3分の1以上のとき、「変更を統合して、リリースに向けて進める役割を担っていたように見えます」と書きます。`,
+        cannotTell: 'レビューの中身はgitに残らないので、レビューの仕方は問いで聞きます。',
+        cli: 'integrator',
       },
     ],
   },

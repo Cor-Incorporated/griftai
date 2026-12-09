@@ -16,7 +16,7 @@
 4. GitHub ログインの仲介は `workers/sveltia-cms-auth` とする。`src/index.js` は上流 sveltia/sveltia-cms-auth のコミット `4fd08b5d4e009a85fa473fd523824ca9dfee9533` のまま置く。`GITHUB_CLIENT_ID` と `GITHUB_CLIENT_SECRET` と Cloudflare の `account_id` はリポジトリに書かない。`ALLOWED_DOMAINS` は空にせず、`[vars]` に書く。
 5. 項目の正本は `src/config/cms-contract.ts` とする。`cms/public/config.yml` と Zod（`src/config/cms-schema.ts`）のずれは `npm run check:cms` が止める。
 6. 公開する日本語の推敲は、cor-voice と yomiyasu（`.claude/skills/yomiyasu/scripts/yomiyasu_check.py`）で行う。特定のモデルの API は呼ばない。CMS に下書き生成のウィジェットは付けない（cor-jp.com ADR-0018 の第 1 段階と同じ）。
-7. 既存のコラム（GMO の固定ページ）とストーリー（`src/content/stories`）と、テンプレートの blog コレクションは、この CMS の対象にしない。
+7. 既存のコラム（納品された固定ページ）とストーリー（`src/content/stories`）と、テンプレートの blog コレクションは、この CMS の対象にしない。
 
 ## 理由
 

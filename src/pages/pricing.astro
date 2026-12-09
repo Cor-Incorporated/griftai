@@ -9,6 +9,7 @@ import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
 import { griftCli, siteConfig } from '@/config';
 import { corCta } from '@/lib/cor-cta';
+import { nowrapPins } from '@/lib/nowrap-pins';
 
 const contactUrl = corCta.griftTrial('grift-pricing');
 
@@ -24,6 +25,7 @@ const offerings = [
       'git履歴から確かめられる事実を取り出すコマンドラインツールです。手元のPCだけで動き、当社へデータを自動で送る機能はありません。',
     features: [
       `${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます`,
+      griftCli.alphaNote,
       'AI（LLM）を使わず、誰が実行しても同じ結果になる計測',
       'grift verify による再計算での検算',
       '指標の定義・検証結果・利用規範を公開',
@@ -156,7 +158,9 @@ const trialSteps = [
                 {item.features.map((feature) => (
                   <li class="flex min-w-0 gap-3">
                     <Icon name="lucide:check" class="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span class="min-w-0 wrap-anywhere">{feature}</span>
+                    <span class="min-w-0 wrap-anywhere">
+                      <Fragment set:html={nowrapPins(feature)} />
+                    </span>
                   </li>
                 ))}
               </ul>

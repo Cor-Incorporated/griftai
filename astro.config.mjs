@@ -40,7 +40,7 @@ export default defineConfig({
           '/privacy/',
           '/terms/',
           '/contact/',
-          // GMO 納品 SEO コンテンツ
+          // 納品された SEO コンテンツ（コラム）
           '/column/',
           '/ai-estimate-automation/',
           '/ai-tool-requirement-definition/',

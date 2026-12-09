@@ -5,8 +5,16 @@ import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
 import NextStep from '@/components/common/NextStep.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import { Icon } from 'astro-icon/components';
-import { griftCli, siteConfig, tepComparisonSummary, tepFacts, tepReportOpening } from '@/config';
+import {
+  griftCli,
+  siteConfig,
+  tepComparisonSummary,
+  tepFacts,
+  tepReportOpening,
+  validationText,
+} from '@/config';
 import { corCta } from '@/lib/cor-cta';
+import { nowrapPins } from '@/lib/nowrap-pins';
 import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
 
@@ -32,7 +40,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       {
         question: '誰のためのツールですか？',
         answer:
-          '人材紹介会社・SESの営業の方が「なぜこの方を薦めるのか」を根拠とともに伝えるため、自社開発企業の採用担当の方が候補者本人の共有した記録から、どんな仕事をしてきたかを確かめるため、そしてエンジニア本人が経歴書に検算できる事実を添えるためのツールです。',
+          '人材紹介会社・SESの営業の方が「なぜこの方を薦めるのか」を根拠とともに伝えるため、自社開発企業の採用担当の方が候補者本人の共有した記録から、どんな仕事をしてきたかを確かめるため、そしてエンジニア本人が経歴書に検算できる事実を添えるためのツールです。内製化を進める企業の推進担当の方も、内製化で社内エンジニアを採用する際に活用できます。',
       },
       {
         question: 'TEPとは何ですか？',
@@ -58,7 +66,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '何を観測しますか？',
-        answer: `git履歴から、誰の変更か（本人・ほかの人・bot・自動生成されたファイル・fork元から引き継いだ記録などの区別）、どの部分を変えたか（画面・サーバー側・データ・テスト・文書など${tepFacts.surfaceCount}の区分）、変更のペース（直近${tepFacts.rhythmWindowDays}日に変更を記録した日数と、変更の間隔）、テストも一緒に変えた割合とテストの種類、どんなリポジトリか（関わった人の数や取り込みの記録の割合など）を数えます。修正でのやり直しの割合も出しますが、傾向の記録として扱い、合否には使いません。指定したときだけ、いまのコードがどれだけ最近書かれたか（コードの新しさ）も出します。どの数値にも「何件のうち何件か」が付き、職種や能力を決めるものではありません。`,
+        answer: `git履歴から、誰の変更か（本人・ほかの人・bot・自動生成されたファイル・fork元から引き継いだ記録などの区別）、どの部分を変えたか（画面・サーバー側・データ・テスト・文書など${tepFacts.surfaceCount}の区分）、変更のペース（直近${tepFacts.rhythmWindowDays}日に変更を記録した日数と、変更の間隔）、テストも一緒に変えた割合とテストの種類、どんなリポジトリか（関わった人の数や取り込みの記録の割合など）を数えます。修正でのやり直しの割合も出しますが、傾向の記録として扱い、合否には使いません。指定したときだけ、いまのコードがどれだけ最近書かれたか（コードの新しさ）も出します。1.0.0 alphaでは、2〜3個の観測を組み合わせた「見られる傾向」も、本人向けの1枚に出ます（出ない人もいます）。どの数値にも「何件のうち何件か」が付き、職種や能力を決めるものではありません。`,
         link: { href: '/tep/#what', label: 'TEPが見るもの（それぞれで分からないこと）' },
       },
       {
@@ -82,8 +90,8 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '指標の信頼性はどう確かめていますか？',
-        answer:
-          '公開117リポジトリで指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。社内での測定で、第三者による監査は受けていません。',
+        answer: validationText.faq,
+        link: { href: griftCli.validation, label: '検証の詳しい数字（validation）' },
       },
     ],
   },
@@ -106,6 +114,11 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
         answer:
           '本人の同意なく個人の分析をする使い方は、利用規範で「非準拠」としています。テスト導入でも、実行と共有は候補者本人が行う流れを前提にしています。',
       },
+      {
+        question: '検算のために渡す、本人を表すファイルに、メールアドレスは入りますか？',
+        answer:
+          '生のメールアドレスは入りません。入るのは、メールから計算した値（SHA-256の値）と、本人の同意の記録です。受け取った側は、同じリポジトリを手元に用意して、grift verify で計算し直せます。',
+      },
     ],
   },
   {
@@ -119,7 +132,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: 'どうやって始めればよいですか？',
-        answer: `エンジニアの方は、${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行してください。手元に適したPythonがなければ、uvが用意します。uvを使わない場合は、Python ${griftCli.pythonRequires}の環境で pipx install grift-cli を使えます。ホストに Python を入れずに、grift-cli のリポジトリから作った Docker イメージでも実行できます。Docker での詳しい手順と注意点は、grift-cli の README をご覧ください。紹介会社さま・SES企業さま・自社開発企業さまは、AI受付からテスト導入をお申し込みください。`,
+        answer: `エンジニアの方は、${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行してください。${griftCli.alphaNote}手元に適したPythonがなければ、uvが用意します。uvを使わない場合は、Python ${griftCli.pythonRequires}の環境で pipx install ${griftCli.packageName}==${griftCli.version} を使えます。ホストに Python を入れずに、grift-cli のリポジトリから作った Docker イメージでも実行できます。Docker での詳しい手順と注意点は、grift-cli の README をご覧ください。紹介会社さま・SES企業さま・自社開発企業さまは、AI受付からテスト導入をお申し込みください。`,
       },
       {
         question: 'Team Beta や Estimate Audit はまだ申し込めますか？',
@@ -190,7 +203,9 @@ const allFaqItems = faqSections.flatMap((section) => section.faqs);
                   </summary>
                   <div class="px-5 pb-5 text-pretty leading-7 text-text-muted">
                     <p class="max-w-[40em]">
-                      <LbText>{faq.answer}</LbText>
+                      <LbText>
+                        <Fragment set:html={nowrapPins(faq.answer)} />
+                      </LbText>
                     </p>
                     {faq.link && (
                       <p class="mt-3 text-sm">

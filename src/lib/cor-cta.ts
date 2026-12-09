@@ -26,7 +26,7 @@ export interface BuildCorContactUrlOptions {
 const DEFAULT_COR_BASE_URL = 'https://cor-jp.com';
 
 function readPublicEnv(name: string): string | undefined {
-  const fromMeta = (import.meta.env as Record<string, string | undefined>)[name];
+  const fromMeta = (import.meta.env as Record<string, string | undefined> | undefined)?.[name];
   if (fromMeta) return fromMeta;
   if (typeof process !== 'undefined' && process.env?.[name]) {
     return process.env[name];

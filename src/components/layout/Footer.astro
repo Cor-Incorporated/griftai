@@ -9,6 +9,7 @@ import {
 } from '@/config';
 import type { FeatureFlags, NavigationItem } from '@/lib/types';
 import { corCta } from '@/lib/cor-cta';
+import { labelParts } from '@/lib/label-parts';
 import Fukuoka100Emblem from '@/components/common/Fukuoka100Emblem.astro';
 
 const { features, contact, navigation } = siteConfig;
@@ -107,9 +108,14 @@ const companyLinks = filterByFeature(footer.company);
                 <li>
                   <a
                     href={link.href}
+                    aria-label={link.label}
                     class="inline-flex min-h-11 items-center text-sm wrap-anywhere text-text-muted transition-colors hover:text-text"
                   >
-                    {link.label}
+                    <span>
+                      {labelParts(link.label).map((part) => (
+                        <span class="inline-block max-w-full wrap-anywhere">{part}</span>
+                      ))}
+                    </span>
                   </a>
                 </li>
               ))}

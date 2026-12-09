@@ -2,7 +2,7 @@
 
 Grift の紹介サイト（`https://griftai.org`）のソースです。Astro 5 の静的サイトで、Cloudflare Pages に公開しています。
 
-Grift はエンジニアの git 履歴から確かめられる事実を取り出す OSS の CLI（[grift-cli](https://github.com/Cor-Incorporated/grift-cli)、MIT ライセンス）と、人材紹介会社・SES の営業や自社開発企業の採用担当に向けたテスト導入（PoC）です。点数や順位は出しません。運営は Cor.株式会社です。方針は [ADR-0005](docs/adr/ADR-0005-grift-cli-pivot.md) にあります。
+Grift はエンジニアの git 履歴から確かめられる事実を取り出す OSS の CLI（[grift-cli](https://github.com/Cor-Incorporated/grift-cli)、MIT ライセンス）と、人材紹介会社・SES の営業や自社開発企業の採用担当に向けたテスト導入（PoC）です。内製化を進める企業の推進担当の方も、内製化で社内エンジニアを採用する際に活用できます。点数や順位は出しません。運営は Cor.株式会社です。方針は [ADR-0005](docs/adr/ADR-0005-grift-cli-pivot.md) にあります。
 
 ## 公開しているページ
 

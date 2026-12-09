@@ -2,7 +2,7 @@
 /**
  * TEP（Technical Evidence Pipeline）の説明 — Grift が使う方法を、非エンジニアの読み手にも分かる順で書く。
  *
- * 読み手の中心は紹介会社・SES の営業と案件の担当、自社開発企業の採用担当、そしてエンジニア本人。
+ * 読み手の中心は紹介会社・SES の営業と案件の担当、自社開発企業の採用担当、内製化を進める企業の推進担当、そしてエンジニア本人。
  * 数えるものの説明と用語の対応表は config/tep.ts から読む（トップの「観測すること」と llms.txt も同じ）。
  * 「作った理由」は代表の一人称で、note「AI時代のプロジェクトをどう評価するのか」（2026-08-24）の事実だけを使う。
  * 数（20件、180日など）は config/tep.ts の tepFacts から、記事とストーリーの題は config と content から読む。
@@ -32,6 +32,7 @@ import {
   tepTerms,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
+import { nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
 
 const salesCtaUrl = corCta.griftTrial('grift-tep');
 const finalCtaUrl = corCta.griftTrial('grift-tep-final');
@@ -160,7 +161,7 @@ const salesSteps = [
 ];
 
 const engineerSteps = [
-  `${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。変えた部分の区分や変更のペースを確かめられます。自分で名乗ったIDに同意を記録して grift actor を実行すると、レポートの先頭に、記録から見える仕事の進め方の文と、面談で確かめたいことの問いが並びます。`,
+  `${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。数えるメールと件数が画面に出るので、自分のものなら yes と入力して、同意を記録します。すると、担った領域・テストの添え方・見られる傾向と、面談で確かめたいことの問いが、本人向けの1枚として出ます。`,
   '出てきた数字が自分の経験と合っているかを確かめてください。数字だけでは誤解されそうなところや違和感があれば、GitHubのIssuesで教えてください。',
   '共有するかどうか、どのリポジトリを出すかは自分で決められます。非公開のリポジトリでも、集計した値だけを渡せます。コードを相手に見せる必要はありません。',
   '受け取った人は grift verify で計算し直せます。数えられなかったものは「未観測」と書かれ、非公開の仕事やgitに写らない期間を、実績がないとは読まない決まりです。',
@@ -339,14 +340,20 @@ const nextReads = [
                       <LbText>{tepLabel(item)}</LbText>
                     </p>
                     <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-                      <LbText>{item.counts}</LbText>
+                      <LbText>
+                        <Fragment set:html={nowrapFacts(item.counts)} />
+                      </LbText>
                     </p>
-                    <p class="mt-2 text-xs font-semibold text-text">
-                      <LbText>分からないこと</LbText>
-                    </p>
-                    <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-                      <LbText>{item.cannotTell}</LbText>
-                    </p>
+                    {item.cannotTell && (
+                      <>
+                        <p class="mt-2 text-xs font-semibold text-text">
+                          <LbText>分からないこと</LbText>
+                        </p>
+                        <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                          <LbText>{item.cannotTell}</LbText>
+                        </p>
+                      </>
+                    )}
                     <p class="mt-2 text-xs text-text-muted">
                       <LbText>
                         CLIの出力では <CliName cli={item.cli} note={item.cliNote} />
@@ -355,6 +362,16 @@ const nextReads = [
                   </div>
                 ))}
               </div>
+              {group.limit && (
+                <div class="mt-5 border-t border-border pt-4">
+                  <p class="text-xs font-semibold text-text">
+                    <LbText>分からないこと</LbText>
+                  </p>
+                  <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                    <LbText>{group.limit}</LbText>
+                  </p>
+                </div>
+              )}
             </article>
           ))
         }
@@ -685,7 +702,9 @@ const nextReads = [
           {
             engineerSteps.map((step) => (
               <li class="pl-1 text-pretty">
-                <LbText>{step}</LbText>
+                <LbText>
+                  <Fragment set:html={nowrapPins(step)} />
+                </LbText>
               </li>
             ))
           }

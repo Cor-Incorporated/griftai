@@ -1381,7 +1381,7 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
           if (!text.includes('、')) continue;
           if (heading.querySelector('span.block')) continue; // 手動改行の題はそのまま
           if (heading.querySelector('.whitespace-nowrap')) continue; // 折り返し防止を手で入れた題もそのまま
-          if (heading.closest('[data-testid="document-download"]')) continue; // 共有部品（GMO 納品枠でも使うため触らない）
+          if (heading.closest('[data-testid="document-download"]')) continue; // 共有部品（納品されたコラムでも使うため触らない）
           const clauses = Array.from(heading.querySelectorAll('.lb-clause'));
           // 「まずは、」のような 5 字以下の出だしは、次の塊と続けるのが決まり（R1）
           const lead = text.split('、')[0] ?? '';

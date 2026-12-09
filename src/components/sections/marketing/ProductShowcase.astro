@@ -17,6 +17,7 @@ import LbText from '@/components/common/LbText.astro';
  * ```
  */
 import { griftCli, tepAlignmentTools, tepFacts, tepLabel, tepObservationGroups } from '@/config';
+import { nowrapFacts } from '@/lib/nowrap-pins';
 ---
 
 <section class="landing-container landing-section">
@@ -50,13 +51,23 @@ import { griftCli, tepAlignmentTools, tepFacts, tepLabel, tepObservationGroups }
               {group.observations.map((item) => (
                 <div>
                   <dt class="text-sm font-semibold text-text">{tepLabel(item)}</dt>
-                  <dd class="mt-1 text-sm leading-6 text-text-muted text-pretty">{item.counts}</dd>
-                  <dd class="mt-1 text-xs leading-6 text-text-muted text-pretty">
-                    {item.cannotTell}
-                  </dd>
+                  <dd
+                    class="mt-1 text-sm leading-6 text-text-muted text-pretty"
+                    set:html={nowrapFacts(item.counts)}
+                  />
+                  {item.cannotTell && (
+                    <dd class="mt-1 text-xs leading-6 text-text-muted text-pretty">
+                      {item.cannotTell}
+                    </dd>
+                  )}
                 </div>
               ))}
             </dl>
+            {group.limit && (
+              <p class="mt-4 border-t border-border pt-3 text-xs leading-6 text-text-muted text-pretty">
+                {group.limit}
+              </p>
+            )}
           </div>
         ))
       }

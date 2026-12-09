@@ -1,8 +1,8 @@
 /**
  * 記事の書き手（代表・寺田康佑）と会社の紹介。コラムとストーリーの著者欄、Article / Person の構造化データが読む。
  *
- * 2026-10-20 の GMO 定例で、記事の書き手と会社を検索エンジンが結び付けられるよう、
- * 「個人の著者＋会社のプロフィール」の形で載せることにした（E-E-A-T）。
+ * 記事の書き手と会社を検索エンジンが結び付けられるよう、
+ * 「個人の著者＋会社のプロフィール」の形で載せている（E-E-A-T）。
  * 事実の出典は cor-jp.com（Cor-Incorporated/corsweb2024）の src/config/author.ts と i18n の ja.json:
  * - personId は cor-jp.com の Person と同じ @id にし、2 つのサイトで同じ人物だと示す
  * - bio は teamData（kousuke-terada）の description

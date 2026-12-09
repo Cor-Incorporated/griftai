@@ -32,6 +32,7 @@ import {
   tepTerms,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
+import { nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
 
 const salesCtaUrl = corCta.griftTrial('grift-tep');
 const finalCtaUrl = corCta.griftTrial('grift-tep-final');
@@ -339,14 +340,20 @@ const nextReads = [
                       <LbText>{tepLabel(item)}</LbText>
                     </p>
                     <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-                      <LbText>{item.counts}</LbText>
+                      <LbText>
+                        <Fragment set:html={nowrapFacts(item.counts)} />
+                      </LbText>
                     </p>
-                    <p class="mt-2 text-xs font-semibold text-text">
-                      <LbText>分からないこと</LbText>
-                    </p>
-                    <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-                      <LbText>{item.cannotTell}</LbText>
-                    </p>
+                    {item.cannotTell && (
+                      <>
+                        <p class="mt-2 text-xs font-semibold text-text">
+                          <LbText>分からないこと</LbText>
+                        </p>
+                        <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                          <LbText>{item.cannotTell}</LbText>
+                        </p>
+                      </>
+                    )}
                     <p class="mt-2 text-xs text-text-muted">
                       <LbText>
                         CLIの出力では <CliName cli={item.cli} note={item.cliNote} />
@@ -355,6 +362,16 @@ const nextReads = [
                   </div>
                 ))}
               </div>
+              {group.limit && (
+                <div class="mt-5 border-t border-border pt-4">
+                  <p class="text-xs font-semibold text-text">
+                    <LbText>分からないこと</LbText>
+                  </p>
+                  <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                    <LbText>{group.limit}</LbText>
+                  </p>
+                </div>
+              )}
             </article>
           ))
         }
@@ -685,7 +702,9 @@ const nextReads = [
           {
             engineerSteps.map((step) => (
               <li class="pl-1 text-pretty">
-                <LbText>{step}</LbText>
+                <LbText>
+                  <Fragment set:html={nowrapPins(step)} />
+                </LbText>
               </li>
             ))
           }

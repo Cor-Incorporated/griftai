@@ -45,6 +45,7 @@ export const griftCli = {
   pypi: 'https://pypi.org/project/grift-cli/',
   norms: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/norms.md',
   metricsGuide: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/metrics-guide.md',
+  validation: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/validation.md',
   packageName: 'grift-cli',
   installCommand: 'uv tool install grift-cli',
   firstRunCommand: 'grift repo',

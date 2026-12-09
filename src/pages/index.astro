@@ -20,6 +20,7 @@ import {
   griftCliDeck,
   tepComparisonSummary,
   tepFacts,
+  validationText,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
 
@@ -122,7 +123,7 @@ const compareRows = [
 const proofItems = [
   {
     title: '公開117リポジトリで検証',
-    body: '指標ごとに、区別できた比較と、まだ区別できていない比較の両方を公開しています。条件を広げて差が小さくなった比較も、基準を下げずにそのまま載せています。社内での測定で、第三者による監査は受けていません。',
+    body: validationText.card,
   },
   {
     title: '利用規範（norms）を公開',

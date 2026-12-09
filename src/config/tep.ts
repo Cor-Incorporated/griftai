@@ -28,6 +28,7 @@
 /**
  * tepFacts を grift-cli のどの版のコードで確かめたか。
  * site.ts の griftCli.version を上げたら、tepFacts の数を新しい版で確かめ直してから、ここも上げる。
+ * 版を上げるときは、公開リポジトリでの検証の数（validationFacts）も確かめ直す。
  * 2 つがずれると tests/unit/tep-facts.test.ts が両方の値を挙げて落ちる。
  */
 export const tepFactsConfirmedWith = '0.9.6';
@@ -59,6 +60,47 @@ export const tepFacts = {
    * 公開面に出さない方針（2026-10-25、README と同じ）に合わせて差し替えた。
    */
   cochangeExample: { numerator: 12, denominator: 40, ratio: '0.3' },
+} as const;
+
+/**
+ * 出典: grift-cli の `corpus/DISCRIMINANT-v2026.09.md`・`corpus/pins-v2026.11.toml`・
+ * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6 と v1.0.0a1 で同じ file
+ */
+export const validationFacts = {
+  repoCount: 117,
+  failureCount: 0,
+  groups: {
+    A: { repoCount: 22 },
+    B: { repoCount: 15 },
+    C: { repoCount: 44 },
+    D: { repoCount: 36 },
+  },
+  rounds: {
+    initial: { repoCount: 47, failureCount: 0, groupCounts: { A: 22, B: 7, C: 11, D: 7 } },
+    additional: { repoCount: 70, failureCount: 0, groupCounts: { B: 8, C: 33, D: 29 } },
+  },
+  comparisons: {
+    aVsD: { aMedian: 0.2379, dMedian: 0.0718, aCount: 18, dCount: 18, cliffsDelta: 0.9198 },
+    aVsC: { aCount: 18, cCount: 21, cliffsDelta: 0.291 },
+  },
+} as const;
+
+export function formatValidationPercentage(rate: number): string {
+  return `${(rate * 100).toFixed(1)}%`;
+}
+
+const { repoCount, failureCount, groups, comparisons } = validationFacts;
+const { aMedian, dMedian, aCount, cliffsDelta } = comparisons.aVsD;
+const validationGroups = `検証の文化がある${groups.A.repoCount}・個人の代表作${groups.B.repoCount}・AIを多く使った${groups.C.repoCount}・テンプレートなどテストの無い${groups.D.repoCount}`;
+const validationAMedian = formatValidationPercentage(aMedian);
+const validationDMedian = formatValidationPercentage(dMedian);
+const validationDelta = cliffsDelta.toFixed(2);
+const validationAudit = '社内での測定で、第三者による監査は受けていません。';
+
+export const validationText = {
+  card: `性格の違う公開リポジトリ${repoCount}件（${validationGroups}）で、処理に失敗したものは${failureCount}件でした。測る前に決めた合格の基準を、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつで比べました）と、区別できました。一方、AIを多く使った群との差は基準に届かず、その結果もそのまま公開しています。${validationAudit}`,
+  faq: `公開${repoCount}リポジトリで指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。内訳は、${validationGroups}で、処理に失敗したものは${failureCount}件でした。測る前に合格の基準を決め、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べ、差の大きさ（Cliff's δ）は${validationDelta}で、区別できました。AIを多く使った群との差は基準に届かず、区別できていません。${validationAudit}`,
+  llms: `- 検証: 公開${repoCount}リポジトリ（${validationGroups}）で指標を検証し、処理の失敗は${failureCount}件。測る前に決めた合格の基準を、結果を見たあとも下げていない。テスト併修率の中央値は検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつ、Cliff's δ は${validationDelta}）で、区別できた。AIを多く使った群との差は基準に届かず、区別できていない。社内での測定で、第三者による監査は受けていない`,
 } as const;
 
 /** TEP が数えるもの 1 つ */

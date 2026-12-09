@@ -565,28 +565,34 @@ const tocItems = [
           ))
         }
       </div>
-      <div
-        class="fade-in-section mt-8 flex flex-col gap-4 rounded-2xl border border-border bg-background p-6 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <p class="text-sm leading-7 text-text-muted text-pretty">
-          <LbText>なぜ点数にしないのか。Griftの思想は、記事でも詳しく紹介しています。</LbText>
-        </p>
-        <ul class="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:shrink-0">
-          {
-            griftArticles.map((article) => (
-              <li>
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="cta-secondary w-full sm:w-auto"
-                >
-                  Griftの思想を{article.platform}で読む
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+      {
+        /* 並びは、画面の幅でなく、置かれた箱の幅（rem）で切り替える。文字を大きくして読む人（200%）では、
+          画面が広くても箱が狭くなるので、横に並べず、縦に積む（px の画面幅で並べると、右の列が頁から出る）。 */
+      }
+      <div class="@container mt-8">
+        <div
+          class="fade-in-section flex flex-col gap-4 rounded-2xl border border-border bg-background p-6 @min-[60rem]:flex-row @min-[60rem]:items-center @min-[60rem]:justify-between"
+        >
+          <p class="text-sm leading-7 text-text-muted text-pretty">
+            <LbText>なぜ点数にしないのか。Griftの思想は、記事でも詳しく紹介しています。</LbText>
+          </p>
+          <ul class="flex flex-col gap-3 sm:flex-row sm:flex-wrap @min-[60rem]:shrink-0">
+            {
+              griftArticles.map((article) => (
+                <li>
+                  <a
+                    href={article.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="cta-secondary w-full sm:w-auto"
+                  >
+                    Griftの思想を{article.platform}で読む
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </div>
   </section>

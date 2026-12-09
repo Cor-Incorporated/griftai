@@ -28,6 +28,16 @@ describe('nowrapPins', () => {
     );
   });
 
+  it('半角の括弧・読点も、塊の外に残さない', () => {
+    expect(nowrapPins('入れ方(grift me)と、grift-cli==1.0.0a1.')).toBe(
+      `入れ方${wrap('(grift me)')}と、${wrap('grift-cli==1.0.0a1.')}`
+    );
+  });
+
+  it('ピリオドの後ろの grift me は、別の語の一部として包まない', () => {
+    expect(nowrapPins('not.grift me')).toBe('not.grift me');
+  });
+
   it('別の語の一部は包まない', () => {
     expect(nowrapPins('grift verify-local と not-grift me')).toBe(
       'grift verify-local と not-grift me'
@@ -71,6 +81,12 @@ describe('nowrapFacts', () => {
   it('直後の句点・読点・閉じ括弧と、直前の開き括弧を塊に含める（行頭禁則）', () => {
     expect(nowrapFacts('変更 58 件。根拠は（2024-01 の 23 か月）、')).toBe(
       `変更 ${wrap('58 件。')}根拠は${wrap('（2024-01')} の ${wrap('23 か月）、')}`
+    );
+  });
+
+  it('半角の読点・括弧と、数字の前の半角の読点', () => {
+    expect(nowrapFacts('変更,58 件,次(1,000 件),')).toBe(
+      `変更,${wrap('58 件,')}次${wrap('(1,000 件),')}`
     );
   });
 

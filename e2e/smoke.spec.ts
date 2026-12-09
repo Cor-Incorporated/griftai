@@ -337,6 +337,8 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     { width: 320, scale: 100, mode: 'stack' },
     { width: 375, scale: 100, mode: 'stack' },
     { width: 768, scale: 100, mode: 'side' },
+    { width: 1200, scale: 100, mode: 'side' },
+    { width: 1260, scale: 100, mode: 'table' },
     { width: 1280, scale: 100, mode: 'table' },
     { width: 1440, scale: 100, mode: 'table' },
     { width: 1280, scale: 200, mode: 'side' },
@@ -376,7 +378,7 @@ test.describe('Grift CLI positioning (2026-10)', () => {
           // 箱の幅（rem）で、縦に積む・左右に並べる・表にする、のどれかが決まる
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           const boxWidth = (dl.parentElement as HTMLElement).getBoundingClientRect().width;
-          const layout = boxWidth >= 60 * rem ? 'table' : boxWidth >= 32 * rem ? 'side' : 'stack';
+          const layout = boxWidth >= 70 * rem ? 'table' : boxWidth >= 32 * rem ? 'side' : 'stack';
 
           if (percent === 100 && document.documentElement.scrollWidth > viewport + 1)
             problems.push('横スクロールが出る');
@@ -405,6 +407,8 @@ test.describe('Grift CLI positioning (2026-10)', () => {
               problems.push(`${name}: 狭い箱では項目名の下に値を置く`);
             if (layout === 'side' && rect(dd).left < rect(dt).right)
               problems.push(`${name}: 中くらいの箱では項目名の右に値を置く`);
+            if (layout === 'side' && rect(dd).top >= rect(dt).bottom)
+              problems.push(`${name}: 中くらいの箱では値は項目名と同じ行`);
             if (layout === 'table') {
               if (Math.abs(rect(dd).left - rect(dt).left) > 1)
                 problems.push(`${name}: 表では値が項目名と同じ列に来る`);
@@ -413,6 +417,16 @@ test.describe('Grift CLI positioning (2026-10)', () => {
             }
           });
           if (layout === 'table') {
+            // 見出しの文字が、次の列の見出しの左端に食い込まない（折れない見出しが列からはみ出す）
+            const textRight = dts.map((dt) => {
+              const range = document.createRange();
+              range.selectNodeContents(dt);
+              return range.getBoundingClientRect().right;
+            });
+            dts.slice(0, -1).forEach((dt, index) => {
+              if (textRight[index] > rect(dts[index + 1]).left + 0.5)
+                problems.push(`${text(dt).slice(0, 16)}: 次の列の見出しに食い込む`);
+            });
             const tops = (elements: Element[]) =>
               new Set(elements.map((e) => Math.round(rect(e).top)));
             if (tops(dts).size !== 1) problems.push('表では項目名が 1 行に並ぶ');
@@ -423,7 +437,8 @@ test.describe('Grift CLI positioning (2026-10)', () => {
           // 個数も見る（class を外した塊が黙って対象から落ちないように）。文字 200% では、箱より広い塊は中で割れてよい
           const spans = [...root.querySelectorAll(tokens)];
           if (percent === 100) {
-            if (spans.length < 8) problems.push(`割れない塊が少ない: ${spans.length} 個（最低 8）`);
+            if (spans.length < 20)
+              problems.push(`割れない塊が少ない: ${spans.length} 個（最低 20）`);
             for (const span of spans) {
               const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
               if (Number.isFinite(lineHeight) && rect(span).height > lineHeight * 1.5)
@@ -456,6 +471,10 @@ test.describe('Grift CLI positioning (2026-10)', () => {
             element.getBoundingClientRect().width / parseFloat(getComputedStyle(element).fontSize)
         );
       expect(emWidth).toBeGreaterThanOrEqual(12);
+      // 480px 未満は、ロゴの下に文字を置く（旧の横並びのまま閾値だけ満たす変更を見つける）
+      const logo = await item.locator('img').boundingBox();
+      const body = await item.locator('p').nth(1).boundingBox();
+      expect(body?.y ?? 0).toBeGreaterThanOrEqual((logo?.y ?? 0) + (logo?.height ?? 0) - 1);
     });
   }
 
@@ -466,10 +485,15 @@ test.describe('Grift CLI positioning (2026-10)', () => {
       await page.goto('/');
       const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
       const item = page.locator('#social-proof li').filter({ hasText: 'ISO/IEC' });
-      await expect(item.locator(tokenSelector).filter({ hasText: '2026年11月7日' })).toHaveCount(1);
-      await expect(item.locator(tokenSelector).filter({ hasText: '2029年11月7日' })).toHaveCount(1);
+      for (const date of ['2026年11月7日', '2029年11月7日']) {
+        const token = item.locator(tokenSelector).filter({ hasText: date });
+        await expect(token).toHaveCount(1);
+        await expect(token).toBeVisible();
+      }
       const fukuoka = page.locator('#social-proof li').filter({ hasText: 'Made In Local' });
-      await expect(fukuoka.locator(tokenSelector).filter({ hasText: '2026-2027' })).toHaveCount(1);
+      const select = fukuoka.locator(tokenSelector).filter({ hasText: '企業100選 2026-2027' });
+      await expect(select).toHaveCount(1);
+      await expect(select).toBeVisible();
       const tokens = page.locator(`#social-proof ${tokenSelector}`);
       const split = await tokens.evaluateAll((spans) =>
         spans

@@ -21,7 +21,7 @@ export const keepTogetherClass = 'inline-block max-w-full wrap-anywhere';
  */
 const wrapNowrap = (text: string, core: RegExp): string =>
   escapeHtml(text).replace(
-    new RegExp(`([（「『【]?(?:${core.source})[。、，．）」』】]*)`, 'g'),
+    new RegExp(`([（「『【(]?(?:${core.source})[。、，．）」』】),.;:]*)`, 'g'),
     `<span class="${keepTogetherClass}">$1</span>`
   );
 
@@ -29,14 +29,14 @@ const wrapNowrap = (text: string, core: RegExp): string =>
  * パッケージ名==版（例: grift-cli==1.0.0a1）と、最初のコマンド（grift me）。
  * `grift-` と `cli==1.0.0a1` に割れると入れ方が別の物に読め、`grift` と `me` が行を分けると別の語に見える。
  */
-const PIN = /[A-Za-z][\w.-]*==[\w.]+|(?<![\w-])grift (?:me|verify)(?![\w-])/;
+const PIN = /[A-Za-z][\w.-]*==[\w.]+|(?<![\w.-])grift (?:me|verify)(?![\w-])/;
 
 /**
  * 日付と期間（例: 2024-11-13〜2025-11-12・2026年11月7日）と、数字に単位が付いた塊（例: 58 件・23 か月）。
  * 日付が途中のハイフンで割れる、数字と単位が別の行に離れる、のを避ける。
  */
 const FACT_TOKEN =
-  /\d{4}-\d{2}(?:-\d{2})?(?:〜\d{4}-\d{2}(?:-\d{2})?)?|\d{4}年\d{1,2}月(?:\d{1,2}日)?|\d{1,2}月\d{1,2}日|(?<![\d,.])\d+(?:,\d{3})*(?:\.\d+)? ?(?:件|か月|年|回|日|分(?:の\d+)?|%)/;
+  /\d{4}-\d{2}(?:-\d{2})?(?:〜\d{4}-\d{2}(?:-\d{2})?)?|\d{4}年\d{1,2}月(?:\d{1,2}日)?|\d{1,2}月\d{1,2}日|(?<!\d)(?<!\d[,.])\d+(?:,\d{3})*(?:\.\d+)? ?(?:件|か月|年|回|日|分(?:の\d+)?|%)/;
 
 export const nowrapPins = (text: string): string => wrapNowrap(text, PIN);
 

@@ -41,3 +41,7 @@ const FACT_TOKEN =
 export const nowrapPins = (text: string): string => wrapNowrap(text, PIN);
 
 export const nowrapFacts = (text: string): string => wrapNowrap(text, FACT_TOKEN);
+
+/** 決めた語（例: 呼び方が 1 つに決まっている対象の名前）を、行をまたがない塊にする。 */
+export const keepPhrases = (text: string, phrases: readonly string[]): string =>
+  wrapNowrap(text, new RegExp(phrases.join('|')));

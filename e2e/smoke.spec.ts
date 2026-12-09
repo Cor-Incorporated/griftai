@@ -2126,17 +2126,30 @@ for (const path of TEXT_FIT_PAGES) {
 // 狭い幅で、札の名前と読み手の文が、語の途中で折れず、箱の外に出ないことを確かめる。
 test.describe('Audience: the people who promote in-house development', () => {
   const PHRASE = '内製化を進める企業の推進担当';
+  const MENU_LABEL = '採用担当・内製化の推進担当の方へ';
 
-  for (const width of [320, 375, 768, 1440]) {
-    test(`the hiring card and the audience sentence keep the phrase whole at ${width}px`, async ({
+  for (const { width, scale } of [
+    { width: 320, scale: 100 },
+    { width: 375, scale: 100 },
+    { width: 768, scale: 100 },
+    { width: 1440, scale: 100 },
+    { width: 320, scale: 200 },
+  ]) {
+    test(`the hiring card and the audience sentence keep the phrase whole at ${width}px with ${scale}% text`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
+      if (scale !== 100)
+        await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
       const card = page.locator('#for-hiring');
       await expect(card).toContainText(PHRASE);
+      // 札の名前（ピル）は、見えていて、2 つの塊に分かれている
+      const parts = card.locator(':scope > span > span');
+      await expect(parts).toHaveCount(2);
+      for (const part of await parts.all()) await expect(part).toBeVisible();
 
-      const result = await page.evaluate(() => {
+      const result = await page.evaluate((percent) => {
         const problems: string[] = [];
         const lineOf = (element: Element) => parseFloat(getComputedStyle(element).lineHeight);
         const article = document.querySelector('#for-hiring') as HTMLElement;
@@ -2145,38 +2158,76 @@ test.describe('Audience: the people who promote in-house development', () => {
         const pillBox = pill.getBoundingClientRect();
         if (pillBox.left < box.left - 0.5 || pillBox.right > box.right + 0.5)
           problems.push('札の名前が札の外に出る');
-        // 札の名前は「・」で 2 つの塊に分かれ、どちらも 1 行に収まる
+        const style = getComputedStyle(pill);
+        if (style.visibility !== 'visible' || Number(style.opacity) === 0)
+          problems.push('札の名前が見えない');
+        // 文字 100% では、どちらの塊も 1 行に収まる（文字 200% では、箱より広い塊は中で折れてよい）
         const parts = [...pill.querySelectorAll(':scope > span')];
-        if (parts.length < 2) problems.push('札の名前が塊に分かれていない');
-        for (const part of parts) {
-          if (part.getBoundingClientRect().height > lineOf(part) * 1.5)
-            problems.push(`札の名前の塊が折れる: ${part.textContent}`);
+        if (percent === 100) {
+          for (const part of parts) {
+            if (part.getBoundingClientRect().height > lineOf(part) * 1.5)
+              problems.push(`札の名前の塊が折れる: ${part.textContent}`);
+          }
         }
-        // 読み手の文の中で、この語が 1 つの塊のまま行をまたがない
+        // 読み手の文の中で、この語が 1 つの塊のまま行をまたがない（文字 100%）
         const phraseSpan = [...document.querySelectorAll('p span')].find((span) =>
           (span.textContent ?? '').startsWith('内製化を進める企業の推進担当の方、')
         );
         if (!phraseSpan) problems.push('読み手の文に、この語の塊が無い');
-        else if (phraseSpan.getBoundingClientRect().height > lineOf(phraseSpan) * 1.5)
+        else if (
+          percent === 100 &&
+          phraseSpan.getBoundingClientRect().height > lineOf(phraseSpan) * 1.5
+        )
           problems.push('読み手の文で、この語が折れる');
-        if (document.documentElement.scrollWidth > innerWidth + 1)
+        if (percent === 100 && document.documentElement.scrollWidth > innerWidth + 1)
           problems.push('横スクロールが出る');
         return problems;
-      });
+      }, scale);
       expect(result).toEqual([]);
     });
   }
 
-  test('the menu names the audience and points at the hiring card', async ({ page }) => {
+  test('the menu names the audience (the short form) and points at the hiring card', async ({
+    page,
+  }) => {
     await page.goto('/');
-    const link = page.getByRole('link', { name: '自社開発企業・内製化の推進担当の方へ' }).first();
-    await expect(link).toHaveAttribute('href', '/#for-hiring');
+    const link = page.locator('footer a[href="/#for-hiring"]');
+    await expect(link).toHaveCount(1);
+    expect(((await link.textContent()) ?? '').replace(/\s+/g, '')).toBe(MENU_LABEL);
+    // リンクの名前（読み上げ・検索に使う名前）が、見える文字と同じ（塊に分けても、空白が入らない）
+    await expect(
+      page.locator('footer').getByRole('link', { name: MENU_LABEL, exact: true })
+    ).toHaveCount(1);
   });
 
-  test('the trial (PoC) recipients do not include the promoters', async ({ page }) => {
+  test('the menu name does not break inside the new phrase at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/');
+    const link = page.locator('footer a[href="/#for-hiring"]');
+    // 「内製化の推進担当」が、行をまたがない（1 つの塊の中で折れない）。列が狭いので、「の方へ」は次の行に送られてよい
+    const rects = await link.evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        const at = text.indexOf('内製化の推進担当');
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + '内製化の推進担当'.length);
+        return range.getClientRects().length;
+      }
+      return -1;
+    });
+    expect(rects, '「内製化の推進担当」が行をまたぐ（または見つからない）').toBe(1);
+  });
+
+  test('the trial (PoC) recipients in the page body do not include the promoters', async ({
+    page,
+  }) => {
+    // メニュー（フッター）には、全ページで札と同じ名前が出る。受付先を書く本文（main）には出さない
     for (const route of ['/contact/', '/pricing/']) {
       await page.goto(route);
-      expect(await page.content(), route).not.toContain(PHRASE);
+      expect(await page.locator('main').innerText(), route).not.toContain(PHRASE);
     }
   });
 });

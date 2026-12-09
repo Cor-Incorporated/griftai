@@ -22,7 +22,8 @@ import {
   validationText,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
-import { keepTogetherClass, nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
+import { labelParts } from '@/lib/label-parts';
+import { keepPhrases, keepTogetherClass, nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
 
 const heroPrimaryUrl = corCta.griftTrial('grift-lp-hero');
 const midCtaUrl = corCta.griftTrial('grift-lp-mid');
@@ -160,9 +161,6 @@ const flowSteps = [
     body: '「なぜこの方を薦めるのか」を、検算できる事実とともに企業へ伝えます。',
   },
 ];
-
-// 札の名前を「・」の区切りで、折れない塊に分ける（狭い幅で、語の途中で折れないように）
-const labelParts = (label: string): string[] => label.split(/(?<=・)/);
 
 const audiences = [
   {
@@ -463,7 +461,10 @@ const tocItems = [
             griftFacts.map((fact) => (
               <div class="rounded-2xl border border-border bg-surface p-5">
                 <dt class="text-sm font-semibold text-primary">{fact.term}</dt>
-                <dd class="mt-2 text-sm leading-7 text-text-muted text-pretty">{fact.detail}</dd>
+                <dd
+                  class="mt-2 text-sm leading-7 text-text-muted text-pretty"
+                  set:html={keepPhrases(fact.detail, ['内製化を進める企業の推進担当'])}
+                />
                 {fact.link && (
                   <dd class="mt-2 text-sm">
                     <a href={fact.link.href} class="font-semibold text-primary hover:underline">

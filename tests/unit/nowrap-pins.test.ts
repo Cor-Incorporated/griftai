@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepTogetherClass, nowrapFacts, nowrapPins } from '../../src/lib/nowrap-pins';
+import { keepPhrases, keepTogetherClass, nowrapFacts, nowrapPins } from '../../src/lib/nowrap-pins';
 
 const wrap = (text: string): string => `<span class="${keepTogetherClass}">${text}</span>`;
 
@@ -95,5 +95,24 @@ describe('nowrapFacts', () => {
     expect(out).not.toContain('<script>');
     expect(out).toContain('&lt;script&gt;');
     expect(out).toContain(wrap('58 件'));
+  });
+});
+
+describe('keepPhrases', () => {
+  it('決めた語を、直後の読点・括弧とあわせて、割れない塊にする', () => {
+    expect(
+      keepPhrases('採用担当、内製化を進める企業の推進担当（社内）、本人', [
+        '内製化を進める企業の推進担当',
+      ])
+    ).toBe(`採用担当、${wrap('内製化を進める企業の推進担当')}（社内）、本人`);
+    expect(
+      keepPhrases('内製化を進める企業の推進担当、本人', ['内製化を進める企業の推進担当'])
+    ).toBe(`${wrap('内製化を進める企業の推進担当、')}本人`);
+  });
+
+  it('語が無い文は escape だけして返し、HTML として働く文字は先に escape する', () => {
+    expect(keepPhrases('<b>本人</b>', ['内製化を進める企業の推進担当'])).toBe(
+      '&lt;b&gt;本人&lt;/b&gt;'
+    );
   });
 });

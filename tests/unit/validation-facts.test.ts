@@ -82,4 +82,24 @@ describe('validationText', () => {
       );
     }
   });
+
+  // 「目安を決めた」と「半分以下だと確かめた」は、別の文にする（1 文に詰めない）。
+  it.each([
+    ['card', '測って決めました。あわせて、どの傾向も半分以下にしか出ないことを確かめました。'],
+    ['faq', '測って決めました。あわせて、どの傾向も半分以下にしか出ないことを確かめました。'],
+    ['llms', '測って決めた。あわせて、どの傾向も半分以下にしか出ないことを確かめた。'],
+  ] as const)('splits the pattern study into two sentences in %s', (surface, expected) => {
+    const content = validationText[surface];
+    expect(content, `Expected "${expected}" in ${surface}, found ${content}`).toContain(expected);
+  });
+
+  // 結果は括弧に入れず、「でした。」で言い切ってから、比べ方を書く。
+  it('states the medians before how they were compared in the card', () => {
+    const content = validationText.card;
+    expect(
+      content,
+      `Expected the card to avoid "）と、区別できました", found ${content}`
+    ).not.toContain('）と、区別できました');
+    expect(content).toContain('でした。率を出せる18件ずつで比べて、区別できました。');
+  });
 });

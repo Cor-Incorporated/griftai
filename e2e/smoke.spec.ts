@@ -33,6 +33,14 @@ test.describe('Landing page smoke tests', () => {
     await expect(heading).not.toBeEmpty();
   });
 
+  test('the top page describes the company and the origin of Grift', async ({ page }) => {
+    const proof = page.locator('#social-proof');
+    await expect(proof).toContainText('内製化支援の開発ファーム');
+    await expect(proof).toContainText('立場を持たないAIやデータを間に置き');
+    await expect(page.locator('#about')).toContainText('事実を間に置く');
+    expect(await page.content()).not.toContain('福岡のAI実装会社');
+  });
+
   test('the first view does not wait for images and third-party scripts', async ({
     browser,
     isMobile,

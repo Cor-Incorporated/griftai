@@ -628,7 +628,7 @@ const tocItems = [
             class="text-xs leading-7 break-words whitespace-pre-wrap text-background sm:text-sm"><code><span class="text-background/60"># インストール（alpha の版を指定）</span>
 <span class="text-secondary">$</span> {griftCli.installCommand}
 
-<span class="text-background/60"># 自分のリポジトリで、自分の記録を1枚にまとめる（数えるメールと件数が出るので、自分のものなら yes と入力）</span>
+<span class="text-background/60"># 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）</span>
 <span class="text-secondary">$</span> cd your-repo
 <span class="text-secondary">$</span> {griftCli.firstRunCommand}
 
@@ -695,12 +695,14 @@ const tocItems = [
         >
           {
             '出力の例は、架空の人の架空のリポジトリの値です。実在の人やリポジトリの値ではありません。コマンドの詳細は'
-          }<a
-            href={griftCli.github}
-            target="_blank"
-            rel="noreferrer"
-            class="text-primary underline underline-offset-2">GitHub</a
-          >{'をご覧ください。'}
+          }<span class="whitespace-nowrap"
+            ><a
+              href={griftCli.github}
+              target="_blank"
+              rel="noreferrer"
+              class="text-primary underline underline-offset-2">GitHub</a
+            >{'をご覧ください。'}</span
+          >
         </figcaption>
       </figure>
     </div>

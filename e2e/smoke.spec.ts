@@ -2121,3 +2121,174 @@ for (const path of TEXT_FIT_PAGES) {
     expect(outside).toEqual([]);
   });
 }
+
+// 2026-12-09: 対象の説明に「内製化を進める企業の推進担当」を足した（ADR-0005 の改訂）。
+// 狭い幅で、札の名前と読み手の文が、語の途中で折れず、箱の外に出ないことを確かめる。
+test.describe('Audience: the people who promote in-house development', () => {
+  const PHRASE = '内製化を進める企業の推進担当';
+  const MENU_LABEL = '自社開発企業の採用担当・内製化の推進担当の方へ';
+  const SHORT_PHRASE = '内製化の推進担当';
+
+  for (const { width, scale } of [
+    { width: 320, scale: 100 },
+    { width: 375, scale: 100 },
+    { width: 768, scale: 100 },
+    { width: 1440, scale: 100 },
+    { width: 320, scale: 200 },
+  ]) {
+    test(`the hiring card and the audience sentence keep the phrase whole at ${width}px with ${scale}% text`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      if (scale !== 100)
+        await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+      const card = page.locator('#for-hiring');
+      await expect(card).toContainText(PHRASE);
+      // 札まで画面を送り、現れる（フェードインが終わる）のを待ってから、札の名前と 2 つの塊が、祖先もあわせた
+      // 不透明度で見えていることを確かめる（片方だけの opacity-0 や、隠れた祖先も拾う）
+      await card.scrollIntoViewIfNeeded();
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const pill = document.querySelector('#for-hiring > span') as HTMLElement;
+              const effective = (element: Element) => {
+                let opacity = 1;
+                for (let node: Element | null = element; node; node = node.parentElement) {
+                  const computed = getComputedStyle(node);
+                  if (computed.display === 'none' || computed.visibility !== 'visible') return 0;
+                  opacity *= Number(computed.opacity);
+                }
+                return opacity;
+              };
+              return Math.min(
+                ...[pill, ...pill.querySelectorAll(':scope > span')].map((node) => effective(node))
+              );
+            }),
+          { message: '札の名前（外側・2 つの塊）が、透けている・隠れている', timeout: 5000 }
+        )
+        .toBeGreaterThan(0.99);
+      // 札の名前（ピル）は、見えていて、2 つの塊に分かれている
+      const parts = card.locator(':scope > span > span');
+      await expect(parts).toHaveCount(2);
+      for (const part of await parts.all()) await expect(part).toBeVisible();
+
+      const result = await page.evaluate((percent) => {
+        const problems: string[] = [];
+        const lineOf = (element: Element) => parseFloat(getComputedStyle(element).lineHeight);
+        const article = document.querySelector('#for-hiring') as HTMLElement;
+        const pill = article.querySelector(':scope > span') as HTMLElement;
+        const box = article.getBoundingClientRect();
+        const pillBox = pill.getBoundingClientRect();
+        if (pillBox.left < box.left - 0.5 || pillBox.right > box.right + 0.5)
+          problems.push('札の名前が札の外に出る');
+        // 札の名前は 1 つの箱のまま（外側の inline-block が外れて、行ごとに分かれていない）
+        if (getComputedStyle(pill).display === 'inline' || pill.getClientRects().length !== 1)
+          problems.push('札の名前の箱が、行ごとに分かれている');
+        // 文字 100% では、どちらの塊も 1 行に収まる（文字 200% では、箱より広い塊は中で折れてよい）
+        const parts = [...pill.querySelectorAll(':scope > span')];
+        if (percent === 100) {
+          for (const part of parts) {
+            if (part.getBoundingClientRect().height > lineOf(part) * 1.5)
+              problems.push(`札の名前の塊が折れる: ${part.textContent}`);
+          }
+        }
+        // 読み手の文の中で、この語が 1 つの塊のまま行をまたがない（文字 100%）
+        const phraseSpan = [...document.querySelectorAll('p span')].find((span) =>
+          (span.textContent ?? '').startsWith('内製化を進める企業の推進担当の方、')
+        );
+        if (!phraseSpan) problems.push('読み手の文に、この語の塊が無い');
+        else if (
+          percent === 100 &&
+          phraseSpan.getBoundingClientRect().height > lineOf(phraseSpan) * 1.5
+        )
+          problems.push('読み手の文で、この語が折れる');
+        if (percent === 100 && document.documentElement.scrollWidth > innerWidth + 1)
+          problems.push('横スクロールが出る');
+        return problems;
+      }, scale);
+      expect(result).toEqual([]);
+    });
+  }
+
+  test('the menu names the audience (the short form) and points at the hiring card', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const link = page.locator('footer a[href="/#for-hiring"]');
+    await expect(link).toHaveCount(1);
+    expect(((await link.textContent()) ?? '').replace(/\s+/g, '')).toBe(MENU_LABEL);
+    // リンクの名前（読み上げ・検索に使う名前）が、見える文字と同じ（塊に分けても、空白が入らない）
+    await expect(
+      page.locator('footer').getByRole('link', { name: MENU_LABEL, exact: true })
+    ).toHaveCount(1);
+  });
+
+  test('the menu name does not break inside the new phrase at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/');
+    const link = page.locator('footer a[href="/#for-hiring"]');
+    // 「内製化の推進担当」が、行をまたがない（1 つの塊の中で折れない）。列が狭いので、「の方へ」は次の行に送られてよい
+    const rects = await link.evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        const at = text.indexOf('内製化の推進担当');
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + '内製化の推進担当'.length);
+        return range.getClientRects().length;
+      }
+      return -1;
+    });
+    expect(rects, '「内製化の推進担当」が行をまたぐ（または見つからない）').toBe(1);
+  });
+
+  test('the home page shows the phrase in exactly the four audience places and not in the descriptions', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const main = page.locator('main');
+    // 描画された本文で、ちょうど 4 か所: 読み手の文・使う人ごとの札へのリンク・札の名前・「誰のためか」
+    expect((await main.innerText()).split(PHRASE).length - 1, '本文の語の数').toBe(4);
+    const sentence = main.locator('aside p', { hasText: 'Griftを使うのは' });
+    await expect(sentence).toHaveCount(1);
+    await expect(sentence).toContainText(PHRASE);
+    await expect(main.locator('a[href="#for-hiring"]', { hasText: PHRASE })).toHaveCount(1);
+    await expect(main.locator('#for-hiring > span', { hasText: PHRASE })).toHaveCount(1);
+    await expect(main.locator('dl dd', { hasText: PHRASE })).toHaveCount(1);
+    // 検索の説明文・共有の説明文には出さない（変数や定数を経由しても、描画された値で見る）
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
+      const content = (await page.locator(selector).getAttribute('content')) ?? '';
+      expect(content.length, `${selector} が空`).toBeGreaterThan(0);
+      expect(content, selector).not.toContain(PHRASE);
+      expect(content, selector).not.toContain(SHORT_PHRASE);
+    }
+  });
+
+  test('the FAQ shows the phrase once, in the answer about who the tool is for', async ({
+    page,
+  }) => {
+    await page.goto('/faq/');
+    // 答えは閉じた項目の中にあるので、textContent で数える
+    const total = await page.locator('main').evaluate((element, phrase) => {
+      return (element.textContent ?? '').split(phrase).length - 1;
+    }, PHRASE);
+    expect(total, 'FAQ の語の数').toBe(1);
+    const item = page.locator('main details', { hasText: '誰のためのツールですか？' });
+    await expect(item).toHaveCount(1);
+    expect(await item.evaluate((element) => element.textContent ?? '')).toContain(PHRASE);
+  });
+
+  test('the trial (PoC) recipients in the page body do not include the promoters', async ({
+    page,
+  }) => {
+    // メニュー（フッター）には、全ページで札と同じ名前が出る。受付先を書く本文（main）には出さない
+    for (const route of ['/contact/', '/pricing/']) {
+      await page.goto(route);
+      expect(await page.locator('main').innerText(), route).not.toContain(PHRASE);
+    }
+  });
+});

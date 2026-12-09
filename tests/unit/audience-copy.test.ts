@@ -14,9 +14,9 @@ const linesWith = (text: string, needle: string) =>
   text.split('\n').filter((line) => line.includes(needle));
 
 const PHRASE = '内製化を進める企業の推進担当';
-// メニューだけの短い形（ADR-0005 の改訂が例外として決めている）。ほかの場所には出さない
+// メニューだけの短い形（正式な名前から「を進める企業」を落とす。ADR-0005 の「表示の都合の短縮」が決めている）。ほかの場所には出さない
 const SHORT_PHRASE = '内製化の推進担当';
-const MENU_LABEL = '採用担当・内製化の推進担当の方へ';
+const MENU_LABEL = '自社開発企業の採用担当・内製化の推進担当の方へ';
 
 // 対象を説明する場所。この語が出る回数（ちょうど）と、ADR の改訂がその場所に触れている語
 const AUDIENCE_PLACES: Array<{ file: string; times: number; adr: string; why: string }> = [
@@ -29,6 +29,15 @@ const AUDIENCE_PLACES: Array<{ file: string; times: number; adr: string; why: st
   { file: 'src/pages/faq.astro', times: 1, adr: 'FAQ', why: '「誰のためのツールですか？」' },
   { file: 'src/pages/llms.txt.ts', times: 1, adr: 'llms.txt', why: '「対象」の行' },
   { file: 'README.md', times: 1, adr: 'README', why: '概要' },
+  // 対象を書き写した索引とコメント。ADR の「加える場所」に、ファイルの名前で挙げている
+  { file: 'docs/adr/README.md', times: 1, adr: 'docs/adr/README.md', why: 'ADR の一覧' },
+  { file: 'src/config/tep.ts', times: 1, adr: 'src/config/tep.ts', why: 'TEP の読み手のコメント' },
+  {
+    file: 'src/pages/tep.astro',
+    times: 1,
+    adr: 'src/pages/tep.astro',
+    why: 'TEP の読み手のコメント',
+  },
 ];
 
 // テスト導入（PoC）の受付先を並べる場所。受付先は広げていないので、この語は出さない
@@ -42,7 +51,7 @@ const POC_PLACES = [
 
 const ADR = 'docs/adr/ADR-0005-grift-cli-pivot.md';
 const REVISION_HEADING = '### 改訂（2026-12-09）';
-const DISPLAY_HEADING = '### 表示の都合で決めた事（保守の判断・2026-12-09）';
+const DISPLAY_HEADING = '### 表示の都合の短縮（保守の判断・2026-12-09）';
 
 // 節の本文: 見出しから、次の見出し（### か ##）の前まで
 const sectionOf = (heading: string) => {
@@ -81,6 +90,26 @@ describe('対象の説明（内製化を進める企業の推進担当）', () =
     }
   });
 
+  it('ADR-0005 の改訂が、「加える場所」と「加えない場所」を 1 つずつの箇条で、向きを違えずに書いている', () => {
+    const lines = adrSection()
+      .split('\n')
+      .filter((line) => line.startsWith('- '));
+    const add = lines.filter((line) => line.startsWith('- 加える場所は'));
+    const notAdd = lines.filter((line) => line.startsWith('- 加えない場所は'));
+    expect(add, '「- 加える場所は」の箇条がちょうど 1 つ無い').toHaveLength(1);
+    expect(notAdd, '「- 加えない場所は」の箇条がちょうど 1 つ無い').toHaveLength(1);
+    for (const { adr } of AUDIENCE_PLACES) {
+      expect(add[0], `「加える場所」に「${adr}」が無い`).toContain(adr);
+      // 「トップの最初の文」は加えない場所の名前なので、「トップ」だけは両方に出てよい
+      if (adr !== 'トップ')
+        expect(notAdd[0], `「加えない場所」に「${adr}」がある`).not.toContain(adr);
+    }
+    for (const text of ['テスト導入（PoC）の受付先', 'トップの最初の文', '検索の説明文']) {
+      expect(notAdd[0], `「加えない場所」に「${text}」が無い`).toContain(text);
+      expect(add[0], `「加える場所」に「${text}」がある`).not.toContain(text);
+    }
+  });
+
   it('ADR-0005 の改訂に、社内の進み具合（確認待ち・判断待ち）を書かない（公開の repository）', () => {
     const section = adrSection();
     for (const text of ['弁護士', '判断待ち', '確認待ち']) {
@@ -102,20 +131,18 @@ describe('対象の説明（内製化を進める企業の推進担当）', () =
     });
   }
 
-  it('メニューの名前だけが短い形で、navigation.ts と ADR-0005 の「表示の都合で決めた事」が同じ', () => {
+  it('メニューの名前だけが短い形で、navigation.ts と ADR-0005 の「表示の都合の短縮」が同じ', () => {
     const nav = read('src/config/navigation.ts');
     expect(count(nav, `label: '${MENU_LABEL}'`), 'navigation.ts のメニューの名前').toBe(1);
     expect(count(nav, PHRASE), 'メニューに正式な名前が入っている').toBe(0);
     const display = displaySection();
-    expect(display, `「表示の都合で決めた事」に、短い形「${MENU_LABEL}」が無い`).toContain(
-      MENU_LABEL
-    );
+    expect(display, `「表示の都合の短縮」に、短い形「${MENU_LABEL}」が無い`).toContain(MENU_LABEL);
     for (const text of [
-      'の名前だけ、短い形にする',
-      '対象の範囲を変えない',
+      '「を進める企業」を落とすだけ',
+      '意味と対象は変えない',
       '対象の説明には使わない',
     ]) {
-      expect(display, `「表示の都合で決めた事」に「${text}」が無い`).toContain(text);
+      expect(display, `「表示の都合の短縮」に「${text}」が無い`).toContain(text);
     }
     for (const { file } of AUDIENCE_PLACES) {
       expect(count(read(file), SHORT_PHRASE), `${file} に短い形がある`).toBe(0);
@@ -133,7 +160,7 @@ describe('対象の説明（内製化を進める企業の推進担当）', () =
     expect(DISPLAY_HEADING, '見出しに「保守の判断」が無い').toContain('保守の判断');
     expect(
       read(ADR).indexOf(DISPLAY_HEADING),
-      '「表示の都合で決めた事」が、改訂の節の後ろに置かれていない'
+      '「表示の都合の短縮」が、改訂の節の後ろに置かれていない'
     ).toBeGreaterThan(read(ADR).indexOf(REVISION_HEADING));
   });
 

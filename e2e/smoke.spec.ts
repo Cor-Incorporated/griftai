@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { cliKeyNames, keyNamePattern } from '../scripts/lib/cli-key-names.mjs';
 import { griftCli } from '../src/config/site';
+import { keepTogetherClass } from '../src/lib/nowrap-pins';
 import { tepComparisons, tepTerms } from '../src/config/tep';
 import siteChrome from '../src/config/site-chrome.json' with { type: 'json' };
 
@@ -266,6 +267,34 @@ test.describe('Key pages load correctly', () => {
   });
 });
 
+// 範囲の中の段落で、行頭に来た句点・読点・閉じ括弧・閉じかぎ括弧を集める（日本語の行頭禁則）。
+async function lineStartPunctuation(page: Page, selector: string): Promise<string[]> {
+  return page.locator(selector).evaluate((root) => {
+    const bad = '。、，．）」』】';
+    const found: string[] = [];
+    for (const paragraph of root.querySelectorAll('p, li, dd')) {
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      let previousTop: number | null = null;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        for (let index = 0; index < text.length; index += 1) {
+          if (!text[index].trim()) continue;
+          const range = document.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + 1);
+          const box = range.getClientRects()[0];
+          if (!box || box.width < 0.5) continue;
+          const startsLine = previousTop !== null && box.top > previousTop + box.height * 0.5;
+          if (startsLine && bad.includes(text[index]))
+            found.push(text.slice(Math.max(0, index - 8), index + 4));
+          previousTop = box.top;
+        }
+      }
+    }
+    return found;
+  });
+}
+
 test.describe('Grift CLI positioning (2026-10)', () => {
   test('home shows the CLI usage example and links to the public repository', async ({ page }) => {
     await page.goto('/');
@@ -289,6 +318,195 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     await expect(pricing).toContainText(`v${griftCli.stableVersion}`);
     await expect(page.locator('#product-demo')).toContainText('架空');
   });
+
+  // 2026-12-09: 幅 375 で「出力の例」の表が横に切れて読めなかった。
+  // 幅ごとに、7 項目がどの並びで出るか（縦に積む・左右に並べる・表になる）と、割れてはいけない塊を確かめる。
+  // 項目名と値の組（source の順）。xl で値と列が入れ替わる変異や、組が崩れる変更を見つける。
+  const OUTPUT_EXAMPLE_ROWS = [
+    ['プロジェクト', 'my-app'],
+    ['主な言語', 'py'],
+    ['あなたの変更 / 全体', '58 / 81'],
+    ['担った領域（あなた / 全体）', 'サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7'],
+    ['期間', '2024-01〜2025-11'],
+    ['本番の変更にテストも添えた割合', '0%（28 件のうち 0 件）'],
+    ['取り込み方', '履歴が一直線'],
+  ] as const;
+
+  // 並びは、画面の幅でなく、置かれた箱の幅（rem）で切り替わる。文字を 200% にしたときは、表にならずに切れない。
+  for (const { width, scale, mode } of [
+    { width: 320, scale: 100, mode: 'stack' },
+    { width: 375, scale: 100, mode: 'stack' },
+    { width: 768, scale: 100, mode: 'side' },
+    { width: 1200, scale: 100, mode: 'side' },
+    { width: 1260, scale: 100, mode: 'table' },
+    { width: 1280, scale: 100, mode: 'table' },
+    { width: 1440, scale: 100, mode: 'table' },
+    { width: 1280, scale: 200, mode: 'side' },
+    { width: 1440, scale: 200, mode: 'side' },
+  ] as const) {
+    test(`home output example is readable at ${width}px with ${scale}% text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      if (scale !== 100) {
+        // 後から走る処理に上書きされないよう、!important の style で入れる
+        await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+      }
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+
+      const demo = page.locator('#product-demo');
+      const list = demo.locator('dl[aria-label="出力の例の表（架空の値）"]');
+      await expect(list).toBeVisible();
+      await expect(list.locator('dt')).toHaveCount(7);
+      await expect(list.locator('dd')).toHaveCount(7);
+      await expect(page.locator('#product-demo [role="region"][tabindex="0"]')).toHaveCount(0);
+
+      const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
+      const result = await demo.evaluate(
+        (root, [viewport, tokens, percent, rows]) => {
+          const problems: string[] = [];
+          const rect = (element: Element) => element.getBoundingClientRect();
+          const text = (element: Element) =>
+            (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+          const figure = root.querySelector('figure') ?? root;
+          const dl = root.querySelector('dl[aria-label]') as HTMLElement;
+          const dts = [...dl.querySelectorAll('dt')];
+          const dds = [...dl.querySelectorAll('dd')];
+
+          // 箱の幅（rem）で、縦に積む・左右に並べる・表にする、のどれかが決まる
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const boxWidth = (dl.parentElement as HTMLElement).getBoundingClientRect().width;
+          const layout = boxWidth >= 70 * rem ? 'table' : boxWidth >= 32 * rem ? 'side' : 'stack';
+
+          if (percent === 100 && document.documentElement.scrollWidth > viewport + 1)
+            problems.push('横スクロールが出る');
+          if (figure.scrollWidth > figure.clientWidth + 1) problems.push('枠の中で切れる');
+          const frame = rect(figure);
+          for (const element of [...dts, ...dds]) {
+            const box = rect(element);
+            const name = text(element).slice(0, 16);
+            if (box.left < frame.left - 0.5 || box.right > frame.right + 0.5)
+              problems.push(`${name}: 枠の外`);
+            if (element.scrollWidth > element.clientWidth + 1)
+              problems.push(`${name}: 中身が切れる`);
+          }
+
+          // 項目名と値の組が、source の順のまま、同じ行・同じ列で対になる
+          rows.forEach(([label, value], index) => {
+            if (text(dts[index]) !== label)
+              problems.push(`項目名 ${index + 1} が違う: ${text(dts[index])}`);
+            if (text(dds[index]) !== value)
+              problems.push(`値 ${index + 1} が違う: ${text(dds[index])}`);
+          });
+          dts.forEach((dt, index) => {
+            const dd = dds[index];
+            const name = text(dt).slice(0, 16);
+            if (layout === 'stack' && rect(dd).top < rect(dt).bottom - 1)
+              problems.push(`${name}: 狭い箱では項目名の下に値を置く`);
+            if (layout === 'side' && rect(dd).left < rect(dt).right)
+              problems.push(`${name}: 中くらいの箱では項目名の右に値を置く`);
+            if (layout === 'side' && rect(dd).top >= rect(dt).bottom)
+              problems.push(`${name}: 中くらいの箱では値は項目名と同じ行`);
+            if (layout === 'table') {
+              if (Math.abs(rect(dd).left - rect(dt).left) > 1)
+                problems.push(`${name}: 表では値が項目名と同じ列に来る`);
+              if (rect(dd).top < rect(dt).bottom)
+                problems.push(`${name}: 表では値は項目名の下の行`);
+            }
+          });
+          if (layout === 'table') {
+            // 見出しの文字が、次の列の見出しの左端に食い込まない（折れない見出しが列からはみ出す）
+            const textRight = dts.map((dt) => {
+              const range = document.createRange();
+              range.selectNodeContents(dt);
+              return range.getBoundingClientRect().right;
+            });
+            dts.slice(0, -1).forEach((dt, index) => {
+              if (textRight[index] > rect(dts[index + 1]).left + 0.5)
+                problems.push(`${text(dt).slice(0, 16)}: 次の列の見出しに食い込む`);
+            });
+            const tops = (elements: Element[]) =>
+              new Set(elements.map((e) => Math.round(rect(e).top)));
+            if (tops(dts).size !== 1) problems.push('表では項目名が 1 行に並ぶ');
+            if (tops(dds).size !== 1) problems.push('表では値が 1 行に並ぶ');
+          }
+
+          // 割れてはいけない塊（コマンドの引数・版・日付・数字と単位）が、行をまたいでいないこと。
+          // 個数も見る（class を外した塊が黙って対象から落ちないように）。文字 200% では、箱より広い塊は中で割れてよい
+          const spans = [...root.querySelectorAll(tokens)];
+          if (percent === 100) {
+            if (spans.length < 20)
+              problems.push(`割れない塊が少ない: ${spans.length} 個（最低 20）`);
+            for (const span of spans) {
+              const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
+              if (Number.isFinite(lineHeight) && rect(span).height > lineHeight * 1.5)
+                problems.push(`${span.textContent?.slice(0, 24)}: 行をまたぐ`);
+            }
+          }
+          return { problems, layout };
+        },
+        [width, tokenSelector, scale, OUTPUT_EXAMPLE_ROWS] as const
+      );
+      expect(result.problems).toEqual([]);
+      expect(result.layout).toBe(mode);
+
+      // 行頭に、句点・読点・閉じ括弧・閉じかぎ括弧が来ない（割れない塊の直後で、禁則が外れていないこと）
+      if (scale === 100) expect(await lineStartPunctuation(page, '#product-demo')).toEqual([]);
+    });
+  }
+
+  // 2026-12-09: 幅 320px で、運営会社の札の「OSSの開発・運用実績」が、ロゴの横の細い列（1 行 8 字ほど）に押し込まれていた。
+  for (const width of [320, 375]) {
+    test(`home company OSS card keeps its text column readable at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const item = page.locator('#social-proof li').filter({ hasText: 'OSSの開発・運用実績' });
+      const emWidth = await item
+        .locator('p')
+        .nth(1)
+        .evaluate(
+          (element) =>
+            element.getBoundingClientRect().width / parseFloat(getComputedStyle(element).fontSize)
+        );
+      expect(emWidth).toBeGreaterThanOrEqual(12);
+      // 480px 未満は、ロゴの下に文字を置く（旧の横並びのまま閾値だけ満たす変更を見つける）
+      const logo = await item.locator('img').boundingBox();
+      const body = await item.locator('p').nth(1).boundingBox();
+      expect(body?.y ?? 0).toBeGreaterThanOrEqual((logo?.y ?? 0) + (logo?.height ?? 0) - 1);
+    });
+  }
+
+  // 2026-12-09: 幅 320px で、運営会社の札の ISMS の日付が「2026年11月 / 7日から…」のように行の途中で割れていた。
+  for (const width of [320, 375]) {
+    test(`home company dates stay whole at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
+      const item = page.locator('#social-proof li').filter({ hasText: 'ISO/IEC' });
+      for (const date of ['2026年11月7日', '2029年11月7日']) {
+        const token = item.locator(tokenSelector).filter({ hasText: date });
+        await expect(token).toHaveCount(1);
+        await expect(token).toBeVisible();
+      }
+      const fukuoka = page.locator('#social-proof li').filter({ hasText: 'Made In Local' });
+      const select = fukuoka.locator(tokenSelector).filter({ hasText: '企業100選 2026-2027' });
+      await expect(select).toHaveCount(1);
+      await expect(select).toBeVisible();
+      const tokens = page.locator(`#social-proof ${tokenSelector}`);
+      const split = await tokens.evaluateAll((spans) =>
+        spans
+          .filter((span) => {
+            const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
+            return span.getBoundingClientRect().height > lineHeight * 1.5;
+          })
+          .map((span) => span.textContent)
+      );
+      expect(split).toEqual([]);
+      expect(await lineStartPunctuation(page, '#social-proof')).toEqual([]);
+    });
+  }
 
   test('home publishes the CLI version in its software structured data', async ({ page }) => {
     await page.goto('/');
@@ -1369,7 +1587,8 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route);
       await page.evaluate(installLineBreakProbe);
-      const issues = await page.evaluate(() => {
+      const keepTogether = `.${keepTogetherClass.split(' ').join('.')}`;
+      const issues = await page.evaluate((keepSelector) => {
         const failures: string[] = [];
         const probe = window.__lineBreakProbe;
         if (!probe) return ['折り返しを測る関数が仕込まれていない'];
@@ -1380,8 +1599,8 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
           const text = heading.textContent ?? '';
           if (!text.includes('、')) continue;
           if (heading.querySelector('span.block')) continue; // 手動改行の題はそのまま
-          if (heading.querySelector('.whitespace-nowrap')) continue; // 折り返し防止を手で入れた題もそのまま
-          if (heading.closest('[data-testid="document-download"]')) continue; // 共有部品（GMO 納品枠でも使うため触らない）
+          if (heading.querySelector(`.whitespace-nowrap, ${keepSelector}`)) continue; // 折り返し防止を手で入れた題もそのまま
+          if (heading.closest('[data-testid="document-download"]')) continue; // 共有部品（納品されたコラムでも使うため触らない）
           const clauses = Array.from(heading.querySelectorAll('.lb-clause'));
           // 「まずは、」のような 5 字以下の出だしは、次の塊と続けるのが決まり（R1）
           const lead = text.split('、')[0] ?? '';
@@ -1402,7 +1621,7 @@ test.describe('LP headings and sentence marks (top, pricing)', () => {
           }
         }
         return failures;
-      });
+      }, keepTogether);
       expect(issues, `${route}: 題の塊`).toEqual([]);
     }
   });

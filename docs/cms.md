@@ -9,7 +9,7 @@
 | 記事 | `src/content/articles/<slug>.md` | `/articles/<slug>/` |
 | お知らせ | `src/content/news/<slug>.md` | `/news/<slug>/` |
 
-`isDraft: true` のファイルは公開ページとサイトマップに出ません。コラム（GMO の固定ページ）とストーリーは、この画面の対象ではありません。
+`isDraft: true` のファイルは公開ページとサイトマップに出ません。コラム（納品された固定ページ）とストーリーは、この画面の対象ではありません。
 
 ## 手元で追加・更新・削除する
 

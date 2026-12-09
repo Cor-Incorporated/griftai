@@ -1902,3 +1902,62 @@ for (const path of TEXT_FIT_PAGES) {
     expect(outside).toEqual([]);
   });
 }
+
+// 2026-12-09: 対象の説明に「内製化を進める企業の推進担当」を足した（ADR-0005 の改訂）。
+// 狭い幅で、札の名前と読み手の文が、語の途中で折れず、箱の外に出ないことを確かめる。
+test.describe('Audience: the people who promote in-house development', () => {
+  const PHRASE = '内製化を進める企業の推進担当';
+
+  for (const width of [320, 375, 768, 1440]) {
+    test(`the hiring card and the audience sentence keep the phrase whole at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const card = page.locator('#for-hiring');
+      await expect(card).toContainText(PHRASE);
+
+      const result = await page.evaluate(() => {
+        const problems: string[] = [];
+        const lineOf = (element: Element) => parseFloat(getComputedStyle(element).lineHeight);
+        const article = document.querySelector('#for-hiring') as HTMLElement;
+        const pill = article.querySelector(':scope > span') as HTMLElement;
+        const box = article.getBoundingClientRect();
+        const pillBox = pill.getBoundingClientRect();
+        if (pillBox.left < box.left - 0.5 || pillBox.right > box.right + 0.5)
+          problems.push('札の名前が札の外に出る');
+        // 札の名前は「・」で 2 つの塊に分かれ、どちらも 1 行に収まる
+        const parts = [...pill.querySelectorAll(':scope > span')];
+        if (parts.length < 2) problems.push('札の名前が塊に分かれていない');
+        for (const part of parts) {
+          if (part.getBoundingClientRect().height > lineOf(part) * 1.5)
+            problems.push(`札の名前の塊が折れる: ${part.textContent}`);
+        }
+        // 読み手の文の中で、この語が 1 つの塊のまま行をまたがない
+        const phraseSpan = [...document.querySelectorAll('p span')].find((span) =>
+          (span.textContent ?? '').startsWith('内製化を進める企業の推進担当の方、')
+        );
+        if (!phraseSpan) problems.push('読み手の文に、この語の塊が無い');
+        else if (phraseSpan.getBoundingClientRect().height > lineOf(phraseSpan) * 1.5)
+          problems.push('読み手の文で、この語が折れる');
+        if (document.documentElement.scrollWidth > innerWidth + 1)
+          problems.push('横スクロールが出る');
+        return problems;
+      });
+      expect(result).toEqual([]);
+    });
+  }
+
+  test('the menu names the audience and points at the hiring card', async ({ page }) => {
+    await page.goto('/');
+    const link = page.getByRole('link', { name: '自社開発企業・内製化の推進担当の方へ' }).first();
+    await expect(link).toHaveAttribute('href', '/#for-hiring');
+  });
+
+  test('the trial (PoC) recipients do not include the promoters', async ({ page }) => {
+    for (const route of ['/contact/', '/pricing/']) {
+      await page.goto(route);
+      expect(await page.content(), route).not.toContain(PHRASE);
+    }
+  });
+});

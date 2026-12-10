@@ -123,13 +123,15 @@ const patternStudyLanguages = Object.entries(patternStudy.languages)
   .map(([language, count]) => `${language} ${count}`)
   .join('・');
 const patternStudyRepos = `見られる傾向の目安は、公開OSS${patternStudy.repoCount}本（${patternStudyLanguages}）`;
-const patternStudyResult = `1つのリポジトリで20件以上書いた人×リポジトリ${patternStudy.personRepoCount}件を測って決め、どの傾向も半分以下にしか出ないことを確かめ`;
-const patternStudyText = `${patternStudyRepos}で、${patternStudyResult}ました。`;
+// 1 文に詰めず、「決めた」と「確かめた」を別の文にする（敬体は ました、常体は た で閉じる）
+const patternStudyMeasure = `1つのリポジトリで20件以上書いた人×リポジトリ${patternStudy.personRepoCount}件を測って決め`;
+const patternStudyCheck = 'あわせて、どの傾向も半分以下にしか出ないことを確かめ';
+const patternStudyText = `${patternStudyRepos}で、${patternStudyMeasure}ました。${patternStudyCheck}ました。`;
 
 export const validationText = {
-  card: `性格の違う公開リポジトリ${repoCount}件（${validationGroups}）で、処理に失敗したものは${failureCount}件でした。測る前に決めた合格の基準を、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつで比べました）と、区別できました。一方、AIを多く使った群との差は基準に届かず、その結果もそのまま公開しています。${patternStudyText}${validationAudit}`,
+  card: `性格の違う公開リポジトリ${repoCount}件（${validationGroups}）で、処理に失敗したものは${failureCount}件でした。測る前に決めた合格の基準を、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べて、区別できました。一方、AIを多く使った群との差は基準に届かず、その結果もそのまま公開しています。${patternStudyText}${validationAudit}`,
   faq: `公開${repoCount}リポジトリで指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。内訳は、${validationGroups}で、処理に失敗したものは${failureCount}件でした。測る前に合格の基準を決め、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べ、差の大きさ（Cliff's δ）は${validationDelta}で、区別できました。AIを多く使った群との差は基準に届かず、区別できていません。${patternStudyText}${validationAudit}`,
-  llms: `- 検証: 公開${repoCount}リポジトリ（${validationGroups}）で指標を検証し、処理の失敗は${failureCount}件。測る前に決めた合格の基準を、結果を見たあとも下げていない。テスト併修率の中央値は検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつ、Cliff's δ は${validationDelta}）で、区別できた。AIを多く使った群との差は基準に届かず、区別できていない。${patternStudyRepos}の、${patternStudyResult}た。社内での測定で、第三者による監査は受けていない`,
+  llms: `- 検証: 公開${repoCount}リポジトリ（${validationGroups}）で指標を検証し、処理の失敗は${failureCount}件。測る前に決めた合格の基準を、結果を見たあとも下げていない。テスト併修率の中央値は検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつ、Cliff's δ は${validationDelta}）で、区別できた。AIを多く使った群との差は基準に届かず、区別できていない。${patternStudyRepos}の、${patternStudyMeasure}た。${patternStudyCheck}た。社内での測定で、第三者による監査は受けていない`,
 } as const;
 
 /** TEP が数えるもの 1 つ */

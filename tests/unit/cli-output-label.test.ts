@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -26,16 +26,25 @@ const SECTION_TITLE = `面談で${CLI_LABEL}`;
 // 写しの段落は、「語: 値」ではなく、文で書く。
 const SAMPLE_SENTENCE_PARTS = ['（根拠は、', '確からしさは、', '目安は、'];
 const SAMPLE_SENTENCE_END = 'ときです。）';
-// 前の見出しと、前の節の題。サイトのどこにも残さない。
-const OLD_FORMS = ['確かめる問い', '面談で確かめたいこと', '（根拠: ', '確からしさ: ', '目安: '];
-
-const files = [
-  'src/pages/index.astro',
-  'src/config/tep.ts',
-  'src/pages/faq.astro',
-  'src/pages/tep.astro',
-  'src/pages/llms.txt.ts',
+// 写しの段落の真ん中の文。CLI が前から出している文で、見出しの直しでは変えない。
+const SAMPLE_MIDDLE_SENTENCE =
+  '根拠になった変更は 2024-01-05〜2025-11-06、そのうち直近 1 年（2024-11-13〜2025-11-12）に 31 件（53%）。';
+// 前の見出しと、前の節の題。サイトのどこにも残さない（半角と全角のコロンの両方）。
+const OLD_FORMS = [
+  '確かめる問い',
+  '面談で確かめたいこと',
+  '（根拠: ',
+  '（根拠：',
+  '確からしさ: ',
+  '確からしさ：',
+  '目安: ',
+  '目安：',
 ];
+
+// サイトの文を持つ file の全部（src の下の、ページ・部品・設定・読み物）。file の並びを手で書かない。
+const files = (readdirSync(path.join(root, 'src'), { recursive: true }) as string[])
+  .filter((file) => /\.(astro|ts|tsx|md|mdx|json)$/.test(file))
+  .map((file) => path.join('src', file));
 
 describe('サイトの中の「確認したいこと」の 4 か所', () => {
   const index = read('src/pages/index.astro');
@@ -49,6 +58,10 @@ describe('サイトの中の「確認したいこと」の 4 か所', () => {
   });
 
   it('出力の例の写しの段落は、「根拠は、…確からしさは、…目安は、…ときです。」と文で書く', () => {
+    expect(
+      count(index, SAMPLE_MIDDLE_SENTENCE),
+      `Expected 1 "${SAMPLE_MIDDLE_SENTENCE}" in index.astro, found ${count(index, SAMPLE_MIDDLE_SENTENCE)}`
+    ).toBe(1);
     for (const part of [...SAMPLE_SENTENCE_PARTS, SAMPLE_SENTENCE_END]) {
       expect(
         count(index, part),

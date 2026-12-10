@@ -172,7 +172,7 @@ export const tepCliText = (item: { cli: string; cliNote?: string }): string =>
   item.cliNote ? `${item.cli}（${item.cliNote}）` : item.cli;
 
 const patternLimit =
-  '傾向であって、能力や役割の評価ではありません。どの傾向も、使った数字・確からしさ・目安と、面談で確かめる問いが付き、1人に複数出ることも、1つも出ないこともあります。';
+  '傾向であって、能力や役割の評価ではありません。どの傾向も、使った数字・確からしさ・目安と、面談で確認したいことが付き、1人に複数出ることも、1つも出ないこともあります。';
 
 export const tepObservationGroups: readonly TepObservationGroup[] = [
   {

@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
@@ -21,6 +22,8 @@ const contentPaths = (dir, prefix) =>
 
 export default defineConfig({
   site: siteUrl,
+  // Keep the spaces between inline elements in existing templates.
+  compressHTML: true,
   // hover で内部リンクをプリフェッチし、ClientRouter と合わせて
   // ページ遷移をほぼ瞬時にする（滞在時間・体感速度の向上）
   prefetch: {
@@ -69,6 +72,6 @@ export default defineConfig({
   },
   // markdown の本文（articles・news・stories）に、文と塊の印を付ける（docs/design/layout-rules.md の R1）。
   markdown: {
-    rehypePlugins: [rehypeLineBreaks],
+    processor: unified({ rehypePlugins: [rehypeLineBreaks] }),
   },
 });

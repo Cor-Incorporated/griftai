@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isPublicCmsEntry } from '@/lib/cms-content';
 import {
+  columnArticles,
+  company,
   contentAsOf,
   griftArticles,
   griftCli,
@@ -47,11 +49,11 @@ export const GET: APIRoute = async () => {
 
 > ${siteConfig.description}
 
-Grift（Grift CLI）はCor.株式会社（福岡市）が開発・公開している、エンジニアのgit履歴から
-「確かめられる事実（検査値）」を取り出すOSSのコマンドラインツール。手法の名前はTEP（Technical Evidence Pipeline）で、
-何を見て、どう扱い、何をしないかは ${siteConfig.url}/tep/ にまとめている。
-計測にAI（LLM）を使わず、入力範囲とコミット、Grift CLIの版、計測の定義と設定をそろえれば、同じ数値になる。
-1つにまとめた点数（合成スコア）・順位・合否・等級は出さず、数値には必ず「何件のうち何件か」（分子と分母）を付ける。
+Cor.株式会社は、Git履歴から確かめられる事実（検査値）を取り出すGrift CLIを公開しています。
+計測方法の名前はTEP（Technical Evidence Pipeline）です。定義と限界は ${siteConfig.url}/tep/ にまとめています。
+${griftCli.measurement}
+${griftCli.verification}
+1つにまとめた点数（合成スコア）・順位・合否・等級は出しません。テスト併修率を示すときは、必ず「何件のうち何件か」（分子と分母）を添えるのがTEPの決まりです。数値だけで合否を決める使い方は、利用規範で禁じています。
 
 情報は${contentAsOf}時点のもの。
 
@@ -59,11 +61,11 @@ Grift（Grift CLI）はCor.株式会社（福岡市）が開発・公開して�
 
 - 由来: Cor.株式会社のバリュー「事実を間に置く」から生まれた自社プロダクト
 - 対象: 人材紹介会社・SESの営業（推薦の理由を根拠とともに伝える）、自社開発企業の採用担当（候補者本人が共有した記録から、どんな仕事をしてきたかを確かめる）、内製化を進める企業の推進担当（内製化で社内エンジニアを採用する際にも活用できる）、エンジニア本人（経歴書に検算できる事実を添える）
-- 提供状況: CLIは公開中（PyPI「${griftCli.packageName}」v${griftCli.version}・${griftCli.stage}、${griftCli.releasedOn}公開、${griftCli.license}ライセンス、Python ${griftCli.pythonRequires}）。正式版の最新はv${griftCli.stableVersion}で、版を付けずに入れるとv${griftCli.stableVersion}が入る。紹介会社さま向けの機能はテスト導入（PoC）を準備中
-- 料金: CLIは無償。紹介会社さま・SES企業さま・自社開発企業さまのテスト導入は対象・件数に応じて個別案内。正式版は2027年の提供開始を目指しており、価格は未定
-- データの扱い: 手元のPCだけで動き、当社へデータを自動で送る機能はない。ネットワークを使う操作は本人が明示したときだけ
-- 検算: grift verify で保存したレポートを再計算し、VERIFIED / MISMATCH / CANNOT_VERIFY を返す
-- 主な観測: ${observations}。関わり方は本人の同意が記録されているときだけ出す。手戻り率と磨き直しは傾向の記録で合否に使わない。コードの新しさは指定したときだけ出し、いまのコードの行が書かれてからの新しさを表す指数で、${tepFacts.survivalTauDays}日後に残った行の割合ではない。どれも「何件のうち何件か」付きで、職種や能力の判定ではない。1.0.0 alphaでは、2〜3個の観測を組み合わせた「見られる傾向」も、本人向けの1枚に出る（出ない人もいる）。CLIの出力での名前は下の「用語の対応」
+- 提供状況: CLIは公開中（PyPI「${griftCli.packageName}」、試験版は${griftCli.releasedOn}公開、${griftCli.license}ライセンス、Python ${griftCli.pythonRequires}）。${griftCli.alphaNote}紹介会社さま向けの画面はテスト導入（PoC）に向けて準備中です。
+- 料金: CLIは無償です。人材紹介会社・SES企業・自社開発企業からテスト導入（PoC）の相談を受け付けています。対象と件数に応じて費用を個別にご案内します。企業向けの正式版は2027年の提供開始を目指しています。価格は未定です。
+- データの扱い: ${griftCli.dataHandling}どの記録を共有するかは本人が決めます。
+- 検算: grift verify は、一致（VERIFIED）・不一致（MISMATCH）・検証不能（CANNOT_VERIFY）のいずれかを返します。
+- 主な観測: ${observations}。関わり方は本人の同意が記録されているときだけ出す。手戻り率と磨き直しは傾向の記録で合否に使わない。コードの新しさは指定したときだけ出し、いまのコードの行が書かれてからの新しさを表す指数で、${tepFacts.survivalTauDays}日後に残った行の割合ではない。割合は「何件のうち何件か」と併せて示す。職種や能力の判定には使わない。試験版では、2〜3個の観測を組み合わせた「見られる傾向」も、本人向けの1枚に出る（出ない人もいる）。CLIの出力での名前は下の「用語の対応」
 - レポートの先頭の文と問い: grift actor のレポートの先頭に、記録から見える仕事の進め方（変えた部分の区分・変更のペース・テストの付け方・関わり方）を、件数と期間を添えた短い文で書き、この記録では見えないことを書き、面談で確認したいことを問いの形で続ける。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出さない。grift align は要求と記録の並びに、面談で確認したいことの問いを添える。文と問いは公開した決定表で数字から選び、AIは使わない。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは文の元になった数字のほう。人についての文と問いは、本人が名乗ったIDに同意の記録があるときだけ出し、それ以外は出していない理由を1文で書く。複数の人をまとめて出す一覧には文を出さない
 - 案件側の宣言との並び: 案件で求める作業の区分・テストの種類・変更のペースなどを案件側が項目ごとに書き出し（grift project）、grift align が候補者の記録と項目ごとに並べる。並びは${tepComparisonSummary}で、総合点・順位・合否・推薦は計算しない。本人が名乗ったIDに同意の記録があるときだけ、面談で確認したいことを問いの形で添える。grift align --team は要求を満たす人数だけを出し、${tepFacts.minTeamSize}人未満のチームでは集計しない
 ${validationText.llms}
@@ -72,9 +74,9 @@ ${validationText.llms}
 
 ## 主要ページ
 
-- [トップ](${siteConfig.url}/): Griftとは・3つの約束・観測すること・検証の公開・推薦までの流れ・料金と提供状況
+- [トップ](${siteConfig.url}/): 出力の見本・利用する場面・3つの約束・推薦までの流れ・検証と限界・料金と提供状況
 - [TEPとは](${siteConfig.url}/tep/): TEPを作った理由・TEPが見るもの・数え方の決まり・しないこと・自己申告の診断との違い・案件側とエンジニア側の使い方・用語の対応表
-- [料金と提供状況](${siteConfig.url}/pricing/): CLIは無償、テスト導入は個別案内、正式版は2027年の提供開始を目指す
+- [料金と提供状況](${siteConfig.url}/pricing/): CLIは無償、テスト導入は個別案内、企業向けの正式版は2027年の提供開始を目指す
 - [FAQ](${siteConfig.url}/faq/): 計測のしかた・データと同意・料金と始め方
 - [コラム一覧](${siteConfig.url}/column/): Griftのストーリー（架空の物語）と、受託開発の見積・要件定義・上流工程とAIに関する解説記事
 - [記事](${siteConfig.url}/articles/): Griftについての記事。下書きは出していない
@@ -110,15 +112,18 @@ ${tepTerms.map((term) => `| ${term.site} | ${term.plain} | ${tepCliText(term)} |
 
 ## 一次情報
 
+- 試験版の導入: ${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。
+- 架空の履歴を使った出力の見本（トップの #product-demo）: ${griftCli.sampleNote}
 - GitHub: ${griftCli.github}
-- PyPI: ${griftCli.pypi}
+- PyPI（試験版）: ${griftCli.releaseUrl}
+- PyPI（正式版）: ${griftCli.pypi}
 - 利用規範（norms）: ${griftCli.norms}
 - 指標の読み方（metrics-guide）: ${griftCli.metricsGuide}
 ${griftArticles.map((article) => `- Griftの思想（${article.platform}・代表 ${article.author}）: ${article.url}`).join('\n')}
 
 ## 運営会社
 
-- Cor.株式会社（Cor.inc）: 内製化支援に特化した福岡の開発ファーム。自社プロダクトとして、Griftと工場向けスマートグラスのソフトウェアを開発している
+- ${company.lead}
 - 所在地: 〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号
 - 電話: 050-1792-9351（AI受付の電話窓口）
 - コーポレートサイト: https://cor-jp.com
@@ -129,18 +134,9 @@ ${griftArticles.map((article) => `- Griftの思想（${article.platform}・代�
 - 福岡を代表する企業100選 2026-2027 に選出
 - 相談窓口: ${siteConfig.url}/contact/ 経由のAI受付
 
-## コラム（解説記事）
+## 受託開発の解説記事
 
-- [AIを活用した要件定義ツールで属人化を防ぐ](${siteConfig.url}/ai-tool-requirement-definition/)
-- [要件定義プロセスの自動化ステップ](${siteConfig.url}/automation-tool-requirement/)
-- [AI開発の見積もり費用はどう決まる？](${siteConfig.url}/cost-ai-develop-estimate/)
-- [AI開発の相場とは？](${siteConfig.url}/market-price-ai-develop/)
-- [AI開発の見積もりを自動化する仕組み](${siteConfig.url}/automation-ai-develop-estimate/)
-- [見積もり自動化をAIで実現する役割分担](${siteConfig.url}/ai-estimate-automation/)
-- [見積もり作成を自動化するドキュメント構成](${siteConfig.url}/create-estimate-automation/)
-- [自動化ツールで出した見積もりの根拠](${siteConfig.url}/basis-estimate-automation/)
-- [要件定義にAIを導入する理由と体制づくり](${siteConfig.url}/requirement-definition-ai/)
-- [上流工程を効率化するAIツールの選定基準](${siteConfig.url}/tool-upstream-process-ai/)
+${columnArticles.map(({ title, href }) => `- [${title}](${siteConfig.url}${href})`).join('\n')}
 `;
 
   return new Response(body, {

@@ -1,0 +1,67 @@
+---
+import { siteConfig } from '@/config';
+import { buildCorContactUrl, getCorUrl } from '@/lib/cor-cta';
+import LbHeading from './LbHeading.astro';
+import LbText from './LbText.astro';
+
+interface Props {
+  source: string;
+}
+
+const { source } = Astro.props;
+const contactUrl = buildCorContactUrl({ intent: 'contract-dev', source });
+const { address, phone } = siteConfig.contact;
+---
+
+<section
+  class="rounded-2xl border border-border bg-surface p-4 wrap-anywhere sm:p-8"
+  aria-labelledby="development-heading"
+>
+  <LbHeading
+    id="development-heading"
+    class="scroll-mt-24 text-xl font-semibold text-text sm:text-2xl"
+    text="要件定義・見積もりの相談"
+  />
+  <p class="mt-3 max-w-[40em] leading-8 text-text-muted sm:text-lg">
+    <LbText
+      >Cor.株式会社は、内製化を支援する福岡の開発ファームです。今ある仕組みで足りるかを確かめ、開発が必要な範囲と費用の根拠を整理します。</LbText
+    >
+  </p>
+  <div class="mt-3 flex flex-wrap items-center gap-x-6">
+    <a
+      href={getCorUrl('/services/ai-development/')}
+      class="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+      >開発・導入支援の内容を見る</a
+    >
+    <a
+      href={getCorUrl('/works/')}
+      class="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+      >開発実績を見る</a
+    >
+  </div>
+  <a href={contactUrl} class="cta-primary mt-4 max-w-full wrap-anywhere"
+    >Cor.株式会社のAI受付で開発を相談する</a
+  >
+  <p class="mt-2 text-sm leading-6 text-text-muted">
+    初回のご相談に、実際のデータや機密資料は不要です。
+  </p>
+  <details class="mt-5 border-t border-border text-sm leading-7 text-text-muted">
+    <summary class="cursor-pointer pt-4 font-medium text-text">Cor.株式会社の所在地と連絡先</summary
+    >
+    <address class="mt-2 not-italic">
+      〒{address.zip}
+      {address.state}{address.city}{address.street}
+      <div class="flex flex-wrap gap-x-5">
+        <a
+          class="inline-flex min-h-11 items-center underline"
+          href={`tel:${phone.replaceAll('-', '')}`}>{phone}</a
+        >
+        <a
+          class="inline-flex min-h-11 min-w-0 items-center underline"
+          href="mailto:company@cor-jp.com">company@cor-jp.com</a
+        >
+        <a class="inline-flex min-h-11 items-center underline" href={getCorUrl('/')}>会社サイト</a>
+      </div>
+    </address>
+  </details>
+</section>

@@ -1,13 +1,11 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
 import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
-
-const contactUrl = corCta.griftTrial('grift-column-create-estimate-automation');
 
 const title = '見積もり作成を自動化！ドキュメント構成や全体のフローを解説';
 const description =
@@ -16,7 +14,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           見積もり作成を自動化！ドキュメント構成や全体のフローを解説
@@ -69,33 +67,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">
-                見積もり作成の標準化と自動化の相談はCor.株式会社へ
-              </h2>
-              <p class="u-m0 u-pb1em">
-                社内DXを進める中で、見積もり作成のフローが標準化されておらず、担当者ごとのばらつきや確認作業の手間に課題を感じている方も多いのではないでしょうか。Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、課題の整理、要件定義、見積もりから設計、実装、運用まで一貫して伴走しています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                従来、システム開発などの複雑な要件定義や費用の算出には、専門知識を持つエンジニアや営業担当者が多くの時間を割く必要がありました。そのため、管理部門の側でも提出された内容の把握や書類の形式の統一に手間がかかり、業務全体のボトルネックになることが少なくありません。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                Cor.株式会社では、見積もり作成の前提となる要件の整理や、見積もりの前提や根拠を説明できる形に整える進め方、見積もり作成の自動化ツールを取り入れる際の選び方についてもご相談をお受けしています。社内全体での業務標準化を進めるうえで、どこから手をつけるべきかを一緒に整理します。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                手作業による入力ミスを防いで書類を正確かつスピーディーに発行し、より生産性の高い環境を整えたいとお考えの方は、ぜひ一度お問い合わせください。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a
-                  href={contactUrl}
-                  class="c-btn-anchor"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                >
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">見積もり作成の標準化と自動化</h2>
+              <p class="u-m0 u-pb1em">担当者ごとに書き方が違うと、金額の差がどこで生じたかを追えません。先に作業の単位と、見積書に残す前提をそろえます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -177,15 +150,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   プロジェクトの予算枠や希望する納期に合わせて、全体の金額やスケジュールを微調整する修正作業も重要です。システム上で特定の項目の単価を調整したり、開発フェーズの優先順位を変えたりして、全体のバランスを見ながら柔軟に修正を加えられます。また、いつ、誰が、どの部分を修正したのかという変更履歴が自動で保存されるため、過去のバージョンとの比較や、修正の経緯をあとから確かめるときにも役立ちます。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">見積もり作成の自動化はCor.株式会社へご相談ください</h3>
-                <p class="u-m0 u-pb1em">
-                  見積もり作成のプロセスを標準化し、修正作業の手間を削減したいとお考えでしたら、ぜひCor.株式会社へご相談ください。AI受託開発・導入支援の経験をもとに、要件定義から費用の算出までの進め方を一緒に整理します。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-                </div>
               </div>
             </section>
 
@@ -265,36 +229,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">見積もり作成の自動化のご相談はCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -361,13 +295,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-create-estimate-automation" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

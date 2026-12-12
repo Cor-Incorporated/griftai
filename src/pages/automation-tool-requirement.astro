@@ -1,5 +1,5 @@
 ---
-import { getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
@@ -14,7 +14,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           要件定義プロセスの自動化！ツールの仕組みや自動化ステップを解説
@@ -67,28 +67,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">
-                要件定義の負担軽減はCor.株式会社にご相談ください
-              </h2>
-              <p class="u-m0 u-pb1em">
-                システム開発の初期段階で、仕様の整理やドキュメントの作成に多くの工数を割いている開発現場はたくさんあります。Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、こうした上流工程の課題の整理から要件定義、見積もり、設計、実装、運用までを一貫して伴走しています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                受託開発の現場では、クライアントの要望を正確に引き出し、開発要件としてまとめ上げる作業に大きな負担がかかりがちです。Cor.株式会社では、要件定義の進め方の見直しに加え、要件定義ツールや自動化の仕組みを取り入れる際の選び方、導入の手順についてもご相談をお受けしています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                ツールを選ぶ際は、SlackやJiraなどのタスク管理ツールやGitHubなど、開発チームが現在利用しているワークフローのなかに無理なく組み込めるかどうかを確かめることが大切です。自社の体制に合った形を一緒に検討します。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                仕様策定にかかる時間を短縮し、エンジニアが本来のプログラミング業務に集中できる環境を整えたいとお考えの企業様は、まずはCor.株式会社のこれまでの開発実績をご確認ください。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">要件定義の負担軽減と確認の分担</h2>
+              <p class="u-m0 u-pb1em">聞き取った要望の整理はツールに任せられます。何を作るかは、担当者が依頼者と確認して決めます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -165,17 +145,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   上流工程の初めから終わりまでを一貫してツールで管理すれば、常に最新の仕様がチーム全体に共有され、認識のずれによる手戻りを防げます。その結果、プロジェクト全体の進行がスムーズになり、品質の高いシステムを安定して提供できる体制が整います。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">
-                  要件定義・見積もりの進め方を相談できるCor.株式会社
-                </h3>
-                <p class="u-m0 u-pb1em">
-                  受託開発での仕様策定の工数削減や、見積もり精度の向上を目指している方は、ぜひCor.株式会社にご相談ください。Cor.株式会社では、AI受託開発・導入支援を通じ、ヒアリング内容の整理から要件定義、見積もり、設計、実装、運用までを一貫して伴走しています。これまでの取り組みは、開発実績のページからご確認いただけます。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-                </div>
               </div>
             </section>
 
@@ -183,7 +152,6 @@ const description =
               <h2 class="u-mb20 l-heading-secondary">現場でつまずきやすいポイントと専門家の活用法</h2>
               <p class="u-m0 u-pb1em">要件定義ツールを使った自動化の仕組みや手順を理解していても、実際の現場では各ステップで思わぬ壁にぶつかることがあります。導入を成功させるためには、どの段階で課題が起きやすいのかをあらかじめ把握しておくことが大切です。</p>
               <p class="u-m0 u-pb1em">まずヒアリングの段階では、クライアントと開発側の認識がずれやすくなります。言葉の定義や優先順位の受け取り方が食い違ったまま進むと、後の工程での手戻りにつながります。次に要件抽出のステップでは、仕様の漏れや矛盾が起きやすく、ツールが自動生成したドラフトをそのまま採用してしまうおそれがあります。さらにツールを定着させる場面では、チームに浸透しきらず、運用が形だけになるケースも少なくありません。</p>
-              <p class="u-m0 u-pb1em">こうした課題は、要件定義、ツール、自動化の各領域に詳しい専門家の支援を取り入れることで、大幅に軽減できます。Cor.株式会社は導入の初期から運用の定着まで一貫して伴走していますので、自社だけでは解決が難しいと感じたときは、ぜひご相談ください。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -264,36 +232,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">要件定義の自動化のご相談はCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -360,13 +298,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-automation-tool-requirement" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

@@ -1,13 +1,11 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
 import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
-
-const contactUrl = corCta.griftTrial('grift-column-requirement-definition-ai');
 
 const title = '開発の上流工程を改革！要件定義にAIを導入する理由と体制づくり';
 const description =
@@ -16,7 +14,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           開発の上流工程を改革！要件定義にAIを導入する理由と体制づくり
@@ -69,24 +67,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">
-                上流工程の抜本的な改革を目指すならCor.株式会社へ
-              </h2>
-              <p class="u-m0 u-pb1em">
-                システム開発の現場で、要件定義などの上流工程が特定のベテランエンジニアに頼りきりになり、組織としての成長や受注できる案件の量に限界を感じている方も多いのではないでしょうか。IT部門を統括するリーダーやコンサルタントにとって、こうした属人化から抜け出し、安定した品質でプロジェクトを進められる仕組みを作ることは急務です。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、課題の整理、要件定義、見積もりから設計、実装、運用まで一貫して伴走しています。上流工程や要件定義へのAIの取り入れ方、ツールの選び方や導入の進め方、見積もりの前提や根拠を説明できる形に整える方法についてもご相談をお受けしています。特定の担当者だけに頼らずに上流工程を進められる体制づくりを、現場の実情に合わせて一緒に検討します。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                属人的な業務フローを抜本的に見直し、客観的なデータにもとづく新しい上流工程の体制を整えたいとお考えの方は、ぜひ一度お問い合わせください。Cor.株式会社の開発実績は、以下のページからご確認いただけます。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">上流工程の改革を始める前に</h2>
+              <p class="u-m0 u-pb1em">要件が変わったとき、誰が決めてどこに記録するかを確かめます。決定の経緯が残れば、次に仕様を見直す人も判断の根拠をたどれます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -166,22 +148,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   本格的な導入に向けては、比較的小規模な案件から検証を始める体制が理想的です。実際のプロジェクトでツールを使いながら、出力された仕様書や市場データの精度を確認し、自社の業務に合わせた運用ルールを少しずつ整えていきます。最初は既存のフォーマットと併用して段階的に移行すれば、現場の混乱を防ぎながら新しい仕組みを着実に定着させられます。事前の準備を丁寧に行い、柔軟に対応できる組織を作ることが重要です。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">
-                  システム開発における見積もり作成の効率化はCor.株式会社へご相談を
-                </h3>
-                <p class="u-m0 u-pb1em">
-                  システム開発での要件定義や見積もり作成の効率化をご検討中でしたら、ぜひCor.株式会社へご相談ください。AI受託開発・導入支援の経験をもとに、要件定義から見積もりまでの進め方を見直し、前提や根拠を説明できる見積もりづくりを通じて、開発プロセスの抜本的な改革を後押しします。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a
-                    href={contactUrl}
-                    class="c-btn-anchor"
-                    target="_blank"
-                    rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                  >
-                </div>
               </div>
             </section>
 
@@ -257,36 +223,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">AIを用いた要件定義と上流工程の改善サポートならCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -353,13 +289,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-requirement-definition-ai" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

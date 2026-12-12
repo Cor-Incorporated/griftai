@@ -11,7 +11,7 @@
  * 2026-10 の方針転換後、Grift LP は `grift-team-beta` を「Grift（CLI・テスト導入）の相談」
  * として使う。`grift-paid-trial` / `estimate-audit` は旧プラン用で、LP からはもう送らない。
  */
-export type CorIntent = 'grift-team-beta' | 'grift-paid-trial' | 'estimate-audit';
+export type CorIntent = 'grift-team-beta' | 'grift-paid-trial' | 'estimate-audit' | 'contract-dev';
 
 export interface BuildCorContactUrlOptions {
   intent: CorIntent;
@@ -19,7 +19,7 @@ export interface BuildCorContactUrlOptions {
   source: string;
   utmSource?: string;
   utmMedium?: string;
-  /** Path under Cor site. Default `/contact/chat` */
+  /** Path under Cor site. Default `/contact/chat/` */
   path?: string;
 }
 
@@ -51,11 +51,11 @@ export function getCorUrl(path = '/'): string {
  * Build Cor contact URL with intent / source / UTM query params.
  *
  * Example:
- * `${PUBLIC_COR_BASE_URL}/contact/chat?intent=grift-team-beta&source=grift-lp-hero&utm_source=grift&utm_medium=cta`
+ * `${PUBLIC_COR_BASE_URL}/contact/chat/?intent=grift-team-beta&source=grift-lp-hero&utm_source=grift&utm_medium=cta`
  */
 export function buildCorContactUrl(options: BuildCorContactUrlOptions): string {
   const base = getCorBaseUrl();
-  const path = options.path ?? '/contact/chat';
+  const path = options.path ?? '/contact/chat/';
   const url = new URL(path.startsWith('/') ? path : `/${path}`, `${base}/`);
 
   url.searchParams.set('intent', options.intent);

@@ -1,49 +1,76 @@
 ---
+/**
+ * DocumentDownload — Grift CLI の紹介資料（PDF）の案内。
+ *
+ * 通常導線はフォーム受付後にその場で PDF 取得を開始する（F 取得契約）。
+ * 既存 URL `/downloads/grift-cli-overview.pdf` の直リンクは互換用に残し、フォーム・通知の対象外。
+ */
 import { griftCliDeck } from '@/config';
-import LbHeading from './LbHeading.astro';
+import {
+  documentDownloadLead,
+  documentDownloadSectionLabel,
+} from '@/config/document-download-copy';
+import type { DocumentRequestLocale } from '@/config/document-request-copy';
+import DocumentRequestForm from '@/components/common/DocumentRequestForm.astro';
 
 interface Props {
+  heading?: string;
+  lead?: string;
+  locale?: DocumentRequestLocale;
+  /** 見出しのレベル（置く場所の見出し構造に合わせる） */
   headingLevel?: 'h2' | 'h3';
 }
 
-const { headingLevel = 'h2' } = Astro.props;
+const {
+  heading = 'まずは資料で、Griftの中身を確かめる',
+  locale = 'ja',
+  lead = documentDownloadLead(locale, griftCliDeck.pages),
+  headingLevel = 'h2',
+} = Astro.props;
+const Heading = headingLevel;
 const fileName = griftCliDeck.href.split('/').pop();
+const sectionLabel = documentDownloadSectionLabel(locale);
 ---
 
 <section
-  class="rounded-2xl border border-border bg-background p-4 wrap-anywhere sm:p-8"
+  class="rounded-2xl border border-primary/30 bg-primary/5 p-6 sm:p-8"
   aria-labelledby="document-download-heading"
   data-testid="document-download"
 >
-  <LbHeading
-    as={headingLevel}
+  <p class="text-sm font-semibold text-primary">{sectionLabel}</p>
+  <Heading
     id="document-download-heading"
-    class="text-xl font-semibold text-text sm:text-2xl"
-    text="Grift CLIの出力見本と紹介資料"
-  />
-  <a
-    href="/#product-demo"
-    class="mt-2 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+    class="mt-2 text-xl font-semibold text-balance text-text sm:text-2xl"
   >
-    出力見本の要約をブラウザで見る
-  </a>
-  <div class="mt-3 border-t border-primary/20 pt-4">
-    <p class="text-sm font-medium leading-6 text-text" id="deck-version">{griftCliDeck.note}</p>
+    {heading}
+  </Heading>
+  <p class="mt-3 leading-7 text-text-muted text-pretty">{lead}</p>
+  <ul class="mt-4 grid gap-1 text-sm text-text-muted sm:grid-cols-2">
+    {
+      griftCliDeck.contents.map((item) => (
+        <li class="flex gap-2">
+          <span aria-hidden="true" class="text-primary">
+            ・
+          </span>
+          {item}
+        </li>
+      ))
+    }
+  </ul>
+
+  <DocumentRequestForm embedded locale={locale} pdfHref={griftCliDeck.href} />
+
+  <div class="mt-6 flex flex-col gap-3 border-t border-primary/20 pt-6 sm:flex-row sm:items-center">
     <a
       href={griftCliDeck.href}
       download={fileName}
-      aria-describedby="deck-version"
-      class="cta-secondary mt-2 max-w-full wrap-anywhere"
+      class="cta-secondary w-full sm:w-auto"
+      data-legacy-document-pdf
     >
-      {griftCliDeck.title}をダウンロード（{griftCliDeck.format}・{griftCliDeck.pages}ページ・{
+      {griftCliDeck.title}を直接ダウンロード（{griftCliDeck.format}・{griftCliDeck.pages}ページ・{
         griftCliDeck.sizeLabel
       }）
     </a>
-    <details class="mt-2 text-sm leading-6 text-text-muted">
-      <summary class="cursor-pointer py-2">資料の目次を見る</summary>
-      <ul class="list-disc space-y-1 pl-5">
-        {griftCliDeck.contents.map((item) => <li>{item}</li>)}
-      </ul>
-    </details>
   </div>
+  <p class="mt-3 text-xs leading-6 text-text-muted">{griftCliDeck.note}</p>
 </section>

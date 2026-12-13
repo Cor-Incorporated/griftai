@@ -13,7 +13,7 @@ export const griftCliDeck = {
   pages: 12,
   sizeLabel: '約472KB',
   preparedOn: '2026-11-20',
-  note: 'PDFは2026年10月28日時点の旧版（Grift CLI v0.9.1）です。',
+  note: '掲載のページ数・容量は public/downloads の顧客向け PDF 実体に合わせています。配布元の最新版バイト照合は別作業です。',
   contents: [
     'git履歴から何を取り出し、何を出さないか',
     '推薦までの流れと、読み手別の使い方',

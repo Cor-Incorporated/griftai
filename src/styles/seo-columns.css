@@ -19,7 +19,7 @@
   width: 100%;
 }
 .c-head-mv h2 {
-  background: rgba(000, 000, 000, 0.4);
+  background: var(--color-primary-dark);
   border-bottom: none !important;
   color: #fff;
   font-size: 20px;

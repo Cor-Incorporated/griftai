@@ -18,20 +18,17 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
 <article id="product-demo" aria-label="Grift CLIの出力例の要約" class="record min-w-0 scroll-mt-24">
   <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
     <span>面談の準備</span>
-    <span class="text-teal-200">架空の出力例を要約</span>
+    <span class="text-sky-200">架空の出力例を要約</span>
   </div>
   <LbHeading as="h2" class="mt-6 font-bold text-white" text={question} />
   <p class="mt-4">2024年1月から2025年11月まで、23か月すべてに変更の記録があります。</p>
   <p class="mt-4 flex flex-wrap items-baseline gap-x-2 text-sm">
     本人の変更 <strong class="text-5xl font-bold tabular-nums">{changes}</strong>件 ／ 全{total}件
   </p>
-  <div aria-hidden="true" class="mt-3 flex h-3 gap-1 overflow-hidden rounded-sm">
-    {areas.map((area) => <span style={`flex-grow:${area.count}`} />)}
-  </div>
-  <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+  <ul class="mt-3 grid gap-1 text-sm tabular-nums">
     {
       areas.map((area) => (
-        <li>
+        <li style={`--share:${(area.count / changes) * 100}%`}>
           {area.label} {area.count}件
         </li>
       ))
@@ -52,35 +49,28 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
 
 <style>
   .record {
-    background: #113442;
-    color: #f8fffd;
+    background: #10344f;
+    color: #fff;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     border-radius: 1.25rem;
-    box-shadow: 0 1.25rem 2.5rem -1.5rem #11344260;
     overflow-wrap: anywhere;
   }
   .record :global(h2) {
     font-size: clamp(1.25rem, 2.2vw, 1.875rem);
     line-height: 1.55;
   }
-  .record li::before {
+  .record li {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5em;
+  }
+  .record li::after {
     content: '';
-    display: inline-block;
-    width: 0.65em;
-    height: 0.65em;
-    margin-right: 0.4em;
-  }
-  .record [aria-hidden] span,
-  .record li::before {
-    background: #63ddc4;
-  }
-  .record [aria-hidden] span:nth-child(2),
-  .record li:nth-child(2)::before {
-    background: #acd9f4;
-  }
-  .record [aria-hidden] span:nth-child(3),
-  .record li:nth-child(3)::before {
-    background: #f6c584;
+    width: var(--share);
+    height: 0.5rem;
+    border-radius: 2px;
+    background: #7dd3fc;
   }
   .record :focus-visible {
     outline-color: #fff;

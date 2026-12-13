@@ -1,5 +1,5 @@
 ---
-import { founder, siteConfig } from '@/config';
+import { columnArticles, company, founder, siteConfig } from '@/config';
 import { getRobotsMetaContent } from '@/lib/site-env';
 
 interface Props {
@@ -65,12 +65,10 @@ const organizationSchema = {
   '@type': 'Organization',
   '@id': ORG_ID,
   name: siteConfig.author,
-  legalName: 'Cor.株式会社',
-  alternateName: ['Cor.inc', 'Cor株式会社'],
+  legalName: company.name,
   url: 'https://cor-jp.com',
   logo: new URL('/grift-wordmark.jpg', siteConfig.url).href,
-  description:
-    '内製化支援に特化した福岡の開発ファーム。お客さまが自社で自走できるようになったら手を離す。自社プロダクトとして、Griftと工場向けスマートグラスのソフトウェアを開発している。',
+  description: company.lead,
   foundingDate: '2023-12',
   award: '福岡を代表する企業100選 2026-2027',
   email: 'company@cor-jp.com',
@@ -109,6 +107,15 @@ const founderSchema = {
   sameAs: founder.links.map((link) => link.href),
 };
 
+// 開発の解説記事の主題とパンくずはコラム一覧に合わせる。/column/story-*/ は製品の物語。
+const pathname = canonicalURL.pathname.replace(/\/?$/, '/');
+const column = columnArticles.find(({ href }) => href === pathname);
+const isColumnIndex = pathname === '/column/';
+const topic = column ? { '@type': 'Thing', name: column.category } : { '@id': SOFTWARE_ID };
+const defaultKeywords =
+  'Grift,Grift CLI,grift-cli,TEP,git履歴,エンジニア 経歴書,推薦根拠,人材紹介,SES営業,OSS';
+const keywords = tags.length ? tags.join(', ') : (column?.category ?? defaultKeywords);
+
 const webPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -117,9 +124,9 @@ const webPageSchema = {
   name: documentTitle,
   description,
   isPartOf: { '@id': WEBSITE_ID },
-  about: { '@id': SOFTWARE_ID },
+  ...(!isColumnIndex && { about: topic }),
   inLanguage: 'ja-JP',
-  breadcrumb: { '@id': `${canonicalURL.href}#breadcrumb` },
+  ...(!column && { breadcrumb: { '@id': `${canonicalURL.href}#breadcrumb` } }),
   ...(ogImage && { primaryImageOfPage: ogImage }),
 };
 
@@ -144,35 +151,12 @@ const articleSchema =
       }
     : null;
 
-// 納品されたコラム配下では、ページ本体の microdata が独自の 3 階層 breadcrumb
-// (Top → コラム一覧 → 記事) を持つため、SEO.astro 側の 2 階層自動 schema を
-// 出すと Google が複数の breadcrumb を観測して rich result を取り合う。
-// 当面はページ側 microdata を権威ソースとし、ここでは出力しない。
-const skipAutoBreadcrumbPaths = new Set([
-  '/column/',
-  '/ai-estimate-automation/',
-  '/ai-tool-requirement-definition/',
-  '/automation-ai-develop-estimate/',
-  '/automation-tool-requirement/',
-  '/basis-estimate-automation/',
-  '/cost-ai-develop-estimate/',
-  '/create-estimate-automation/',
-  '/market-price-ai-develop/',
-  '/requirement-definition-ai/',
-  '/tool-upstream-process-ai/',
-]);
-// /column/<id>/（Grift のストーリー）もページ側で3階層の breadcrumb を出す。
-const pathname = Astro.url.pathname;
-const isCmsPublicPath =
-  pathname === '/articles' ||
-  pathname.startsWith('/articles/') ||
-  pathname === '/news' ||
-  pathname.startsWith('/news/');
+// コラムはページ本体の microdata、物語・記事・お知らせは各ページの JSON-LD でパンくずを出す。
 const shouldEmitAutoBreadcrumb =
-  !skipAutoBreadcrumbPaths.has(pathname) &&
-  !pathname.startsWith('/column/') &&
-  // 記事とお知らせはページ側で一覧を挟む階層を出す。
-  !isCmsPublicPath;
+  !column &&
+  (isColumnIndex || !pathname.startsWith('/column/')) &&
+  !pathname.startsWith('/articles/') &&
+  !pathname.startsWith('/news/');
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -190,7 +174,7 @@ const breadcrumbSchema = {
           {
             '@type': 'ListItem',
             position: 2,
-            name: title,
+            name: isColumnIndex ? 'コラム一覧' : title,
             item: canonicalURL.href,
           },
         ]
@@ -204,12 +188,7 @@ const breadcrumbSchema = {
 <meta name="description" content={description} />
 <meta name="author" content={siteConfig.author} />
 <meta name="robots" content={getRobotsMetaContent()} />
-<meta
-  name="keywords"
-  content={tags.length > 0
-    ? tags.join(', ')
-    : 'Grift,Grift CLI,grift-cli,TEP,git履歴,エンジニア 経歴書,推薦根拠,人材紹介,SES営業,OSS'}
-/>
+{!isColumnIndex && <meta name="keywords" content={keywords} />}
 
 <link rel="canonical" href={canonicalURL} />
 <link rel="sitemap" href="/sitemap-index.xml" />

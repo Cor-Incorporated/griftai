@@ -1,13 +1,11 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
 import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
-
-const contactUrl = corCta.griftTrial('grift-column-ai-estimate-automation');
 
 const title = '見積もり自動化をAIで実現！人間と共存する役割分担とは';
 const description =
@@ -16,7 +14,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           見積もり自動化をAIで実現！人間と共存する役割分担とは
@@ -68,27 +66,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">見積もり作成の属人化のご相談はCor.株式会社へ</h2>
-              <p class="u-m0 u-pb1em">
-                開発プロジェクトで見積もりの作成が特定の担当者に頼りきりになり、業務負担の偏りや属人化に悩んでいる方も多いのではないでしょうか。Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、課題の整理、要件定義、見積もりから設計、実装、運用まで一貫して伴走しています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                これまで、要件定義から見積もりの算出までには、専門知識を持つ担当者が多くの時間をかける必要がありました。Cor.株式会社では、AI開発の現場で培った知見をもとに、見積もりの前提や根拠を説明できる形に整える進め方と、見積もり業務にAIツールを取り入れる際の選び方や導入の手順についても、ご相談をお受けしています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                属人的な作業から抜け出し、正確でスピーディーな見積もりでチーム全体の業務負担を軽減したいとお考えの方は、ぜひ一度お問い合わせください。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a
-                  href={contactUrl}
-                  class="c-btn-anchor"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                >
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">見積もり作成の属人化を防ぐには</h2>
+              <p class="u-m0 u-pb1em">担当者が替わっても説明できるように、工数を見積もった根拠を残します。どの案件を参考にしたか、今回だけ必要な作業は何かを分けて書きます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -165,17 +144,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   AIの算出精度は、学習させるデータの質と量に大きく左右されます。過去のプロジェクトデータが整理されていなかったり、不正確な情報が混じっていたりすると、AIは適切な見積もりを算出できません。導入の前に自社のデータを整理し、AIが学習しやすい状態に整えておくことが求められます。また、導入後も実際のプロジェクトの結果をAIに継続してフィードバックし、チューニングを重ねて見積もりの精度をさらに上げていく運用体制が欠かせません。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">
-                  AIを活用した見積もり自動化の相談ならCor.株式会社へ
-                </h3>
-                <p class="u-m0 u-pb1em">
-                  見積もり業務の属人化を解消し、チーム全体の生産性を上げたいとお考えの方は、ぜひCor.株式会社へご相談ください。Cor.株式会社はAI受託開発の現場で、上流工程や要件定義から見積もり、設計、実装、運用までを一貫して担っています。その経験をもとに、見積もり業務へのAI活用の進め方をご提案します。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-                </div>
               </div>
             </section>
 
@@ -257,36 +225,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">AIを活用した見積もりのご相談はCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -353,13 +291,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-ai-estimate-automation" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

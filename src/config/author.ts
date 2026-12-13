@@ -6,7 +6,7 @@
  * 事実の出典は cor-jp.com（Cor-Incorporated/corsweb2024）の src/config/author.ts と i18n の ja.json:
  * - personId は cor-jp.com の Person と同じ @id にし、2 つのサイトで同じ人物だと示す
  * - bio は teamData（kousuke-terada）の description
- * - company.lead は cor-jp.com の companyPage.lead の 1 文目と 3 文目と、2 文目の終わり
+ * - company.lead は著者欄・Organization・llms.txt の共通の会社紹介
  * 変えるときは cor-jp.com 側と合わせる。
  */
 export const founder = {
@@ -35,5 +35,5 @@ export const company = {
   name: 'Cor.株式会社',
   url: 'https://cor-jp.com/',
   profileUrl: 'https://cor-jp.com/company/',
-  lead: 'Cor.株式会社は、内製化支援に特化した福岡の開発ファームです。お客さまが自社で自走できるようになったら手を離します。自社プロダクトとして、Griftと工場向けスマートグラスのソフトウェアを開発しています。',
+  lead: 'Cor.株式会社は、福岡を拠点に、全国の企業に向けて内製化支援を行っています。お客さまが自社で改善を続けられるよう、業務の計画から社員教育、開発環境の整備までをお手伝いします。Griftと工場向けスマートグラスのソフトウェアも開発しています。',
 } as const;

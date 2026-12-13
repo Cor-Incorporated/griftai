@@ -41,22 +41,23 @@
     "test": "npm run test:unit && npm run build && npm run test:e2e"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.0.0",
-    "@astrojs/rss": "^4.0.0",
-    "@astrojs/sitemap": "^3.2.0",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@iconify-json/lucide": "^1.2.82",
     "@iconify-json/simple-icons": "^1.2.63",
     "@tailwindcss/typography": "^0.5.19",
-    "astro": "^5.16.6",
-    "astro-icon": "^1.1.5",
+    "astro": "^7.5.1",
+    "astro-icon": "^1.2.0",
     "chart.js": "^4.4.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.6",
+    "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "^1.58.2",
     "@sveltia/cms": "^0.221.7",
-    "@tailwindcss/vite": "^4.0.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@typescript-eslint/eslint-plugin": "^8.50.1",
     "@typescript-eslint/parser": "^8.50.1",
     "eslint": "^9.39.2",
@@ -65,9 +66,12 @@
     "globals": "^16.5.0",
     "prettier": "^3.7.4",
     "prettier-plugin-astro": "^0.14.1",
-    "tailwindcss": "^4.0.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.0",
     "vitest": "^4.0.18",
     "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }

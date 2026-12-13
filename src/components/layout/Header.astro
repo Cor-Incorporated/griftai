@@ -22,7 +22,7 @@ const corHomeUrl = siteLinkFor('cor').href;
   class="sticky top-0 z-50 h-14 border-b border-border bg-background lg:h-16"
 >
   <nav
-    class="mx-auto flex h-full max-w-7xl items-center gap-2 px-3 lg:gap-4 lg:px-6 xl:gap-6"
+    class="landing-container flex h-full items-center gap-2 lg:gap-4 xl:gap-6"
     aria-label="Main navigation"
   >
     <a
@@ -48,7 +48,7 @@ const corHomeUrl = siteLinkFor('cor').href;
               href={item.href}
               target={item.href.startsWith('http') ? '_blank' : undefined}
               rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-              class="whitespace-nowrap rounded-full px-2 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus:outline-none xl:px-3"
+              class="whitespace-nowrap rounded-full px-2 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-primary/5 hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus:outline-none xl:px-3"
             >
               {item.label}
             </a>
@@ -64,7 +64,7 @@ const corHomeUrl = siteLinkFor('cor').href;
             href={cta.href}
             target="_blank"
             rel="noreferrer"
-            class="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus:outline-none"
+            class="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-primary/5 hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus:outline-none"
           >
             {cta.label}
           </a>
@@ -86,7 +86,10 @@ const corHomeUrl = siteLinkFor('cor').href;
             rel="noreferrer"
             class="cta-primary header-cta whitespace-nowrap px-5 text-sm"
           >
-            {primaryCTA.label}
+            <span class="block leading-tight">
+              {primaryCTA.label}
+              <span class="block text-xs font-normal">Cor.のAI受付</span>
+            </span>
           </a>
         )
       }
@@ -101,7 +104,10 @@ const corHomeUrl = siteLinkFor('cor').href;
             rel="noreferrer"
             class="cta-primary px-4 py-2 text-xs sm:text-sm"
           >
-            {primaryCTA.label}
+            <span class="block leading-tight">
+              {primaryCTA.label}
+              <span class="block text-xs font-normal">Cor.のAI受付</span>
+            </span>
           </a>
         )
       }
@@ -113,7 +119,7 @@ const corHomeUrl = siteLinkFor('cor').href;
             aria-label="モバイルメニューを開く"
             aria-expanded="false"
             aria-controls="mobile-menu"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <Icon name="lucide:menu" class="h-6 w-6 text-text" aria-hidden="true" />
           </button>
@@ -158,7 +164,7 @@ const corHomeUrl = siteLinkFor('cor').href;
               href={item.href}
               target={item.href.startsWith('http') ? '_blank' : undefined}
               rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-              class="block rounded-md px-3 py-3 text-base font-medium text-text-muted transition-colors hover:bg-background hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+              class="block rounded-md px-3 py-3 text-base font-medium text-text-muted transition-colors hover:bg-primary/5 hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
             >
               {item.label}
             </a>
@@ -171,7 +177,7 @@ const corHomeUrl = siteLinkFor('cor').href;
               href={cta.href}
               target="_blank"
               rel="noreferrer"
-              class="block rounded-md px-3 py-3 text-base font-medium text-text-muted transition-colors hover:bg-background hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+              class="block rounded-md px-3 py-3 text-base font-medium text-text-muted transition-colors hover:bg-primary/5 hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
             >
               {cta.label}
             </a>
@@ -183,7 +189,10 @@ const corHomeUrl = siteLinkFor('cor').href;
               rel="noreferrer"
               class="block rounded-full bg-primary px-3 py-3 text-center text-base font-medium text-white transition-colors hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
             >
-              {primaryCTA.label}
+              <span class="block leading-tight">
+                {primaryCTA.label}
+                <span class="block text-xs font-normal">Cor.のAI受付</span>
+              </span>
             </a>
           )}
         </div>

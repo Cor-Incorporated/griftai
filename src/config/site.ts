@@ -15,7 +15,7 @@ export const name = import.meta.env?.SITE_NAME || 'Grift';
 /** Site description for SEO and meta tags */
 export const description =
   import.meta.env?.SITE_DESCRIPTION ||
-  'Griftは、エンジニアのgit履歴から「確かめられる事実」を取り出すOSSのツールです。点数や順位はつけず、誰が実行しても同じ結果になり、受け取った側が検算できます。人材紹介会社・SESの営業が推薦の理由を根拠とともに伝えるときや、自社開発企業の採用担当が、候補者本人が共有した記録から、どんな仕事をしてきたかを確かめるときに使えます。';
+  'Griftは、エンジニアのGit履歴から変更の件数や期間などの「確かめられる事実」を取り出すOSSのツールです。人材紹介会社・SESの営業や自社開発企業の採用担当は、本人が共有した記録をもとに面談で確認したいことを整理できます。点数や順位は付けません。';
 
 /** Production URL of your site (used for sitemap, RSS, canonical URLs) */
 export const url = import.meta.env?.SITE_URL || 'https://griftai.org';
@@ -36,25 +36,37 @@ export const social: SocialLinks = {
   github: 'https://github.com/Cor-Incorporated',
 };
 
+const cliVersion = '1.0.0a1';
+const stableVersion = '0.9.6';
+const pypi = 'https://pypi.org/project/grift-cli/';
+
 /**
  * Grift CLI（OSS）の公開情報。LP・FAQ・構造化データ・llms.txt の共通の出典。
  * 版を上げたら version / releasedOn を PyPI の公開日（JST）に合わせて更新する。
  */
 export const griftCli = {
   github: 'https://github.com/Cor-Incorporated/grift-cli',
-  pypi: 'https://pypi.org/project/grift-cli/',
+  pypi,
+  releaseUrl: `${pypi}${cliVersion}/`,
   norms: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/norms.md',
   metricsGuide: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/metrics-guide.md',
   validation: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/validation.md',
   packageName: 'grift-cli',
-  installCommand: 'uv tool install grift-cli==1.0.0a1',
+  installCommand: `uv tool install grift-cli==${cliVersion}`,
   firstRunCommand: 'grift me',
-  version: '1.0.0a1',
+  version: cliVersion,
   releasedOn: '2026-12-07',
   stage: 'alpha',
-  stableVersion: '0.9.6',
-  alphaNote:
-    'v1.0.0a1 は、正式版の前に試してもらうための alpha（試験版）です。正式版の最新は v0.9.6 で、版を付けずに入れると v0.9.6 が入ります。',
+  stableVersion,
+  alphaNote: `v${cliVersion} は alpha（試験版）です。版を指定しない場合は、正式版の v${stableVersion} が入ります。`,
+  sampleNote:
+    'この見本は公開ソースに合わせて要約しています。配布中の試験版では、面談で確認したいことの見出しが異なります。',
+  measurement:
+    '計測にAI（LLM）は使いません。入力範囲とコミット、Grift CLIの版、計測の定義と設定をそろえると、同じ数値になります。',
+  verification:
+    'grift verify でレポートの数値を検算できます。面談用の文章や本人の能力は検算の対象に含みません。',
+  dataHandling:
+    '通常の計測は手元のPCで行い、Cor.株式会社にデータを自動送信しません。利用者が公開リポジトリの情報取得などを指定した場合は、外部との通信が発生します。',
   license: 'MIT',
   pythonRequires: '3.11以上',
 } as const;
@@ -79,7 +91,7 @@ export const griftArticles = [
  * LP に載せている情報の基準日。内容を更新したら合わせて更新する。
  * griftCli.releasedOn より前にしない（tests/unit/content-as-of.test.ts が検査する）。
  */
-export const contentAsOf = '2026-12-09';
+export const contentAsOf = '2026-12-13';
 
 /**
  * Legal configuration for privacy policy and terms pages.

@@ -1,13 +1,11 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
 import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
-
-const contactUrl = corCta.griftTrial('grift-column-cost-ai-develop-estimate');
 
 const title = 'AI開発の見積もり費用はどう決まる？内訳や変動要因を解説';
 const description =
@@ -16,7 +14,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           AI開発の見積もり費用はどう決まる？内訳や変動要因を解説
@@ -68,29 +66,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">
-                AI開発の予算確保段階でお悩みならCor.株式会社へご相談ください
-              </h2>
-              <p class="u-m0 u-pb1em">
-                AI開発を進めるうえで、見積もりの妥当性を判断することは非常に重要です。ただ、専門的な知識がないまま適正な費用を見極めるのは簡単ではありません。Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、課題の整理、要件定義、見積もりから設計、実装、運用まで一貫して伴走しています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                PoCで終わらせず運用まで見据えたうえで、発注前の「何を作るか」「いくらかかるか」という上流工程からご相談いただける点が、Cor.株式会社の特長です。AI開発の費用を左右する要件や前提を早い段階で整理し、見積もりの前提や根拠を説明できる形に整えることで、発注側と受注側の認識のずれを減らし、納得感のあるプロジェクトの進行を目指します。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                AI開発における費用の不透明さに課題を感じている方は、ぜひ一度ご相談ください。前提と根拠を明確にした提案で、プロジェクトの成功に向けて伴走します。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a
-                  href={contactUrl}
-                  class="c-btn-anchor"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                >
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">AI開発の予算確保に必要な内訳</h2>
+              <p class="u-m0 u-pb1em">初期費用と運用費用を分けます。データの準備、既存システムへの組み込み、導入後の保守を誰が担うかも確認します。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -109,7 +86,7 @@ const description =
               <div class="c-s-block">
                 <h3 class="u-mb10 u-mt30 l-tertiary">要件定義とコンサルティング費用</h3>
                 <p class="u-m0 u-pb1em">
-                  プロジェクトの初期段階では、AIを用いて何を解決するのかを明確にする要件定義が行われます。これには、業務プロセスの分析やAI導入の実現可能性を検証するPoC（概念実証）の費用も含まれることが多く、全体の費用に大きく影響します。
+                  要件定義では、今の業務の流れと、どこを改善したいかを整理します。事前に試作する場合は、何を検証するか、費用に何が含まれるかを確認します。
                 </p>
 
                 <h3 class="u-mb10 u-mt30 l-tertiary">データの収集と前処理費用</h3>
@@ -174,7 +151,7 @@ const description =
               <div class="c-s-block">
                 <h3 class="u-mb10 u-mt30 l-tertiary">スモールスタートでの検証</h3>
                 <p class="u-m0 u-pb1em">
-                  最初から大規模なシステムを作るのではなく、まずは最小限の機能でPoC（概念実証）を行うことが重要です。一部の業務や限られたデータでAIの有効性を検証し、効果を確認してから本格的な開発に移れば、無駄なコストを減らし、予算内に収めやすくなります。
+                  最初に本番で使う業務を一つ決めます。今の仕組みで足りる部分を確かめてから、開発や運用にかかる費用を見積もります。
                 </p>
 
                 <h3 class="u-mb10 u-mt30 l-tertiary">既存のAPIやクラウドサービスの活用</h3>
@@ -191,15 +168,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   見積もりの段階で、開発会社と要件の認識をしっかりとすり合わせることが不可欠です。曖昧な要件のまま進めると、あとから追加費用がかかる原因になります。上流工程からしっかりと要件を定義し、費用の根拠を明確にしておけば、予算を超えるリスクを減らせます。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">AI開発の費用感でお悩みならCor.株式会社へ</h3>
-                <p class="u-m0 u-pb1em">
-                  AI開発の予算管理や適正な費用の算出でお悩みなら、Cor.株式会社にご相談ください。Cor.株式会社では、AI受託開発の現場で要件定義から見積もり、設計、実装、運用までを一貫して担っています。その経験をもとに、AI開発の費用の内訳や見積もりの前提を説明できる形に整えるお手伝いをしています。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-                </div>
               </div>
             </section>
 
@@ -213,7 +181,7 @@ const description =
                     Q1．AI開発の費用内訳にはどのような項目が含まれますか？
                   </dt>
                   <dd class="u-mb20 u-pb20">
-                    A．主な内訳として、要件定義やPoCの費用、データの収集・前処理費用、AIモデルの開発・学習費用、そして既存システムへの組み込みや運用保守費用が含まれます。
+                    A．要件定義や事前調査、データの収集・整理、モデルの開発・学習が主な項目です。既存システムへの組み込みや運用・保守の費用も確認します。
                   </dd>
                   <dt class="u-pt20 u-pb20">
                     Q2．プロジェクトの規模によって費用が変動する主な理由は何ですか？
@@ -281,36 +249,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">AI開発の適正な費用と見積もりにお悩みならCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -328,7 +266,7 @@ const description =
                 "name": "AI開発の費用内訳にはどのような項目が含まれますか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "主な内訳として、要件定義やPoCの費用、データの収集・前処理費用、AIモデルの開発・学習費用、そして既存システムへの組み込みや運用保守費用が含まれます。"
+                  "text": "要件定義や事前調査、データの収集・整理、モデルの開発・学習が主な項目です。既存システムへの組み込みや運用・保守の費用も確認します。"
                 }
               },
               {
@@ -377,13 +315,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-cost-ai-develop-estimate" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

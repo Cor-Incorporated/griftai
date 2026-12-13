@@ -1,7 +1,8 @@
+import { readdirSync } from 'node:fs';
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag22aa'] as const;
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] as const;
 
 async function publishedPaths(request: APIRequestContext): Promise<string[]> {
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
@@ -37,7 +38,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -49,7 +50,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
   test('pricing page has no critical a11y violations', async ({ page }) => {
     await page.goto('/pricing/');
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -65,7 +66,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
       (details as HTMLDetailsElement).open = true;
     });
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -77,7 +78,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
   test('faq page has no critical a11y violations', async ({ page }) => {
     await page.goto('/faq/');
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -88,14 +89,59 @@ test.describe('Accessibility — WCAG 2 AA', () => {
 });
 
 test.describe('Text resize', () => {
+  const stories = readdirSync(new URL('../src/content/stories/', import.meta.url))
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => ({
+      path: `/column/${file.slice(0, -3)}/`,
+      label: 'この物語を書いた人',
+      role: 'heading' as const,
+    }));
+
+  // 文字のみの拡大とは別に、rem 指定の余白や顔写真も拡大した状態を検査する。
+  for (const { path } of stories) {
+    test(`${path} at 320px with 200% root font size`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 740 });
+      await page.goto(path);
+      await page.addStyleTag({
+        content: '* { transition: none !important } html { font-size: 200% !important }',
+      });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+      // ページ全体が収まっても、コードの囲みだけが横スクロールになることがある。
+      const codeOverflow = await page
+        .locator('article pre')
+        .evaluateAll((blocks) =>
+          blocks.map((block) => block.scrollWidth - block.clientWidth).filter((px) => px > 1)
+        );
+      expect.soft(codeOverflow, `${path}: コード欄のはみ出し幅`).toEqual([]);
+
+      const author = page.getByTestId('article-author');
+      await expect(author.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
+      const clippedLinks = await author.evaluate((box) => {
+        const { left, right } = box.getBoundingClientRect();
+        return [...box.querySelectorAll('a')]
+          .filter((link) => {
+            const rect = link.getBoundingClientRect();
+            return rect.left < left || rect.right > right;
+          })
+          .map((link) => link.textContent?.trim());
+      });
+      expect.soft(clippedLinks, `${path}: 著者欄からはみ出したリンク`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320
+      );
+    });
+  }
+
   for (const { path, label, role = 'heading' } of [
     { path: '/', label: /推薦・採用の根拠/ },
     { path: '/tep/', label: '使い方' },
     { path: '/pricing/', label: 'テスト導入を相談する', role: 'link' as const },
     { path: '/contact/', label: /電話.*で相談する/, role: 'link' as const },
-    { path: '/column/', label: 'https://griftai.org', role: 'link' as const },
-    { path: '/market-price-ai-develop/', label: 'https://griftai.org', role: 'link' as const },
+    { path: '/column/', label: '開発を相談する', role: 'link' as const },
+    { path: '/market-price-ai-develop/', label: '開発を相談する', role: 'link' as const },
     { path: '/faq/', label: /推薦や採用の業務で使えるか/ },
+    ...stories,
   ]) {
     test(`${path} fits narrow screens at 200% text size`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 740 });
@@ -182,7 +228,7 @@ test('open mobile navigation keeps page links out of the tab order', async ({ pa
 
 test.describe('Focused links beside the fixed home CTA', () => {
   for (const { width, names } of [
-    { width: 320, names: ['事例を読む', 'FAQをすべて見る'] },
+    { width: 320, names: ['テスト導入の対象と費用を見る →', '事例を読む', 'FAQをすべて見る'] },
     { width: 1280, names: ['→ GitHubでGrift CLIを見る'] },
   ]) {
     test(`${width}px: the floating CTA leaves focused links visible`, async ({ page }) => {
@@ -198,6 +244,13 @@ test.describe('Focused links beside the fixed home CTA', () => {
           if (await link.evaluate((element) => element === document.activeElement)) break;
         }
         await expect(link).toBeFocused();
+        // FAQ は直後の相談欄が画面に入ると追従ボタンを閉じる。
+        if (name === 'FAQをすべて見る') {
+          await expect(page.locator('#cta')).toBeInViewport();
+          await expect(floatingCta).toHaveAttribute('aria-hidden', 'true');
+          await expect(link).toBeInViewport();
+          continue;
+        }
         await expect(floatingCta).toHaveAttribute('aria-hidden', 'false');
         await expect
           .poll(() =>
@@ -220,30 +273,31 @@ test('the floating CTA can be tabbed to and dismissed without losing focus', asy
   const floatingCta = page.locator('#floating-cta');
   const contact = floatingCta.getByRole('link', { name: 'テスト導入を相談する' });
   const close = floatingCta.getByRole('button', { name: '閉じる' });
-  let previousFocus = null;
+  const previousFocus = page.locator('summary').filter({ hasText: 'CLIのコマンドと出力の内訳' });
 
   for (let step = 0; step < 85; step++) {
-    previousFocus = await page.evaluateHandle(() => document.activeElement);
     await page.keyboard.press('Tab');
-    if (
-      (await contact.count()) &&
-      (await contact.evaluate((element) => element === document.activeElement))
-    )
-      break;
+    if (await previousFocus.evaluate((element) => element === document.activeElement)) break;
   }
+  await expect(previousFocus).toBeFocused();
+  // IntersectionObserver が Tab 順を戻し、表示の切り替えが終わってから次へ移る。
+  await expect(floatingCta).toHaveAttribute('aria-hidden', 'false');
+  await expect(contact).toBeInViewport();
+  await page.keyboard.press('Tab');
   await expect(contact).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(floatingCta).toHaveAttribute('aria-hidden', 'true');
-  const restored = await previousFocus?.evaluate((element) => element === document.activeElement);
-  expect(restored).toBe(true);
+  await expect(previousFocus).toBeFocused();
 });
 
 test.describe('All sitemap routes at 390px (WCAG 2.2 AA)', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('every published route passes axe', async ({ page, request }) => {
+    // 1 回の試験でサイトマップ全体を順に解析するため、通常の単一画面より長く待つ。
+    test.slow();
     const paths = await publishedPaths(request);
     expect(paths.length).toBeGreaterThanOrEqual(27);
     for (const path of paths) {
@@ -301,3 +355,51 @@ test.describe('All sitemap routes at 390px (WCAG 2.2 AA)', () => {
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
   });
 });
+
+test('white page and outlined download remain distinct without section tints', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  for (const selector of ['body', '#product', 'footer']) {
+    await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  }
+  const trial = page.locator('#hero .cta-primary');
+  const download = page.locator('#hero a[download]');
+  await expect(download).toHaveCSS(
+    'border-top-color',
+    await trial.evaluate((el) => getComputedStyle(el).backgroundColor)
+  );
+  expect((await download.boundingBox())?.width).toBe((await trial.boundingBox())?.width);
+});
+
+test('the title on a column image has an opaque background', async ({ page }) => {
+  await page.goto('/ai-estimate-automation/');
+  const title = page.locator('.c-head-mv h2');
+  await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(title).toHaveCSS('background-color', /^rgb\(\d+, \d+, \d+\)$/);
+});
+
+for (const width of [375, 1280]) {
+  test(`${width}px: reverse Tab brings the output link below the sticky header`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/');
+    const target = page.locator('#hero a[href="#product-demo"]');
+    await page.locator('#hero .cta-primary').focus();
+    // A visible scroll position can still hide the preceding link behind the sticky header.
+    await target.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top));
+    await page.keyboard.press('Shift+Tab');
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        target.evaluate(
+          (el) =>
+            el.getBoundingClientRect().top -
+            document.querySelector('header')!.getBoundingClientRect().bottom
+        )
+      )
+      .toBeGreaterThanOrEqual(0);
+  });
+}

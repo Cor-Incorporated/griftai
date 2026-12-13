@@ -13,11 +13,11 @@ export const griftCliDeck = {
   pages: 12,
   sizeLabel: '約472KB',
   preparedOn: '2026-11-20',
-  note: '2026年10月28日時点（Grift CLI v0.9.1）の資料です。最新の使い方はGitHubのREADMEをご覧ください。',
+  note: 'PDFは2026年10月28日時点の旧版（Grift CLI v0.9.1）です。',
   contents: [
     'git履歴から何を取り出し、何を出さないか',
     '推薦までの流れと、読み手別の使い方',
-    '提供状況（正式版は2027年の提供開始を目指しています）と、料金の考え方',
+    '当時の提供状況と料金の考え方',
     'テスト導入のご相談と、Cor.株式会社の会社概要',
   ],
 } as const;

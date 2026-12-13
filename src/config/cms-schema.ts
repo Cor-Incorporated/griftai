@@ -62,7 +62,7 @@ export const newsFrontmatterSchema = z.object({
   author: z.string().trim().min(1).default('寺田 康佑'),
   category: categoryEnum(newsCategories),
   tags: z.array(z.string()).default([]),
-  externalUrl: z.string().url().optional(),
+  externalUrl: z.url().optional(),
   source: z.string().trim().min(1).optional(),
   featured: z.boolean().default(false),
   isDraft: z.boolean().default(false),

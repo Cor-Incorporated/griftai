@@ -31,7 +31,7 @@ CI runs `npm run check`, `npm run test:unit`, `npm run build` and the Playwright
 
 ## Architecture
 
-**Stack**: Astro 5 (SSG) + Tailwind CSS v4 (via `@tailwindcss/vite`) + TypeScript (strict) + MDX
+**Stack**: Astro 7 (SSG) + Tailwind CSS v4 (via `@tailwindcss/vite`) + TypeScript (strict) + MDX
 
 **Published pages** (everything else is template scaffolding, not live):
 - Marketing: `/` `/tep` `/pricing` `/faq` `/contact` (`/team-beta` and `/estimate-audit` were removed; `public/_redirects` sends them to `/` with 301). `/tep` explains TEP (the method behind Grift) for non-engineer readers
@@ -67,7 +67,7 @@ GitHub Actions (`.github/workflows/ci.yml`), on every PR and on pushes to `main`
 - **a11y** job: Playwright accessibility test, non-blocking (`continue-on-error`)
 - **deploy_gate** + **deploy** jobs: Cloudflare Pages via Wrangler, only on a `main` push after quality and e2e-smoke pass, and only when the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are set. They are not set, so the deploy job is skipped (checked 2026-10-27, run 40422259042)
 - Production and PR previews are actually deployed by the Cloudflare Pages Git integration (project `griftai`; the "Cloudflare Pages" check on each commit and PR), not by this workflow
-- Node 20, project name: `griftai`
+- Node 24 (see `.node-version`), project name: `griftai`
 
 Open PRs against `develop`. `main` is production and changes only through a release PR from `develop` to `main` (title `release: YYYY-MM-DD develop → main`) that a human merges after CI passes; merging to `main` deploys production (decided 2026-10-30, see PR #102). CI runs on pull requests, on pushes to `main`, `feat/**`, `fix/**` and `chore/**`, and on `workflow_dispatch`, so a push to `develop` itself does not start a run; the release PR does.
 

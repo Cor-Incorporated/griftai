@@ -17,7 +17,8 @@ export default defineConfig({
   webServer: externalBaseURL
     ? undefined
     : {
-        command: `npm run preview -- --port ${port} --host 127.0.0.1`,
+        // Playwright owns this foreground process, even when a developer preview is running.
+        command: `npm run preview -- --ignore-lock --port ${port} --host 127.0.0.1`,
         url: baseURL,
         timeout: 120 * 1000,
         reuseExistingServer: !process.env.CI,

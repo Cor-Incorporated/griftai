@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag22aa'] as const;
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] as const;
 
 async function publishedPaths(request: APIRequestContext): Promise<string[]> {
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
@@ -38,7 +38,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -50,7 +50,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
   test('pricing page has no critical a11y violations', async ({ page }) => {
     await page.goto('/pricing/');
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -66,7 +66,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
       (details as HTMLDetailsElement).open = true;
     });
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -78,7 +78,7 @@ test.describe('Accessibility — WCAG 2 AA', () => {
   test('faq page has no critical a11y violations', async ({ page }) => {
     await page.goto('/faq/');
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
 
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -355,3 +355,51 @@ test.describe('All sitemap routes at 390px (WCAG 2.2 AA)', () => {
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
   });
 });
+
+test('white page and outlined download remain distinct without section tints', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  for (const selector of ['body', '#product', 'footer']) {
+    await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  }
+  const trial = page.locator('#hero .cta-primary');
+  const download = page.locator('#hero a[download]');
+  await expect(download).toHaveCSS(
+    'border-top-color',
+    await trial.evaluate((el) => getComputedStyle(el).backgroundColor)
+  );
+  expect((await download.boundingBox())?.width).toBe((await trial.boundingBox())?.width);
+});
+
+test('the title on a column image has an opaque background', async ({ page }) => {
+  await page.goto('/ai-estimate-automation/');
+  const title = page.locator('.c-head-mv h2');
+  await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(title).toHaveCSS('background-color', /^rgb\(\d+, \d+, \d+\)$/);
+});
+
+for (const width of [375, 1280]) {
+  test(`${width}px: reverse Tab brings the output link below the sticky header`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/');
+    const target = page.locator('#hero a[href="#product-demo"]');
+    await page.locator('#hero .cta-primary').focus();
+    // A visible scroll position can still hide the preceding link behind the sticky header.
+    await target.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top));
+    await page.keyboard.press('Shift+Tab');
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        target.evaluate(
+          (el) =>
+            el.getBoundingClientRect().top -
+            document.querySelector('header')!.getBoundingClientRect().bottom
+        )
+      )
+      .toBeGreaterThanOrEqual(0);
+  });
+}

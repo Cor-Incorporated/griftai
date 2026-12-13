@@ -22,6 +22,7 @@ const phoneUrl = `tel:${phone.replaceAll('-', '')}`;
     title="Griftのテスト導入・CLIの相談"
     subtitle="人材紹介会社・SES企業・自社開発企業の方に、テスト導入（PoC）の範囲と費用を個別にご案内します。Grift CLIの使い方もご相談いただけます。"
     variant="landing"
+    align="left"
     width="reading"
   >
     <p class="mt-5 text-sm leading-6 text-text-muted">
@@ -29,7 +30,7 @@ const phoneUrl = `tel:${phone.replaceAll('-', '')}`;
         >AI受付を選ぶと、運営会社のCor.株式会社のサイトが開きます。初回のご相談に、候補者の氏名やソースコード、機密資料は不要です。</LbText
       >
     </p>
-    <div class="mt-4 flex flex-wrap justify-center gap-3">
+    <div class="mt-4 flex flex-wrap gap-3 max-sm:[&>a]:w-full">
       <a href={contactUrl} class="cta-primary max-w-full wrap-anywhere">Cor.株式会社のAI受付へ</a>
       <a href={phoneUrl} class="cta-secondary max-w-full wrap-anywhere">電話（{phone}）で相談する</a
       >

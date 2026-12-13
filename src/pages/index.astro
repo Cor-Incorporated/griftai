@@ -1,306 +1,120 @@
 ---
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
-import AgitationSection from '@/components/sections/marketing/AgitationSection.astro';
 import ProductShowcase from '@/components/sections/marketing/ProductShowcase.astro';
 import SocialProofSection from '@/components/sections/marketing/SocialProofSection.astro';
 import FloatingCTA from '@/components/sections/marketing/FloatingCTA.astro';
-import ServiceMessageSection from '@/components/sections/marketing/ServiceMessageSection.astro';
 import ReadingSection from '@/components/sections/marketing/ReadingSection.astro';
-import PageToc from '@/components/common/PageToc.astro';
-import Fukuoka100Emblem from '@/components/common/Fukuoka100Emblem.astro';
 import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
 import StructuredData from '@/components/common/StructuredData.astro';
-import StoryCard from '@/components/common/StoryCard.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import {
+  description,
   contentAsOf,
-  griftArticles,
   griftCli,
   griftCliDeck,
-  tepComparisonSummary,
+  validationFacts,
   validationText,
 } from '@/config';
 import { corCta } from '@/lib/cor-cta';
 import { labelParts } from '@/lib/label-parts';
 import { keepPhrases, keepTogetherClass, nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
 
-const heroPrimaryUrl = corCta.griftTrial('grift-lp-hero');
-const midCtaUrl = corCta.griftTrial('grift-lp-mid');
-const pricingCtaUrl = corCta.griftTrial('grift-lp-pricing-trial');
-const finalCtaUrl = corCta.griftTrial('grift-lp-final');
-
-const asOfLabel = new Date(`${contentAsOf}T00:00:00+09:00`).toLocaleDateString('ja-JP', {
-  timeZone: 'Asia/Tokyo',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
-
-// 3つの約束。ヒーローのチップ・#value・構造化データの説明で同じ言い回しを使う。
-const promises = [
-  {
-    title: '点数にしない',
-    lead: '出すのは検査値。判断するのは人です。',
-    body: '1つにまとめた点数・順位・合否・「シニア／ジュニア」のような等級は出しません。数値には必ず「何件のうち何件か」を付け、数えた件数が少ないときは割合を出さずに件数だけを示します。公開されている多くのリポジトリの値と比べた位置が付くことがありますが、リポジトリどうしの比較で、人の順位ではありません。',
-  },
-  {
-    title: '毎回同じ結果',
-    lead: '計測にAI（LLM）を使いません。',
-    body: '入力範囲とコミット、Grift CLIの版、計測の定義と設定をそろえると、同じ数値になります。指標の定義と検証結果は公開しています。保存したレポートは grift verify で検算できます。',
-  },
-  {
-    title: 'どこにも送らない',
-    lead: '手元のPCだけで動きます。',
-    body: '当社へデータを自動で送る機能はありません。非公開（private）のリポジトリでも、集計した値だけを本人の意思で共有できます。共有するかどうか、どのリポジトリを出すかは本人が決めます。',
-  },
-];
-
-// 各カードは、その課題を描いたストーリー（架空の物語、src/content/stories）へリンクする。
-const pains = [
-  {
-    who: '紹介会社・SESの営業',
-    title: '「なぜこの方を薦めるのか」を具体的に言えない',
-    body: '経歴書と面談の印象だけでは、推薦の理由が「経験豊富です」「真面目な方です」といった言い換えになりがちです。',
-    story: '/column/story-recommendation-reason/',
-  },
-  {
-    who: '自社開発企業の採用担当',
-    title: '書類と面接だけでは、候補者の仕事が見えない',
-    body: '経歴書に技術名と年数は並んでいても、どんな変更をどう確かめながら進めてきたのかは、面接で聞いても「はい」で終わりがちです。',
-    story: '/column/story-inhouse-hiring-interview/',
-  },
-  {
-    who: 'エンジニア本人',
-    title: '「Java 5年」では中身が伝わらない',
-    body: '年数や担当工程だけでは、どんな変更をどう確かめながら進めてきたのかという仕事の仕方が、伝わりにくいままです。',
-    story: '/column/story-java-5-years/',
-  },
-  {
-    who: 'AI時代の前提',
-    title: 'GitHubの草やコミット数は、AIで量産できる',
-    body: '生成AIやエージェントを使えば、活動量は簡単に膨らみます。量の多さだけでは、推薦の根拠になりにくくなりました。',
-    story: '/column/story-ai-activity/',
-  },
-  {
-    who: '数値化の落とし穴',
-    title: 'スコアにした途端、条件が見えなくなる',
-    body: '1つの点数にまとめると、何を・どの期間で・何件を対象に測ったのかが消え、足切りの道具として使われる不安が残ります。',
-    story: '/column/story-score-cutoff/',
-  },
-];
-
-const compareRows = [
-  {
-    aspect: '根拠の出どころ',
-    before: '本人の申告と、面談での印象',
-    after: 'git履歴から取り出した事実（検査値）',
-  },
-  {
-    aspect: 'AIによる量産',
-    before: 'コミット数・草・行数は簡単に膨らむ',
-    after:
-      '本人・ほかの人・自動で動くプログラム（bot）・自動生成されたファイル・コピー元（fork元）の記録などを分けて数える',
-  },
-  {
-    aspect: '再現性',
-    before: '見る人によって解釈が変わる',
-    after: '記録した計測条件を使い、grift verify で同じ数値になるか検算できる',
-  },
-  {
-    aspect: '数値の扱い',
-    before: 'スコアや順位にすると、条件と限界が消える',
-    after: '「何件のうち何件か」と数えられなかった理由を添え、点数・順位は出さない',
-  },
-  {
-    aspect: '機密性',
-    before: '非公開のリポジトリの仕事は見せられない',
-    after: '手元で計測し、集計値だけを本人の意思で共有できる',
-  },
-];
-
-const proofItems = [
-  {
-    title: '公開117リポジトリで検証',
-    body: validationText.card,
-  },
-  {
-    title: '利用規範（norms）を公開',
-    body: '「不在を負に読まない」「数値だけで足切りしない」「本人の同意なく他人を測らない」「監視に転用しない」「重み付けで換算しない」など7条を定め、守らない使い方は、Griftの方法（TEP）とは呼ばない決まりにしています。',
-  },
-  {
-    title: '再計算で検算できる',
-    body: 'grift verify は保存したレポートを同じ条件で計算し直し、一致（VERIFIED）・不一致（MISMATCH）・検証不能（CANNOT_VERIFY）を返します。書き換えや食い違いがないかを、受け取った側で確かめられます。',
-  },
-];
-
-const flowSteps = [
-  {
-    step: '01',
-    title: '候補者が手元で実行',
-    body: '候補者本人が、自分のPCで Grift CLI を実行します。リポジトリやコードは外に出ません。',
-  },
-  {
-    step: '02',
-    title: '検算できる事実を共有',
-    body: '共有するかどうか、どのリポジトリを出すかは本人が選びます。選んで出したことも、受け取る側に分かる形で残ります。',
-  },
-  {
-    step: '03',
-    title: '営業が接点を整理',
-    body: `案件側が求めることを項目ごとに書き出し（grift project）、共有された事実と並べて（grift align）、接点と面談で聞くことを整理します。並びは${tepComparisonSummary}で、点数にはなりません。`,
-  },
-  {
-    step: '04',
-    title: '面談で確かめる',
-    body: '数値は合否の基準ではなく、問いのきっかけです。背景や判断の理由は、面談で本人から聞きます。',
-  },
-  {
-    step: '05',
-    title: '根拠を添えて推薦',
-    body: '「なぜこの方を薦めるのか」を、検算できる事実とともに企業へ伝えます。',
-  },
-];
-
 const audiences = [
   {
     id: 'for-sales',
     label: '人材紹介会社・SESの営業の方へ',
-    title: '「なぜこの方を薦めるのか」を、根拠とともに。',
-    situation:
-      '経歴書と面談だけでは、推薦の理由が抽象的になりがちです。企業から「この方の強みは？」と聞かれても、具体的な材料をなかなか示せません。',
-    support:
-      '候補者本人が共有した記録から、案件との接点と面談で聞くことを整理し、推薦の理由を具体的にします。',
-    next: 'いま、紹介会社さま・SES企業さま・自社開発企業さまのテスト導入（PoC）のご相談を受け付けています。費用は対象・件数に応じて個別にご案内します。',
+    title: '推薦の理由を伝える',
+    body: '案件で求められる仕事と、本人が担った範囲を並べます。企業に伝えることと、本人に聞くことを分けて整理できます。',
+    story: '/column/story-recommendation-reason/',
   },
   {
     id: 'for-hiring',
     label: '自社開発企業の採用担当・内製化を進める企業の推進担当の方へ',
-    title: '候補者がどんな仕事をしてきたかを、面談の前に。',
-    situation:
-      '経歴書と面接だけでは、候補者がどんな変更を、どう確かめながら進めてきたのかが見えにくいものです。',
-    support:
-      '候補者本人が共有した記録から、面談で聞くことを具体にします。候補者が名乗ったIDに同意の記録があれば、レポートに、面談で確認したいことが問いの形で並びます。点数・順位・合否は出しません。内製化で社内エンジニアを採用する際にも活用できます。',
-    next: 'いま、自社開発企業さまのテスト導入（PoC）のご相談も受け付けています。費用は対象・件数に応じて個別にご案内します。',
+    title: '面談の準備をする',
+    body: '保守やテストの記録を見ながら、入社後に任せたい仕事について本人と話せます。',
+    story: '/column/story-inhouse-hiring-interview/',
   },
   {
     id: 'for-engineers',
     label: 'エンジニアの方へ',
-    title: '経歴書に、検算できる1行を。',
-    situation:
-      '「Java 5年」と書いても、どんな仕事の仕方をしてきたかは伝わりません。コミット数やGitHubの草は、もう判断材料になりにくくなりました。',
-    support: `${griftCli.installCommand} で、手元のPCだけで始められます。無償・MITライセンスのOSSで、結果を出すかどうかは自分で決められます。`,
-    next: '指標の読み方を非エンジニア向けに解説した文書（metrics-guide）も、GitHub で公開しています。',
+    title: '経歴書に仕事の記録を添える',
+    body: '自分の仕事を手元で確かめます。どの記録を共有するかは、ご自身で決められます。',
+    story: '/column/story-java-5-years/',
   },
+];
+
+const flowSteps = [
+  { title: '手元で計測', body: '候補者本人が自分のPCでGrift CLIを実行します。' },
+  { title: '記録を共有', body: 'どの記録を共有するかは本人が選びます。' },
+  { title: '案件と照合', body: '営業担当が案件の条件と本人の仕事を並べます。' },
+  { title: '面談で確認', body: '背景や判断の理由を本人に聞きます。' },
+  { title: '根拠を添えて推薦', body: '確かめたことを推薦の理由として企業に伝えます。' },
+];
+
+const faqPreview = [
+  {
+    q: '点数や順位は出ますか？',
+    a: '出しません。本人と話すための材料を示します。数値だけで合否を決める使い方は、利用規範で禁止しています。',
+  },
+  { q: 'どの情報が外に出ますか？', a: griftCli.dataHandling },
+  { q: '何を検算できますか？', a: griftCli.verification },
 ];
 
 const pricingCards = [
   {
     name: 'Grift CLI',
-    target: 'エンジニア本人・どなたでも',
     price: '無償（MITライセンス）',
-    description: `PyPI と GitHub で公開しています（${griftCli.packageName} v${griftCli.version}・${griftCli.stage}）。${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます。${griftCli.alphaNote}`,
-    cta: 'GitHubでGrift CLIを見る',
+    description: griftCli.alphaNote,
     href: griftCli.github,
-    primary: false,
+    cta: 'GitHubでGrift CLIを見る',
   },
   {
     name: 'テスト導入（PoC）',
-    target: '人材紹介会社・SES企業・自社開発企業',
     price: '個別にご案内',
     description:
-      '対象・件数に応じて、テストの範囲と費用を個別にご案内します。営業向けの画面は、テスト導入に向けて準備を進めています。',
+      '人材紹介会社、SES企業、自社開発企業からご相談を受け付けています。対象と件数を伺い、範囲と費用をご案内します。',
+    href: corCta.griftTrial('grift-lp-pricing-trial'),
     cta: 'テスト導入を相談する',
-    href: pricingCtaUrl,
-    primary: true,
   },
   {
-    name: '正式版',
-    target: '紹介会社さま・SES企業さま・自社開発企業さま',
-    price: '2027年の提供開始を目指しています',
+    name: '企業向けの正式版',
+    price: '準備中',
     description:
-      'テスト導入の結果をふまえて、2027年の提供開始を目指しています。価格は正式に決まってからお知らせします。',
-    cta: null,
+      'テスト導入の結果を踏まえ、2027年の提供開始を目指しています。価格は決まっていません。',
     href: null,
-    primary: false,
+    cta: null,
   },
 ];
 
-const faqPreview = [
-  {
-    q: 'Griftとは何ですか？',
-    a: 'エンジニアのgit履歴から「確かめられる事実」を取り出すOSSのCLIツールです。点数や順位はつけません。受け取った側は、記録した条件でレポートを検算できます。人材紹介会社・SESの営業が推薦の理由を根拠とともに伝えるときや、自社開発企業の採用担当が、候補者本人が共有した記録から、どんな仕事をしてきたかを確かめるときに使えます。',
-  },
-  {
-    q: 'AIでエンジニアを評価するツールですか？',
-    a: 'いいえ。計測にAI（LLM）は使わず、点数・順位・合否も出しません。出すのは「何件のうち何件か」が付いた値（検査値）で、判断するのは人です。数値だけで足切りする使い方は、利用規範で禁止しています。',
-  },
-  {
-    q: '料金はいくらですか？',
-    a: 'Grift CLI は無償（MITライセンス）です。紹介会社さま・SES企業さま・自社開発企業さまのテスト導入（PoC）は、対象・件数に応じて個別にご案内しています。正式版は2027年の提供開始を目指しており、価格は決まってからお知らせします。',
-  },
+// CLI の README にある架空の履歴。要約の棒と明細表で同じ件数を使う。
+const areas = [
+  { label: 'サーバー側', count: 28, total: 51 },
+  { label: 'テスト', count: 23, total: 23 },
+  { label: '文書', count: 7, total: 7 },
 ];
-
-// AIO/回答エンジン向けの自己完結型要約。「Griftとは何か」を1ブロックで説明する。
-const griftFacts: Array<{ term: string; detail: string; link?: { href: string; label: string } }> =
-  [
-    {
-      term: '何をするか',
-      detail:
-        'エンジニアのgit履歴から、確かめられる事実（検査値）を取り出す。手法の名前はTEP（Technical Evidence Pipeline）',
-      link: { href: '/tep/', label: 'TEPとは' },
-    },
-    {
-      term: '誰のためか',
-      detail:
-        '人材紹介会社・SESの営業（推薦の根拠づくり）、自社開発企業の採用担当（候補者本人が共有した記録から、どんな仕事をしてきたかを確かめる）、内製化を進める企業の推進担当（内製化で社内エンジニアを採用する際にも活用できる）、エンジニア本人（経歴書に検算できる事実を添える）',
-    },
-    {
-      term: '計測のしかた',
-      detail: 'AI（LLM）を使わない計測。記録した条件でレポートを検算できる',
-    },
-    {
-      term: '出さないもの',
-      detail: '点数・順位・合否・等級。数値には必ず「何件のうち何件か」を付ける',
-    },
-    {
-      term: '提供状況',
-      detail: `CLIはPyPI・GitHubで公開中（${griftCli.packageName} v${griftCli.version}・${griftCli.stage}・${griftCli.license}ライセンス）。正式版の最新はv${griftCli.stableVersion}です。紹介会社さま向けの機能はテスト導入を準備中`,
-    },
-    {
-      term: '料金',
-      detail: 'CLIは無償。テスト導入（PoC）は個別にご案内。正式版は2027年の提供開始を目指す',
-    },
-  ];
-
-// 出力の例（架空）の 1 行。grift-cli の README の架空の例のまま（値を変えない）。
-// 狭い箱では「項目名と値」の縦の並び、70rem 以上の箱では 1 行の表に見せる（同じ文字を 1 組だけ出す）。
-// 画面の幅（xl）でなく箱の幅（rem）で切り替えるので、文字を大きくしたときは表にならず、切れない。
+const total = areas.reduce((sum, area) => sum + area.total, 0);
+const sampleQuestion = '確認したいこと: 手入れを続ける中で、優先して直したのはどんなことでしたか。';
 const outputExample = [
   { label: 'プロジェクト', value: 'my-app', strong: true },
   { label: '主な言語', value: 'py' },
-  { label: 'あなたの変更 / 全体', value: '58 / 81', nowrap: true },
+  {
+    label: 'あなたの変更 / 全体',
+    value: `${areas.reduce((sum, area) => sum + area.count, 0)} / ${total}`,
+    nowrap: true,
+  },
   {
     label: '担った領域（あなた / 全体）',
-    value: 'サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7',
+    value: areas
+      .map(
+        (area) =>
+          `${area.label === 'サーバー側' ? 'サーバー側の処理' : area.label} ${area.count} / ${area.total}`
+      )
+      .join('・'),
   },
   { label: '期間', value: '2024-01〜2025-11', nowrap: true },
   { label: '本番の変更にテストも添えた割合', value: '0%（28 件のうち 0 件）' },
   { label: '取り込み方', value: '履歴が一直線' },
-] as const;
-
-const tocItems = [
-  { id: 'about', label: 'Griftとは' },
-  { id: 'problem', label: '課題' },
-  { id: 'value', label: '3つの約束' },
-  { id: 'compare', label: '経歴書との違い' },
-  { id: 'product', label: '観測すること' },
-  { id: 'proof', label: '検証の公開' },
-  { id: 'flow', label: '推薦までの流れ' },
-  { id: 'reading', label: '思想とコラム' },
-  { id: 'scenarios', label: '使う人ごとに' },
-  { id: 'pricing', label: '料金と提供状況' },
-  { id: 'faq', label: 'よくある質問' },
 ];
 ---
 
@@ -308,782 +122,430 @@ const tocItems = [
   title="Grift｜git履歴から確かめられる事実を取り出すOSS"
   titleTag="Grift｜git履歴から推薦・採用の根拠を確かめる"
   ogTitle="git履歴から推薦・採用の根拠を確かめる｜Grift"
-  description="Griftは、エンジニアのgit履歴から確かめられる事実を取り出すOSSのCLIです。計測にAI（LLM）を使わず、記録した条件でレポートを検算できます。点数や順位はつけません。人材紹介会社・SESの営業や採用担当が、推薦や面談の材料に使えます。"
+  description={description}
   faqItems={faqPreview.map((item) => ({ question: item.q, answer: item.a }))}
 >
-  {
-    /* 最初の画面は、スクリプトを待たずに HTML と CSS だけで出す（フェードインの対象にしない）。
-      フェードインはスクリプトの実行後に始まるため、回線が遅いとその間ヒーローが白く見える。 */
-  }
-  <section id="hero" class="relative border-b border-border/60 bg-white dark:bg-background">
-    <div class="landing-container py-8 sm:py-12 md:py-16 lg:py-20">
-      <div class="flex max-w-4xl flex-col items-start gap-4 sm:gap-5">
-        {
-          /* 最初の画面で「誰のための、何をするものか」が分かるように、読み手（紹介会社・SES の営業と、自社開発企業の採用担当）を
-            先に書く。広告や直接アクセスで来た人は、ここだけを見て残るかどうかを決める（ADR-0006）。
-            h1 で記録の種類と用途を示し、最初の文で読み手が確認できる内容を伝える。 */
-        }
+  <div id="product" class="border-b border-border bg-background">
+    <div
+      class="landing-container grid grid-cols-1 gap-6 py-7 sm:py-12 lg:grid-cols-[1.08fr_1fr] lg:items-center lg:gap-x-12"
+    >
+      <section id="hero" class="min-w-0">
+        <p class="section-kicker">人材紹介会社・SESの営業や自社の採用担当の方へ</p>
         <LbHeading
           as="h1"
-          class="hero-title type-heading max-w-[15em] font-bold leading-[1.15] text-text"
+          class="hero-title mt-3 font-bold text-text"
           text="gitの変更履歴から、推薦・採用の根拠を確かめる"
         />
-        <p class="type-copy max-w-[40em] text-base leading-relaxed text-text-muted sm:text-lg">
-          人材紹介会社・SESの営業や自社の採用担当は、候補者本人が共有したgit履歴から、変えた箇所やテストの付け方を確かめられます。
+        <p class="mt-4 max-w-[40em] text-text-muted">
+          <LbText
+            >経歴書に、推薦する理由を添えたい。候補者本人が共有した記録から、変えた箇所やテストの付け方を確かめ、面談で聞くことを整理できます。</LbText
+          >
+          <a class="inline-flex min-h-11 items-center text-sm" href="#product-demo"
+            >出力の読み方を見る</a
+          >
         </p>
-        {
-          /* 問い合わせより気軽な次の一歩として、紹介資料を申し込みなしでダウンロードできるようにする。
-            営業の方が選びやすいよう、ボタンにして問い合わせの隣に置く。エンジニア向けの GitHub は文字のリンクにする。 */
-        }
-        <div class="mt-1 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
+        <dl class="mt-5 flex flex-wrap gap-4 border-y border-border py-4">
+          <div class="min-w-0 flex-1 basis-24">
+            <dt class="text-sm">Grift CLI</dt><dd class="font-bold text-primary">無償</dd><dd
+              class="text-xs text-text-muted"
+            >
+              本人が手元で実行
+            </dd>
+          </div>
+          <div class="min-w-0 flex-1 basis-36">
+            <dt class="text-sm">テスト導入（PoC）</dt><dd class="font-bold text-primary">
+              個別にご案内
+            </dd><dd class="text-xs text-text-muted">営業向け画面は準備中</dd>
+          </div>
+        </dl>
+        <div class="mt-5 flex flex-wrap gap-3">
           <a
-            href={heroPrimaryUrl}
+            href={corCta.griftTrial('grift-lp-hero')}
             target="_blank"
             rel="noreferrer"
-            class="cta-primary w-full sm:w-auto"
+            class="cta-primary">テスト導入を相談する</a
           >
-            テスト導入を相談する
-          </a>
-          <a href={griftCliDeck.href} download class="cta-secondary w-full sm:w-auto">
-            資料をダウンロード（{griftCliDeck.format}・{griftCliDeck.pages}ページ）
-          </a>
-        </div>
-        <p class="max-w-2xl text-sm leading-7 text-text-muted text-pretty">
-          テストの範囲と費用は、対象・件数に応じて個別にご案内します。お申し込みはCor.株式会社のAI受付で受け付けています。
-        </p>
-        <a
-          href={griftCli.github}
-          target="_blank"
-          rel="noreferrer"
-          class="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
-          GitHubでGrift CLIを見る（エンジニアの方）
-        </a>
-        <ul class="grid w-full gap-3 text-left text-sm text-text-muted sm:grid-cols-3">
-          {
-            promises.map((item) => (
-              <li class="surface-card p-3 sm:p-4">
-                <span class="font-semibold text-text">{item.title}</span>
-                <span class="block">{item.lead}</span>
-              </li>
-            ))
-          }
-        </ul>
-        {
-          /* 福岡を代表する企業100選 公式エンブレム。掲載条件（クリック遷移・掲載期限）は
-            コンポーネント側で担保。スマホ 56px、sm 以上で 80px。 */
-        }
-        <Fukuoka100Emblem imgClass="h-14 w-auto sm:h-20" />
-      </div>
-
-      {
-        /* 読み手ごとの入口。コマンドの例（#product-demo）は、営業の方が最初に見る場所から外し、
-          「観測すること」の下に移した。 */
-      }
-      <aside class="mt-8 surface-card p-5 sm:mt-10 sm:p-6 lg:mt-12 lg:p-8">
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div>
-            <p class="section-kicker">あなたに合う読み方</p>
-            <LbHeading
-              as="h2"
-              class="mt-3 type-heading text-2xl font-semibold text-text"
-              text="推薦する人にも、推薦される人にも。"
-            />
-            <p class="mt-4 type-copy text-sm text-text-muted">
-              Griftを使うのは、候補者を企業へ推薦する営業の方、候補者本人が共有した記録から、どんな仕事をしてきたかを確かめたい自社開発企業の採用担当の方、<span
-                class="inline-block max-w-full wrap-anywhere"
-                >内製化を進める企業の推進担当の方、</span
-              >そして自分の仕事を確かめられる形で示したいエンジニアの方です。
-            </p>
-          </div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {
-              audiences.map((audience) => (
-                <a
-                  href={`#${audience.id}`}
-                  class="group rounded-2xl border border-border bg-background p-4 no-underline transition duration-200 ease-out hover:-translate-y-1 hover:border-primary/40"
-                >
-                  <p class="text-xs font-semibold text-primary">
-                    {labelParts(audience.label).map((part) => (
-                      <span class="inline-block max-w-full wrap-anywhere">{part}</span>
-                    ))}
-                  </p>
-                  <p class="mt-1 type-heading text-sm font-semibold text-text group-hover:text-primary">
-                    {audience.title}
-                  </p>
-                </a>
-              ))
-            }
-          </div>
-        </div>
-        <a href="/faq/" class="mt-5 inline-flex text-sm font-semibold text-primary hover:underline">
-          よくある質問を読む →
-        </a>
-      </aside>
-    </div>
-    {/* 下にコンテンツが続くことを示すスクロールヒント（装飾・読み上げ対象外） */}
-    <div
-      class="scroll-hint pointer-events-none absolute inset-x-0 bottom-4 hidden justify-center sm:flex"
-      aria-hidden="true"
-    >
-      <span class="scroll-hint-arrow text-2xl text-text-muted/50">↓</span>
-    </div>
-  </section>
-  <div class="hero-accent-line" aria-hidden="true"></div>
-
-  <PageToc items={tocItems} />
-
-  {
-    /* AIO/回答エンジン向け: 「Griftとは」を自己完結で説明する定義ブロック。
-      dl 構造で要点を機械可読に整理する。 */
-  }
-  <section id="about" class="section-animate border-b border-border bg-background">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
-      <div class="fade-in-section grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-        <div class="space-y-4">
-          <p class="text-sm font-semibold text-primary">Griftとは</p>
-          <LbHeading
-            as="h2"
-            class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-            text="git履歴から、確かめられる事実を取り出すOSSのツール。"
-          />
-          <p class="text-pretty text-lg leading-8 text-text-muted">
-            Grift（グリフト）は、Cor.株式会社が開発・公開しているコマンドラインツール（Grift
-            CLI）です。エンジニアのgit履歴から、誰の仕事か、変更に検証が伴っているかといった事実を、AI（LLM）を使わずに取り出します。点数や順位はつけず、受け取った側が同じ条件で再計算して検算できます。
-          </p>
-          <p class="text-pretty text-lg leading-8 text-text-muted">
-            Griftは、Cor.株式会社のバリュー「事実を間に置く」から生まれた自社プロダクトです。
-          </p>
-          <p class="text-sm text-text-muted">情報は{asOfLabel}時点のものです。</p>
-        </div>
-        <dl class="stagger-children grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {
-            griftFacts.map((fact) => (
-              <div class="rounded-2xl border border-border bg-surface p-5">
-                <dt class="text-sm font-semibold text-primary">{fact.term}</dt>
-                <dd
-                  class="mt-2 text-sm leading-7 text-text-muted text-pretty"
-                  set:html={keepPhrases(fact.detail, ['内製化を進める企業の推進担当'])}
-                />
-                {fact.link && (
-                  <dd class="mt-2 text-sm">
-                    <a href={fact.link.href} class="font-semibold text-primary hover:underline">
-                      {fact.link.label} →
-                    </a>
-                  </dd>
-                )}
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <ServiceMessageSection />
-
-  <section
-    id="problem"
-    class="section-animate mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
-  >
-    <div class="fade-in-section max-w-[40em] space-y-4">
-      <p class="text-sm font-semibold text-primary">課題</p>
-      <LbHeading
-        as="h2"
-        class="max-w-2xl text-3xl font-semibold leading-[1.18] text-text sm:text-4xl"
-        text="経歴書と面談だけでは、伝わらないことがある。"
-      />
-      <p class="text-lg leading-8 text-text-muted text-pretty">
-        <LbText
-          >推薦する側も、採用する側も、推薦される側も、「確かめられる材料」が足りないまま話を進めています。</LbText
-        >
-      </p>
-    </div>
-    <div class="stagger-children mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-      {
-        pains.map((item) => (
-          <StoryCard
-            href={item.story}
-            who={item.who}
-            title={item.title}
-            body={item.body}
-            cta="物語で読む（架空の事例）"
-          />
-        ))
-      }
-    </div>
-  </section>
-
-  <div id="agitation" class="section-animate">
-    <AgitationSection />
-  </div>
-
-  <div class="bg-text py-8 text-center">
-    <a
-      href={midCtaUrl}
-      target="_blank"
-      rel="noreferrer"
-      class="font-medium text-secondary hover:underline"
-    >
-      → テスト導入（PoC）のご相談はこちら
-    </a>
-  </div>
-
-  <div class="mx-auto h-px max-w-7xl bg-border" aria-hidden="true"></div>
-
-  <section id="value" class="section-animate border-y border-border bg-white dark:bg-background">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <div class="fade-in-section max-w-[40em] space-y-4">
-        <p class="text-sm font-semibold text-primary">3つの約束</p>
-        <LbHeading
-          as="h2"
-          class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-          text="点数にしない。毎回同じ結果。どこにも送らない。"
-        />
-        <p class="text-lg leading-8 text-text-muted text-pretty">
-          <LbText
-            >Griftは、人を1つの数値に縮めることではなく、第三者が条件と限界を確かめられる事実を残すことを目指しています。</LbText
+          <a href={griftCliDeck.href} download aria-describedby="deck-note" class="cta-secondary"
+            >資料をダウンロード（{griftCliDeck.format}・{griftCliDeck.pages}ページ）</a
           >
-        </p>
-      </div>
-      <div class="stagger-children mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {
-          promises.map((item) => (
-            <article class="card-lift rounded-2xl border border-border bg-background p-6">
-              <LbHeading
-                as="h3"
-                class="text-xl font-semibold text-balance text-text"
-                text={item.title}
-              />
-              <p class="mt-2 text-sm font-semibold text-primary">
-                <LbText>{item.lead}</LbText>
-              </p>
-              <p class="mt-3 text-sm leading-7 text-text-muted text-pretty">
-                <LbText>{item.body}</LbText>
-              </p>
-            </article>
-          ))
-        }
-      </div>
-      {
-        /* 並びは、画面の幅でなく、置かれた箱の幅（rem）で切り替える。文字を大きくして読む人（200%）では、
-          画面が広くても箱が狭くなるので、横に並べず、縦に積む（px の画面幅で並べると、右の列が頁から出る）。 */
-      }
-      <div class="@container mt-8">
-        <div
-          class="fade-in-section flex flex-col gap-4 rounded-2xl border border-border bg-background p-6 @min-[60rem]:flex-row @min-[60rem]:items-center @min-[60rem]:justify-between"
-        >
-          <p class="text-sm leading-7 text-text-muted text-pretty">
-            <LbText>なぜ点数にしないのか。Griftの思想は、記事でも詳しく紹介しています。</LbText>
-          </p>
-          <ul class="flex flex-col gap-3 sm:flex-row sm:flex-wrap @min-[60rem]:shrink-0">
-            {
-              griftArticles.map((article) => (
-                <li>
-                  <a
-                    href={article.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="cta-secondary w-full sm:w-auto"
-                  >
-                    Griftの思想を{article.platform}で読む
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
         </div>
-      </div>
-    </div>
-  </section>
-
-  {
-    /* 経歴書・活動量の指標との対比表。table 構造は検索エンジン/AI 回答の
-      抽出対象になりやすく、内容の機械可読性を高める。 */
-  }
-  <section
-    id="compare"
-    class="section-animate mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
-  >
-    <div class="fade-in-section max-w-[40em] space-y-4">
-      <p class="text-sm font-semibold text-primary">経歴書との違い</p>
-      <LbHeading
-        as="h2"
-        class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-        text="申告と印象に、確かめられる事実を添える。"
-      />
-      <p class="text-lg leading-8 text-text-muted text-pretty">
-        <LbText
-          >Griftは経歴書や面談を置き換えるものではありません。そこに書かれたことを受け取った側が確かめられるように、材料を添えます。</LbText
-        >
-      </p>
-    </div>
-    <div
-      class="fade-in-section mt-10 overflow-x-auto"
-      role="region"
-      aria-label="経歴書・活動量の指標とGriftの比較表。横スクロール可能です"
-      tabindex="0"
-    >
-      <table class="w-full min-w-[640px] border-collapse text-left">
-        <caption class="sr-only">経歴書・活動量の指標とGriftの比較</caption>
-        <thead>
-          <tr class="border-b-2 border-border">
-            <th scope="col" class="py-4 pr-4 text-sm font-semibold text-text">観点</th>
-            <th scope="col" class="py-4 pr-4 text-sm font-semibold text-text-muted">
-              経歴書・コミット数
-            </th>
-            <th scope="col" class="py-4 text-sm font-semibold text-primary">Grift</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            compareRows.map((row) => (
-              <tr class="border-b border-border align-top">
-                <th scope="row" class="py-4 pr-4 text-sm font-semibold text-text">
-                  {row.aspect}
-                </th>
-                <td class="py-4 pr-4 text-sm leading-7 text-text-muted">{row.before}</td>
-                <td class="py-4 text-sm leading-7 text-text">{row.after}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <div id="product" class="section-animate">
-    <ProductShowcase />
-    <div class="landing-container pb-16 md:pb-24">
-      <figure
-        id="product-demo"
-        class="surface-panel min-w-0 overflow-hidden p-0"
-        aria-label="Grift CLI の使い方の例"
+        <p class="mt-3 text-sm text-text-muted">ご相談はCor.株式会社のAI受付で承ります。</p>
+        <p id="deck-note" class="text-sm text-text-muted">{griftCliDeck.note}</p>
+        <div class="mt-2 text-sm">
+          <a
+            class="inline-flex min-h-11 items-center"
+            href={griftCli.github}
+            target="_blank"
+            rel="noreferrer">GitHubでGrift CLIを見る（エンジニアの方）</a
+          >
+        </div>
+      </section>
+      <ProductShowcase
+        areas={areas}
+        total={total}
+        question={sampleQuestion.slice(sampleQuestion.indexOf(': ') + 2)}
       >
-        <div class="bg-text p-4 sm:p-6">
-          <pre
-            class="text-[11px] leading-7 break-words whitespace-pre-wrap text-background min-[375px]:text-xs sm:text-sm"><code><span class="text-background/60"># インストール（alpha の版を指定）</span>
+        <p class="mt-4 text-sm">
+          レポートに、面談で確認したいことが問いの形で並びます。本人が名乗ったIDに同意の記録がある場合に限ります。
+        </p>
+      </ProductShowcase>
+      <details id="cli-detail" class="min-w-0 rounded-2xl border border-border lg:col-span-2">
+        <summary class="cursor-pointer px-4 py-4 font-semibold text-primary"
+          >CLIのコマンドと出力の内訳を見る（架空の例）</summary
+        >
+        <figure
+          id="cli-output"
+          class="surface-panel min-w-0 overflow-hidden p-0"
+          aria-label="Grift CLI の使い方の例"
+        >
+          <div class="bg-text p-4 sm:p-6">
+            <pre
+              class="text-[11px] leading-7 break-words whitespace-pre-wrap text-background min-[375px]:text-xs sm:text-sm"><code><span class="text-background/85"># インストール（alpha の版を指定）</span>
 <span class="text-secondary">$</span> <span class={keepTogetherClass}>{griftCli.installCommand}</span>
 
-<span class="text-background/60"># 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）</span>
+<span class="text-background/85"># 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）</span>
 <span class="text-secondary">$</span> cd your-repo
 <span class="text-secondary">$</span> {griftCli.firstRunCommand}
 
-<span class="text-background/60"># 渡すために保存する</span>
+<span class="text-background/85"># 渡すために保存する</span>
 <span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--save-identity me-identity.toml</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me</span>
 
-<span class="text-background/60"># 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）</span>
+<span class="text-background/85"># 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）</span>
 <span class="text-secondary">$</span> grift verify me/me.json --repo . <span class={keepTogetherClass}>--identity me-identity.toml</span></code></pre>
-        </div>
-        <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label="出力の例（架空の値）">
-          <LbHeading as="h3" class="text-lg font-semibold text-text" text="出力の例（架空）" />
-          <p class="max-w-[40em] text-sm leading-7 text-text-muted">
-            <LbText
-              >本人向けの1枚の先頭は、このように出ます。傾向は言い切らず、使った数字・確からしさ・目安と、面談で確認したいことを添えます。</LbText
-            >
-          </p>
-          <div class="@container">
-            <dl
-              class="grid gap-3 text-sm leading-6 text-text @min-[70rem]:grid-cols-[auto_auto_auto_minmax(14rem,1fr)_auto_auto_auto] @min-[70rem]:gap-x-6 @min-[70rem]:gap-y-0"
-              aria-label="出力の例の表（架空の値）"
-            >
-              {
-                outputExample.map((row) => (
-                  <div class="rounded-lg border border-border bg-background px-4 py-3 @min-[32rem]:grid @min-[32rem]:grid-cols-[12rem_1fr] @min-[32rem]:items-baseline @min-[32rem]:gap-4 @min-[70rem]:contents">
-                    <dt class="text-xs font-semibold text-text-muted @min-[70rem]:row-start-1 @min-[70rem]:border-b-2 @min-[70rem]:border-border @min-[70rem]:pb-3 @min-[70rem]:text-sm @min-[70rem]:whitespace-nowrap @min-[70rem]:text-text">
-                      {row.label}
-                    </dt>
-                    <dd
-                      class:list={[
-                        'mt-1 @min-[32rem]:mt-0 @min-[70rem]:row-start-2 @min-[70rem]:border-b @min-[70rem]:border-border @min-[70rem]:py-3',
-                        'strong' in row && row.strong && 'font-semibold',
-                      ]}
-                    >
-                      {'nowrap' in row && row.nowrap ? (
-                        <span class={keepTogetherClass}>{row.value}</span>
-                      ) : (
-                        row.value
-                      )}
-                    </dd>
-                  </div>
-                ))
-              }
-            </dl>
           </div>
-          <p class="max-w-[40em] text-sm leading-7 text-text-muted">
-            <LbText
-              ><Fragment
-                set:html={nowrapFacts(
-                  '間を空けずに、定期的に手入れを続けてきたように見えます。（根拠は、2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更があり、変更は 58 件です。根拠になった変更は 2024-01-05〜2025-11-06、そのうち直近 1 年（2024-11-13〜2025-11-12）に 31 件（53%）。確からしさは、弱いです。目安は、変更が 20 件以上、最初と最後が 12 か月以上離れ、その間の月の 50% 以上で変更しているときです。）'
-                )}
-              /></LbText
-            >
-          </p>
-          <p class="max-w-[40em] text-sm leading-7 text-text">
-            <LbText
-              >確認したいこと: 手入れを続ける中で、優先して直したのはどんなことでしたか。</LbText
-            >
-          </p>
-        </section>
-        <figcaption
-          class="border-t border-border px-4 py-3 text-xs leading-6 text-text-muted sm:px-6"
-        >
-          <p class="max-w-[40em]">
-            <LbText
-              >出力の例は、架空の人と架空のリポジトリの値です。実在の人やリポジトリの値ではありません。コマンドの詳細は<a
-                href={griftCli.github}
-                target="_blank"
-                rel="noreferrer"
-                class="text-primary underline underline-offset-2">GitHub</a
-              >をご覧ください。</LbText
-            >
-          </p>
-        </figcaption>
-      </figure>
+          <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label="出力の例（架空の値）">
+            <LbHeading as="h3" class="text-lg font-semibold text-text" text="出力の例（架空）" />
+            <p class="max-w-[40em] text-sm leading-7 text-text-muted">
+              <LbText
+                >{
+                  griftCli.sampleNote
+                }傾向は言い切らず、使った数字・確からしさ・目安と、面談で確認したいことを添えます。</LbText
+              >
+            </p>
+            <div class="@container">
+              <dl
+                class="grid gap-3 text-sm leading-6 text-text @min-[70rem]:grid-cols-[auto_auto_auto_minmax(14rem,1fr)_auto_auto_auto] @min-[70rem]:gap-x-6 @min-[70rem]:gap-y-0"
+                aria-label="出力の例の表（架空の値）"
+              >
+                {
+                  outputExample.map((row) => (
+                    <div class="rounded-lg border border-border bg-background px-4 py-3 @min-[32rem]:grid @min-[32rem]:grid-cols-[12rem_1fr] @min-[32rem]:items-baseline @min-[32rem]:gap-4 @min-[70rem]:contents">
+                      <dt class="text-xs font-semibold text-text-muted @min-[70rem]:row-start-1 @min-[70rem]:border-b-2 @min-[70rem]:border-border @min-[70rem]:pb-3 @min-[70rem]:text-sm @min-[70rem]:whitespace-nowrap @min-[70rem]:text-text">
+                        {row.label}
+                      </dt>
+                      <dd
+                        class:list={[
+                          'mt-1 @min-[32rem]:mt-0 @min-[70rem]:row-start-2 @min-[70rem]:border-b @min-[70rem]:border-border @min-[70rem]:py-3',
+                          'strong' in row && row.strong && 'font-semibold',
+                        ]}
+                      >
+                        {'nowrap' in row && row.nowrap ? (
+                          <span class={keepTogetherClass}>{row.value}</span>
+                        ) : (
+                          row.value
+                        )}
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+            <p class="max-w-[40em] text-sm leading-7 text-text-muted">
+              <LbText
+                ><Fragment
+                  set:html={nowrapFacts(
+                    '間を空けずに、定期的に手入れを続けてきたように見えます。（根拠は、2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更があり、変更は 58 件です。根拠になった変更は 2024-01-05〜2025-11-06、そのうち直近 1 年（2024-11-13〜2025-11-12）に 31 件（53%）。確からしさは、弱いです。目安は、変更が 20 件以上、最初と最後が 12 か月以上離れ、その間の月の 50% 以上で変更しているときです。）'
+                  )}
+                /></LbText
+              >
+            </p>
+            <p class="max-w-[40em] text-sm leading-7 text-text">
+              <LbText>{sampleQuestion}</LbText>
+            </p>
+          </section>
+          <figcaption
+            class="border-t border-border px-4 py-3 text-xs leading-6 text-text-muted sm:px-6"
+          >
+            <p class="max-w-[40em]">
+              <LbText
+                >出力の例は、架空の人と架空のリポジトリの値です。実在の人やリポジトリの値ではありません。コマンドの詳細は<a
+                  href={griftCli.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="text-primary underline underline-offset-2">GitHub</a
+                >をご覧ください。</LbText
+              >
+            </p>
+          </figcaption>
+        </figure>
+      </details>
     </div>
   </div>
 
   <FloatingCTA />
 
-  <section
-    id="proof"
-    class="section-animate section-alt mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
-  >
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-      <div class="fade-in-section space-y-4">
-        <p class="text-sm font-semibold text-primary">検証の公開</p>
-        <LbHeading
-          as="h2"
-          class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-          text="区別できたことも、まだ区別できないことも公開する。"
-        />
-        <p class="text-lg leading-8 text-text-muted text-pretty">
-          <LbText
-            >確かめられる事実を出す道具だからこそ、道具そのものも確かめられるようにしています。定義・検証結果・利用規範は、すべてGitHubで読めます。</LbText
-          >
+  <section id="scenarios" class="bg-surface">
+    <div class="landing-container py-12">
+      <aside class="text-center">
+        <h2 class="font-bold">どんな場面で使いますか</h2>
+        <p class="mx-auto mt-3 max-w-[40em] text-sm text-text-muted">
+          Griftを使うのは、営業や採用担当の方、<span class={keepTogetherClass}
+            >内製化を進める企業の推進担当の方、</span
+          >エンジニア本人です。
         </p>
-        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-          <a
-            href={griftCli.norms}
-            target="_blank"
-            rel="noreferrer"
-            class="text-primary hover:underline"
+        <nav
+          aria-label="立場別の使い方"
+          class="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm"
+        >
+          {
+            audiences.map((audience) => (
+              <a class="inline-flex min-h-11 items-center" href={`#${audience.id}`}>
+                {labelParts(audience.label).map((part) => (
+                  <span class={keepTogetherClass}>{part}</span>
+                ))}
+              </a>
+            ))
+          }
+        </nav>
+      </aside>
+      <div id="problem" class="mt-6">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {
+            audiences.map((audience) => (
+              <article
+                id={audience.id}
+                class="relative flex min-w-0 scroll-mt-24 flex-col rounded-2xl border border-border bg-background p-5"
+              >
+                <span class="text-sm font-semibold text-primary">
+                  {labelParts(audience.label).map((part) => (
+                    <span class={keepTogetherClass}>{part}</span>
+                  ))}
+                </span>
+                <h3 class="mt-3 text-xl font-bold">{audience.title}</h3>
+                <p class="mt-3 flex-1 text-text-muted">
+                  <LbText>{audience.body}</LbText>
+                </p>
+                <a href={audience.story} class="mt-4 text-sm after:absolute after:inset-0">
+                  架空の物語を読む →
+                </a>
+              </article>
+            ))
+          }
+        </div>
+        <div id="agitation" class="mt-5 flex flex-wrap items-center justify-center gap-x-6 text-sm">
+          <span>ほかの架空の物語</span>
+          <a class="inline-flex min-h-11 items-center" href="/column/story-ai-activity/"
+            >AIでコミット数を増やしたら</a
           >
-            利用規範（norms）を読む
-          </a>
-          <a
-            href={griftCli.metricsGuide}
-            target="_blank"
-            rel="noreferrer"
-            class="text-primary hover:underline"
+          <a class="inline-flex min-h-11 items-center" href="/column/story-score-cutoff/"
+            >点数だけで選んだら</a
           >
-            指標の読み方（metrics-guide）を読む
-          </a>
         </div>
       </div>
-      <div class="stagger-children grid grid-cols-1 gap-4">
-        {
-          proofItems.map((item) => (
-            <article class="card-lift rounded-2xl border border-border bg-background p-6">
-              <LbHeading as="h3" class="text-lg font-semibold text-text" text={item.title} />
-              <p class="mt-3 text-sm leading-7 text-text-muted text-pretty">
-                <LbText>{item.body}</LbText>
-              </p>
-            </article>
-          ))
-        }
-      </div>
     </div>
   </section>
 
-  <div class="py-8 text-center">
-    <a
-      href={griftCli.github}
-      target="_blank"
-      rel="noreferrer"
-      class="font-medium text-primary hover:underline"
-    >
-      → GitHubでGrift CLIを見る
-    </a>
-  </div>
-
-  <div class="mx-auto h-px max-w-7xl bg-border" aria-hidden="true"></div>
-
-  <section id="flow" class="section-animate border-y border-border bg-surface">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <div class="fade-in-section max-w-[40em] space-y-4">
-        <p class="text-sm font-semibold text-primary">推薦までの流れ</p>
-        <LbHeading
-          as="h2"
-          class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-          text="紹介会社・SESでの使い方"
-        />
-        <p class="text-lg leading-8 text-text-muted text-pretty">
+  <section id="about" class="landing-container py-12">
+    <h2 class="text-center font-bold">今使える機能と準備中の機能</h2>
+    <div id="service-message" class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="surface-card p-6">
+        <p class="section-kicker">提供中</p>
+        <h3 class="mt-2 text-xl font-bold">Grift CLI</h3>
+        <p class="mt-3">
           <LbText
-            >実行するのも、共有を決めるのも候補者本人です。営業はその記録をもとに、推薦の理由を具体的にします。営業向けの画面は、テスト導入（PoC）に向けて準備を進めています。</LbText
+            >エンジニアが手元の履歴から数値を取り出すツールです。計測に生成AIは使いません。</LbText
+          >
+        </p>
+        <a href="/tep/" class="mt-4 inline-block">各指標の数え方と限界を見る →</a><a
+          class="mt-3 block"
+          href={griftCli.github}>→ GitHubでGrift CLIを見る</a
+        >
+      </div>
+      <div class="surface-card p-6">
+        <p class="section-kicker">準備中</p>
+        <h3 class="mt-2 text-xl font-bold">営業向けの画面</h3>
+        <p class="mt-3">
+          <LbText
+            >営業や人事の方が記録を読み解き、案件で求められる経験と照らし合わせるための画面を準備しています。</LbText
+          >
+        </p>
+        <a href="#pricing" class="mt-4 inline-block">テスト導入の対象と費用を見る →</a><a
+          class="mt-3 block"
+          href={corCta.griftTrial('grift-lp-mid')}
+          target="_blank"
+          rel="noreferrer">Cor.のAI受付で相談する →</a
+        >
+      </div>
+    </div>
+    <dl class="mx-auto mt-5 max-w-[40em] text-sm text-text-muted">
+      <dt class="font-semibold text-text">誰が使うか</dt>
+      <dd
+        set:html={keepPhrases(
+          '人材紹介会社・SESの営業、自社開発企業の採用担当、内製化を進める企業の推進担当、エンジニア本人です。',
+          ['内製化を進める企業の推進担当']
+        )}
+      />
+    </dl>
+    <p class="mx-auto mt-3 max-w-[40em] text-sm text-text-muted">
+      Cor.の価値観のひとつは「事実を間に置く」です。Griftでは、本人と話すきっかけになる記録を示します。
+    </p>
+  </section>
+
+  <section id="compare" class="bg-surface">
+    <div class="landing-container grid grid-cols-1 gap-6 py-12 md:grid-cols-[2fr_3fr]">
+      <div>
+        <h2 class="font-bold">経歴書と一緒に見るとき</h2>
+        <p class="mt-4 max-w-[40em] text-text-muted">
+          <LbText
+            >会議での判断や、記録に残らなかった仕事は分かりません。観測できない項目をゼロ点として扱いません。</LbText
           >
         </p>
       </div>
-      <ol class="stagger-children mt-10 grid list-none gap-4 md:grid-cols-2 xl:grid-cols-5">
-        {
-          flowSteps.map((item) => (
-            <li class="rounded-2xl border border-border bg-background p-5">
-              <p class="text-sm font-semibold text-primary tabular-nums">{item.step}</p>
-              <LbHeading
-                as="h3"
-                class="mt-3 text-lg font-semibold text-balance text-text"
-                text={item.title}
-              />
-              <p class="mt-3 text-sm leading-7 text-text-muted text-pretty">
-                <LbText>{item.body}</LbText>
-              </p>
-            </li>
-          ))
-        }
-      </ol>
+      <dl class="divide-y divide-border border-y border-border">
+        <div><dt>経歴書</dt><dd>担当した役割と背景を読みます。</dd></div>
+        <div><dt>実技テスト</dt><dd>課題への取り組み方を見ます。</dd></div>
+        <div><dt>Grift</dt><dd>日々の変更と保守の記録をたどります。</dd></div>
+      </dl>
     </div>
   </section>
 
-  <div id="social-proof" class="section-animate">
-    <SocialProofSection />
-  </div>
-
-  {/* 思想の記事（Qiita・note）とコラムへの入口。ページ末尾まで読まなくても見つかる位置に置く。 */}
-  <ReadingSection />
-
-  <section
-    id="scenarios"
-    class="section-animate mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
-  >
-    <div class="fade-in-section max-w-[40em] space-y-4">
-      <p class="text-sm font-semibold text-primary">使う人ごとに</p>
-      <LbHeading
-        as="h2"
-        class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-        text="推薦する営業、採用する企業、そしてエンジニアのために。"
-      />
-      <p class="text-lg leading-8 text-text-muted text-pretty">
-        <LbText
-          >エンジニア本人は CLI
-          を無償で使えます。収益は、テスト導入と正式版をご利用いただく紹介会社さま・SES企業さま・自社開発企業さまからいただく想定です。</LbText
-        >
-      </p>
-    </div>
-    <div class="stagger-children mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <section id="flow" class="section-animate landing-container py-12">
+    <h2 class="text-center font-bold">記録を推薦につなげるまで</h2>
+    <ol class="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-5">
       {
-        audiences.map((item) => (
-          <article
-            id={item.id}
-            class="card-lift scroll-mt-24 rounded-3xl border border-border bg-surface p-6"
-          >
-            <span class="inline-block max-w-full rounded-2xl border border-border bg-background px-3 py-1 text-xs font-medium text-text-muted">
-              {labelParts(item.label).map((part) => (
-                <span class="inline-block max-w-full wrap-anywhere">{part}</span>
-              ))}
+        flowSteps.map((step, i) => (
+          <li class="border-t-2 border-primary pt-3">
+            <span class="mr-2 text-sm font-bold text-primary" aria-hidden="true">
+              0{i + 1}
             </span>
-            <LbHeading
-              as="h3"
-              class="mt-5 text-2xl font-semibold text-balance text-text"
-              text={item.title}
-            />
-            <div class="mt-6 space-y-4">
-              <div class="rounded-2xl border border-border bg-background p-4">
-                <p class="text-sm font-semibold text-text">よくある状況</p>
-                <p class="mt-2 text-sm leading-7 text-text-muted text-pretty">{item.situation}</p>
-              </div>
-              <div class="rounded-2xl border border-border bg-background p-4">
-                <p class="text-sm font-semibold text-text">Griftでできること</p>
-                <p class="mt-2 text-sm leading-7 text-text-muted text-pretty">{item.support}</p>
-              </div>
-              <div class="rounded-2xl border border-primary/20 bg-primary/5 p-4">
-                <p class="text-sm font-semibold text-text">次の一歩</p>
-                <p class="mt-2 text-sm leading-7 text-text-muted text-pretty">{item.next}</p>
-              </div>
-            </div>
-          </article>
+            <strong>{step.title}</strong>
+            <p class="mt-2 text-sm text-text-muted">{step.body}</p>
+          </li>
         ))
       }
+    </ol>
+    <div id="proof" class="mt-6 rounded-2xl border border-border p-5">
+      <h3 class="text-xl font-bold">公開リポジトリ{validationFacts.repoCount}件で確かめたこと</h3>
+      <p class="mt-2 max-w-[40em]">
+        処理に失敗したものは{
+          validationFacts.failureCount
+        }件でした。テスト併修率では、検証の文化がある群とAIを多く使った群との差が、事前に決めた基準に届きませんでした。
+      </p>
+      <p class="mt-2 max-w-[40em] text-sm text-text-muted">
+        社内での測定です。数値の検算で、記録のない仕事や本人の能力までは確認できません。
+      </p>
+      <details class="mt-3">
+        <summary class="cursor-pointer font-semibold text-primary">測定条件と結果を見る</summary>
+        <p class="mt-3 max-w-[40em] text-sm"><LbText>{validationText.card}</LbText></p>
+        <a class="inline-block py-2" href={griftCli.validation}>検証の記録をGitHubで読む →</a>
+      </details>
+      <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="inline-flex min-h-11 items-center" href={griftCli.norms}>利用規範を読む</a>
+        <a class="inline-flex min-h-11 items-center" href={griftCli.metricsGuide}
+          >指標の読み方を確認する</a
+        >
+      </div>
+    </div>
+    <div id="value" class="mt-7">
+      <h3 class="font-bold text-xl">Griftの3つの約束</h3>
+      <ul class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <li><strong>点数を付けません。</strong>本人に聞くことを具体的にします。</li>
+        <li>
+          <strong>数値を検算できます。</strong
+          >入力範囲とコミット、CLIの版、計測の定義と設定をそろえます。
+        </li>
+        <li>
+          <strong>共有は本人が決めます。</strong
+          >通常の計測で、当社に記録を自動送信することはありません。
+        </li>
+      </ul>
+      <ReadingSection />
     </div>
   </section>
 
-  <section id="pricing" class="section-animate border-y border-border bg-surface">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <div class="fade-in-section max-w-[40em] space-y-4">
-        <p class="text-sm font-semibold text-primary">料金と提供状況</p>
-        <LbHeading
-          as="h2"
-          class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-          text="CLIは無償。テスト導入（PoC）は個別にご案内します。"
-        />
-        <p class="text-lg leading-8 text-text-muted text-pretty">
-          <LbText
-            >いまはCLIを公開し、紹介会社さま向けの機能をテスト導入に向けて準備している段階です。正式な価格は、決まってからこのページでお知らせします。</LbText
-          >
-        </p>
-      </div>
-      <div class="stagger-children mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
+  <section id="pricing" class="bg-surface">
+    <div class="landing-container py-12">
+      <h2 class="text-center font-bold">料金と提供状況</h2>
+      <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {
           pricingCards.map((item) => (
-            <article class="card-lift relative flex h-full flex-col rounded-2xl border border-border bg-background p-6">
-              <p class="text-lg font-semibold text-text">
-                {item.href ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    {item.name}
-                  </a>
-                ) : (
-                  item.name
-                )}
-              </p>
-              <p class="mt-2 text-sm font-semibold text-primary">{item.target}</p>
-              <p class="mt-5 text-2xl font-bold text-text">{item.price}</p>
-              <p class="mt-5 flex-1 text-sm leading-7 text-text-muted text-pretty">
-                <Fragment set:html={nowrapPins(item.description)} />
-              </p>
-              {item.href && item.cta && (
-                <div class="mt-7 flex flex-col gap-2">
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    class:list={[
-                      item.primary ? 'cta-primary' : 'cta-secondary',
-                      'relative z-10 text-sm wrap-anywhere',
-                    ]}
-                  >
-                    {item.cta}
-                  </a>
-                </div>
+            <article class="relative flex min-w-0 flex-col rounded-2xl border border-border bg-background p-5">
+              <h3 class="font-semibold">{item.name}</h3>
+              <p class="mt-2 text-xl font-bold text-primary">{item.price}</p>
+              <p
+                class="mt-2 flex-1 text-sm text-text-muted"
+                set:html={nowrapPins(item.description)}
+              />
+              {item.href && (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="mt-5 after:absolute after:inset-0"
+                >
+                  {item.cta}
+                </a>
               )}
             </article>
           ))
         }
       </div>
-      <p class="mt-6 text-sm">
-        <a href="/pricing/" class="font-medium text-primary hover:underline">
-          料金と提供状況の詳細を見る →
-        </a>
-      </p>
+      <div class="mt-4 flex flex-wrap justify-center gap-x-5 text-sm">
+        <a class="inline-flex min-h-11 items-center" href="/pricing/"
+          >料金とテスト導入の進め方を見る →</a
+        >
+        <a class="inline-flex min-h-11 items-center" href={griftCli.pypi}>PyPIで配布版を見る →</a>
+      </div>
     </div>
   </section>
 
-  <section
-    id="faq"
-    class="section-animate section-alt mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
-  >
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-      <div class="fade-in-section space-y-4">
-        <p class="text-sm font-semibold text-primary">よくある質問</p>
-        <LbHeading
-          as="h2"
-          class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-          text="使う前に気になるポイントをまとめました。"
-        />
-        <p class="text-lg leading-8 text-text-muted text-pretty">
-          <LbText
-            >「AIで人を評価するのか」「データはどこへ行くのか」「料金は」など、よく聞かれる点を整理しています。</LbText
-          >
-        </p>
-        <a
-          href="/faq"
-          class="inline-flex items-center justify-center rounded-md border border-border bg-surface px-5 py-3 text-base font-medium text-text transition-colors hover:border-primary hover:text-primary"
+  <div id="company-and-contact">
+    <div id="social-proof"><SocialProofSection /></div>
+    <section id="faq" class="landing-container grid grid-cols-1 gap-5 pb-12 md:grid-cols-[2fr_3fr]">
+      <div>
+        <h2 class="font-bold">よくある質問</h2><a href="/faq/" class="mt-3 inline-block"
+          >FAQをすべて見る</a
         >
-          FAQをすべて見る
-        </a>
       </div>
-      <div class="space-y-4">
+      <div class="divide-y divide-border border-y border-border">
         {
           faqPreview.map((item) => (
-            <details class="group rounded-2xl border border-border bg-background" open>
-              <summary class="cursor-pointer list-none p-6 text-lg font-semibold text-balance text-text [&::-webkit-details-marker]:hidden">
-                <h3 class="inline">{item.q}</h3>
-              </summary>
-              <div class="px-6 pb-6">
-                <p class="text-sm leading-7 text-text-muted text-pretty">
-                  <LbText>{item.a}</LbText>
-                </p>
-              </div>
+            <details class="py-4">
+              <summary class="cursor-pointer font-semibold">{item.q}</summary>
+              <p class="mt-2 max-w-[40em] text-text-muted">
+                <LbText>{item.a}</LbText>
+              </p>
             </details>
           ))
         }
       </div>
-    </div>
-  </section>
-
-  <section id="cta" class="section-animate border-t border-border bg-surface">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <div class="fade-in-section rounded-3xl border border-border bg-background p-8 lg:p-10">
-        <div class="max-w-[40em] space-y-4">
-          <LbHeading
-            as="h2"
-            class="text-3xl font-semibold text-balance text-text sm:text-4xl"
-            text="推薦の理由を、確かめられる事実とともに。"
-          />
-          <p class="text-lg leading-8 text-text-muted text-pretty">
+    </section>
+    <section id="cta" class="bg-surface">
+      <div class="landing-container grid grid-cols-1 items-center gap-6 py-12 lg:grid-cols-2">
+        <div class="min-w-0">
+          <h2 class="font-bold">推薦のどこで困っていますか</h2>
+          <p class="mt-4 max-w-[40em]">
             <LbText
-              >紹介会社さま・SES企業さま・自社開発企業さまのテスト導入（PoC）のご相談を受け付けています。エンジニアの方は、GitHubからすぐに試せます。</LbText
+              >運営会社のCor.株式会社がAI受付で承ります。最初のご相談に、候補者の個人情報や実際のコード、機密資料、認証情報は不要です。</LbText
             >
           </p>
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <a
+              href={corCta.griftTrial('grift-lp-final')}
+              target="_blank"
+              rel="noreferrer"
+              class="cta-primary">テスト導入を相談する</a
+            >
+            <a href="/contact/">相談前のご案内</a>
+          </div>
+          <p class="mt-5 text-xs text-text-muted">
+            掲載情報の基準日 <time datetime={contentAsOf}>{contentAsOf}</time>
+          </p>
         </div>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={finalCtaUrl} target="_blank" rel="noreferrer" class="cta-primary">
-            テスト導入を相談する
-          </a>
-          <a href={griftCli.github} target="_blank" rel="noreferrer" class="cta-secondary">
-            GitHubでGrift CLIを見る
-          </a>
-        </div>
-        <p class="mt-4 text-sm leading-7 text-text-muted text-pretty">
-          ※テストの範囲と費用は、対象・件数に応じて個別にご案内します。お申し込みはCor.株式会社のAI受付で受け付けています。
-        </p>
-        <div class="mt-8">
-          <DocumentDownload headingLevel="h3" />
-        </div>
-        {/* 関連ページへの内部導線（回遊・滞在時間の向上） */}
-        <nav aria-label="関連ページ" class="mt-8 border-t border-border pt-6">
-          <p class="text-sm font-semibold text-text">詳しく知りたい方へ</p>
-          <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-            <li><a href="/pricing/" class="text-primary hover:underline">料金と提供状況</a></li>
-            <li><a href="/faq/" class="text-primary hover:underline">よくある質問</a></li>
-            <li>
-              <a
-                href={griftCli.pypi}
-                target="_blank"
-                rel="noreferrer"
-                class="text-primary hover:underline"
-              >
-                PyPI（grift-cli）
-              </a>
-            </li>
-            <li><a href="/column/" class="text-primary hover:underline">コラム</a></li>
-            {
-              griftArticles.map((article) => (
-                <li>
-                  <a
-                    href={article.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="text-primary hover:underline"
-                  >
-                    Griftの思想（{article.platform}）
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
+        <DocumentDownload headingLevel="h3" />
       </div>
-    </div>
-  </section>
-
-  {
-    /* 最後の CTA（#cta）と同じ 3 つのボタンを並べていた「次の一歩」は、重なるので置かない。
-      ほかのページは NextStep で終わる。 */
-  }
+    </section>
+  </div>
   {/* 推薦までの流れを HowTo 構造化データとして出力（検索/AI 回答での手順理解用） */}
   <StructuredData
     type="howto"
@@ -1092,3 +554,63 @@ const tocItems = [
     howtoSteps={flowSteps.map((step) => ({ name: step.title, text: step.body }))}
   />
 </MarketingLayout>
+
+<style>
+  #hero :global(.hero-title) {
+    font-size: clamp(1.55rem, 3.55vw, 2.9rem);
+    line-height: 1.3;
+  }
+  #hero dl dd:first-of-type {
+    font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+    line-height: 1.5;
+  }
+  #hero dl {
+    column-gap: clamp(0.5rem, 2vw, 1.5rem);
+  }
+  #hero :is(.cta-primary, .cta-secondary) {
+    padding-inline: 1rem;
+    font-size: 0.92rem;
+    text-wrap: balance;
+  }
+  @media (max-width: 359px) {
+    #hero :is(.cta-primary, .cta-secondary) {
+      padding-inline: 0.625rem;
+      font-size: 0.875rem;
+    }
+  }
+  #compare dl > div {
+    padding-block: 1rem;
+    display: flex;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+  }
+  #compare dt {
+    flex-basis: 8rem;
+    font-weight: 700;
+  }
+  #compare dd {
+    flex: 1 1 14rem;
+  }
+  a:not(.cta-primary, .cta-secondary) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    font-weight: 600;
+  }
+  #hero a,
+  #product a,
+  #scenarios a,
+  #cta a,
+  #pricing a,
+  #flow a {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  #cli-detail figcaption a {
+    color: var(--color-primary);
+  }
+  #hero :is(dl, dd, dt, p),
+  #scenarios nav {
+    overflow-wrap: anywhere;
+  }
+</style>

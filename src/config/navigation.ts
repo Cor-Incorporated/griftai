@@ -54,7 +54,7 @@ export const navigation: Navigation = {
       { label: 'お知らせ', href: '/news/' },
       { label: 'GitHub（grift-cli）', href: griftCli.github },
       { label: 'PyPI（grift-cli）', href: griftCli.pypi },
-      { label: 'お問い合わせ', href: corCta.griftTrial('grift-nav-footer-product') },
+      { label: 'お問い合わせ', href: '/contact/' },
     ],
     solutions: [
       { label: '紹介会社・SESの営業の方へ', href: '/#for-sales' },
@@ -76,7 +76,7 @@ export const navigation: Navigation = {
     company: [
       { label: 'Cor.株式会社', href: getCorUrl('/') },
       { label: '会社概要', href: getCorUrl('/company/') },
-      { label: 'お問い合わせ', href: corCta.griftTrial('grift-nav-footer-company') },
+      { label: '開発・導入支援', href: getCorUrl('/services/ai-development/') },
       { label: 'GitHub', href: 'https://github.com/Cor-Incorporated' },
     ],
     // 下の帯を共通化したので footer.legal は使わない。

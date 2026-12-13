@@ -147,7 +147,7 @@ test.describe('Landing page smoke tests', () => {
 
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) {
-      expect(href).toContain('https://cor-jp.com/contact/chat?');
+      expect(href).toContain('https://cor-jp.com/contact/chat/?');
     }
   });
 
@@ -224,10 +224,119 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     }
   });
 
-  test('the CLI usage example sits under the observations, not in the hero', async ({ page }) => {
+  test('the report is beside the hero and CLI commands are optional', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#hero #product-demo')).toHaveCount(0);
-    await expect(page.locator('#product #product-demo')).toHaveCount(1);
+    const sample = page.locator('#product #product-demo');
+    await expect(sample).toBeVisible();
+    await expect(sample).toContainText('架空の出力例を要約');
+    await expect(sample).toContainText(griftCli.sampleNote);
+    await expect(sample).toContainText('本人が名乗ったIDに同意の記録がある場合に限ります');
+    await expect(sample).toContainText(/本人の変更\s*58\s*件\s*／\s*全81件/);
+    for (const value of ['サーバー側 28件', 'テスト 23件', '文書 7件', '23か月すべて']) {
+      await expect(sample).toContainText(value);
+    }
+    await expect(page.locator('#hero pre')).toHaveCount(0);
+    await expect(page.locator('#cli-detail pre')).toBeHidden();
+    await expect(page.locator('#product-demo details p')).toBeHidden();
+    await sample.locator('summary').click();
+    await expect(sample.locator('details p')).toBeVisible();
+    await expect(sample.locator('details p')).toContainText('本番の変更28件');
+    await expect(sample.locator('details p')).toContainText('記録は0件');
+    await expect(sample.locator('details p')).toContainText('履歴に残らない仕事');
+    const guide = sample.locator('a[href="/tep/#what-test"]');
+    await expect(guide).toBeVisible();
+    await guide.click();
+    await expect(page.locator('#what-test')).toBeInViewport();
+    await expect(page.locator('#what-test')).toContainText('テスト併修率');
+  });
+
+  test('the first screen gives the offer and labels the old PDF before download', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const hero = page.locator('#hero');
+    for (const value of [
+      '無償',
+      '個別にご案内',
+      '営業向け画面は準備中',
+      'テスト導入を相談する',
+      '資料をダウンロード',
+    ]) {
+      await expect(hero.getByText(value)).toBeInViewport({ ratio: 1 });
+    }
+    const deck = hero.locator('a[download]');
+    const example = hero.locator('a[href="#product-demo"]');
+    await expect(example).toBeInViewport({ ratio: 1 });
+    await expect(hero.locator('a').first()).toHaveAttribute('href', '#product-demo');
+    expect((await example.boundingBox())!.y).toBeLessThan((await deck.boundingBox())!.y);
+    await expect(deck).toHaveAccessibleDescription(/2026年10月28日.*旧版.*v0\.9\.1/);
+    await expect(hero.locator('#deck-note')).toBeVisible();
+    await expect(hero.locator('#deck-note')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#pricing')).toContainText('人材紹介会社、SES企業、自社開発企業');
+    await expect(page.locator('#pricing')).toContainText('2027年の提供開始を目指しています');
+    await expect(page.locator('#pricing')).toContainText('価格は決まっていません');
+    await expect(page.locator('#pricing')).not.toContainText('内製化を進める企業の推進担当');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(hero.locator('#deck-note')).toBeInViewport({ ratio: 1 });
+    const lines = await deck.evaluate((link) => {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    expect(lines, '320pxの資料ボタンでページ数の末尾だけが次の行に残る').toBe(1);
+  });
+
+  test('the short overview preserves incoming anchors and separates the technical glossary', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const blocks = [
+      'hero',
+      'product-demo',
+      'scenarios',
+      'about',
+      'compare',
+      'flow',
+      'pricing',
+      'company-and-contact',
+    ];
+    const ids = await page
+      .locator('main [id]')
+      .evaluateAll(
+        (elements, keys) => elements.map((element) => element.id).filter((id) => keys.includes(id)),
+        blocks
+      );
+    expect(ids).toEqual(blocks);
+    for (const id of [
+      'value',
+      'social-proof',
+      'problem',
+      'agitation',
+      'service-message',
+      'for-sales',
+      'for-hiring',
+      'for-engineers',
+      'proof',
+      'reading',
+      'faq',
+      'cta',
+    ]) {
+      await expect(page.locator(`main #${id}`)).toHaveCount(1);
+    }
+    await expect(page.locator('#product')).not.toContainText('手戻り率');
+    await expect(page.locator('#about a[href="/tep/"]')).toBeVisible();
+    await expect(page.locator('#value h3')).toHaveText('Griftの3つの約束');
+    await expect(page.locator('#value > ul > li')).toHaveCount(3);
+    await expect(page.locator('#faq details')).toHaveCount(3);
+    await expect(page.locator('#faq details[open]')).toHaveCount(0);
+    await expect(page.locator('#reading a[href="/articles/"]')).toHaveCount(1);
+    for (const source of ['hero', 'mid', 'pricing-trial', 'final', 'floating']) {
+      await expect(
+        page.locator(`main a[href*="intent=grift-team-beta&source=grift-lp-${source}&"]`)
+      ).toHaveCount(1);
+    }
   });
 
   test('the page ends with one closing CTA', async ({ page }) => {
@@ -259,7 +368,7 @@ test.describe('Key pages load correctly', () => {
     const aiReception = page.getByRole('link', { name: 'Cor.株式会社のAI受付へ' });
     await expect(aiReception).toHaveAttribute(
       'href',
-      /https:\/\/cor-jp\.com\/contact\/chat\?intent=grift-team-beta/
+      /https:\/\/cor-jp\.com\/contact\/chat\/\?intent=grift-team-beta/
     );
 
     const phone = page.getByRole('link', { name: '電話（050-1792-9351）で相談する' });
@@ -298,7 +407,8 @@ async function lineStartPunctuation(page: Page, selector: string): Promise<strin
 test.describe('Grift CLI positioning (2026-10)', () => {
   test('home shows the CLI usage example and links to the public repository', async ({ page }) => {
     await page.goto('/');
-    const demo = page.locator('#product-demo');
+    await page.locator('#cli-detail summary').click();
+    const demo = page.locator('#cli-output');
     await expect(demo).toBeVisible();
     await expect(demo).toContainText(griftCli.installCommand);
     await expect(demo).toContainText(griftCli.firstRunCommand);
@@ -356,12 +466,13 @@ test.describe('Grift CLI positioning (2026-10)', () => {
         await document.fonts.ready;
       });
 
-      const demo = page.locator('#product-demo');
+      await page.locator('#cli-detail summary').click();
+      const demo = page.locator('#cli-output');
       const list = demo.locator('dl[aria-label="出力の例の表（架空の値）"]');
       await expect(list).toBeVisible();
       await expect(list.locator('dt')).toHaveCount(7);
       await expect(list.locator('dd')).toHaveCount(7);
-      await expect(page.locator('#product-demo [role="region"][tabindex="0"]')).toHaveCount(0);
+      await expect(page.locator('#cli-output [role="region"][tabindex="0"]')).toHaveCount(0);
 
       const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
       const result = await demo.evaluate(
@@ -453,7 +564,7 @@ test.describe('Grift CLI positioning (2026-10)', () => {
       expect(result.layout).toBe(mode);
 
       // 行頭に、句点・読点・閉じ括弧・閉じかぎ括弧が来ない（割れない塊の直後で、禁則が外れていないこと）
-      if (scale === 100) expect(await lineStartPunctuation(page, '#product-demo')).toEqual([]);
+      if (scale === 100) expect(await lineStartPunctuation(page, '#cli-output')).toEqual([]);
     });
   }
 
@@ -763,7 +874,7 @@ test.describe('TEP page and plain words (2026-10)', () => {
   test('the top page and the FAQ link to the TEP page', async ({ page, isMobile }) => {
     await page.goto('/');
     await expect(page.locator('#about a[href="/tep/"]')).toHaveCount(1);
-    await expect(page.locator('#product a[href="/tep/#terms"]')).toHaveCount(1);
+    await expect(page.locator('#product a[href="/tep/#what-test"]')).toHaveCount(1);
     if (isMobile) {
       await page.locator('#mobile-menu-button').click();
       await expect(page.locator('#mobile-menu a[href="/tep/"]')).toBeVisible();
@@ -1951,7 +2062,7 @@ const PRICING_TAP_TARGETS: Array<{
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 1, href: GITHUB_CLI },
   { name: 'よくある質問を見る', exact: true, href: '/faq/' },
   {
-    name: 'テスト導入を相談する（紹介会社さま・SES企業さま）',
+    name: 'テスト導入を相談する（Cor.のAI受付）',
     href: /source=grift-nav-footer(&|$)/,
   },
   { name: 'GitHubでGrift CLIを見る（エンジニアの方）', href: GITHUB_CLI },

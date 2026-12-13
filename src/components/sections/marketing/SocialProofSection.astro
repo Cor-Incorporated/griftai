@@ -1,5 +1,5 @@
 ---
-import LbHeading from '@/components/common/LbHeading.astro';
+import Fukuoka100Emblem from '@/components/common/Fukuoka100Emblem.astro';
 import LbText from '@/components/common/LbText.astro';
 import { keepTogetherClass, nowrapFacts } from '@/lib/nowrap-pins';
 
@@ -23,141 +23,86 @@ import { FUKUOKA100_PAGE_URL } from '@/lib/fukuoka100';
 const engineerCafeCaseUrl = getCorUrl('/works/engineer-cafe-navigator/');
 ---
 
-<section class="border-y border-border bg-surface">
-  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div class="text-center">
-      <span
-        class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-medium text-primary"
+<section class="landing-container py-12">
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[2fr_3fr]">
+    <div class="min-w-0">
+      <p class="section-kicker">開発の背景</p>
+      <h2 class="mt-2 font-bold">Griftをつくった理由</h2>
+      <p class="mt-4 max-w-[40em]">
+        <LbText
+          >経歴書を読んでも、どんな変更を重ねてきたかは見えにくいものです。内製化支援の開発ファーム、Cor.株式会社では、本人が仕事を説明する材料をgit履歴から取り出せるようにしました。</LbText
+        >
+      </p>
+      <a
+        class="mt-4 inline-block font-semibold text-primary underline underline-offset-4"
+        href={getCorUrl('/about/')}>Cor.株式会社の考え方を読む →</a
       >
-        <span class="size-2 rounded-full bg-primary" aria-hidden="true"></span>
-        Grift CLIは公開中／テスト導入（PoC）のご相談を受付中
-      </span>
+      <div class="mt-5"><Fukuoka100Emblem imgClass="h-auto w-48 max-w-full" /></div>
     </div>
-
-    <div class="stagger-children mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-      {/* Founder story */}
-      <article class="card-lift rounded-2xl border border-border bg-background p-6">
-        <p class="text-sm font-semibold text-primary">開発の背景</p>
-        <LbHeading
-          as="h3"
-          class="mt-3 text-xl font-semibold text-balance text-text"
-          text="見積の根拠から、仕事の証拠へ。"
-        />
-        <div class="mt-4 space-y-3">
-          <p class="text-sm leading-7 text-text-muted text-pretty">
-            <LbText
-              >Griftは2026年2月、受託開発の見積を支えるWebアプリとして始まりました。見積の根拠を探るうちに、いちばん確かな材料は、エンジニアが積み上げてきたgit履歴そのものだと気づきました。</LbText
-            >
-          </p>
-          <p class="text-sm leading-7 text-text-muted text-pretty">
-            <LbText
-              >8月にその計測の部分をコマンドラインツールとして切り出し、9月に旧Webアプリを止めて、人材紹介会社・SESの営業を支える方向へ舵を切りました。</LbText
-            >
-          </p>
-          <p class="text-sm leading-7 text-text-muted text-pretty">
-            <LbText
-              >生成AIで経歴書を整え、活動量を増やすことができます。Griftは、経歴を説明するときに、どんな仕事をしてきたかを確かめる材料をgit履歴から取り出します。</LbText
-            >
-          </p>
-        </div>
-        <div class="mt-6 flex items-center gap-4 rounded-xl border border-border bg-surface p-4">
-          <img
-            src="/images/profile.png"
-            alt="寺田 康佑"
-            width="56"
-            height="56"
-            class="size-14 shrink-0 rounded-full object-cover"
-            loading="lazy"
-          />
-          <div>
-            <p class="text-sm font-semibold text-text">寺田康佑 / Cor.株式会社 代表取締役</p>
-          </div>
-        </div>
-      </article>
-
-      {/* Company facts */}
-      <article class="card-lift rounded-2xl border border-border bg-background p-6">
-        <p class="text-sm font-semibold text-primary">運営会社</p>
-        <h3 class="mt-3 text-xl font-semibold text-balance text-text">
-          内製化支援の開発ファーム、<span class={keepTogetherClass}>Cor.株式会社が</span
-          >開発しています。
-        </h3>
-        <ul class="mt-5 space-y-4">
-          <li class="rounded-xl border border-border bg-surface p-4">
-            <p class="text-sm font-semibold text-text">ミッションとバリュー</p>
-            <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-              <LbText
-                >ミッションは「立場を持たないAIやデータを間に置き、人と組織が自分の意思で舵を切れる世界をつくる。」です。バリューには「守るべきものを、誠実に守る」があり、積み上げてきた知識やデータを安易に手放さず、セキュアな環境でその会社だけの確かな資産として守り抜く、という考えです。</LbText
-              >
-            </p>
-          </li>
-          <li class="rounded-xl border border-border bg-surface p-4">
-            <p class="text-sm font-semibold text-text">情報セキュリティ</p>
-            <p
-              class="mt-1 text-sm leading-7 text-text-muted text-pretty"
-              set:html={nowrapFacts(
-                'Cor.株式会社は、2026年11月にISO/IEC 27001:2022（ISMS）の認証を取得しました。対象範囲は「ソフトウエアの受託開発および運用」です。認証機関はSGSジャパン（SGS）、登録番号はJP26/00000364です。有効期間は2026年11月7日から2029年11月7日までです。有効期間中の維持審査にて登録の継続が認められる限り有効です。'
-              )}
-            />
-          </li>
-          <li
-            class="relative rounded-xl border border-border bg-surface p-4 transition hover:border-primary/45"
+    <ul class="min-w-0 space-y-3">
+      <li class="rounded-xl border border-border bg-surface p-4">
+        <p class="text-sm font-semibold text-text">ミッション</p>
+        <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+          <LbText
+            >立場を持たないAIやデータを間に置き、人と組織が自分の意思で舵を切れる世界をつくる。</LbText
           >
-            <p class="text-sm font-semibold text-text">福岡を代表する企業100選</p>
-            <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-              「福岡を代表する<span class={keepTogetherClass}>企業100選 2026-2027」</span>（Made In
-              Local）に選ばれ、
-              <a
-                href={FUKUOKA100_PAGE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-primary underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl"
-                >特設ページ</a
-              >で紹介されています。
-            </p>
-          </li>
-          <li
-            class="relative flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 transition hover:border-primary/45 min-[480px]:flex-row min-[480px]:items-start"
-          >
-            {/* エンジニアカフェの公式ロゴ（黒の線画）。ダークモードでも読めるよう白地に置く。 */}
-            <span class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white p-1">
-              <img
-                src="/images/partners/engineer-cafe-logo.png"
-                alt="Engineer Cafe（エンジニアカフェ）"
-                width="182"
-                height="162"
-                class="h-auto w-full"
-                loading="lazy"
-                decoding="async"
-              />
-            </span>
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-text">OSSの開発・運用実績</p>
-              <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-                福岡市のエンジニアカフェ向けに、多言語音声AI受付「Engineer Cafe
-                Navigator」を開発し、OSSとして公開しています（実運用中）。
-                <a
-                  href={engineerCafeCaseUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="text-primary underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl"
-                  >事例を読む</a
-                >
-              </p>
-            </div>
-          </li>
-        </ul>
-        <p class="mt-5 text-sm font-semibold text-text">
-          <a
-            href={getCorUrl('/')}
-            target="_blank"
-            rel="noreferrer"
-            class="text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary-dark hover:decoration-primary-dark/60"
-          >
-            Cor.株式会社のサイトを見る（cor-jp.com）
-          </a>
         </p>
-      </article>
-    </div>
+      </li>
+      <li class="rounded-xl border border-border bg-surface p-4">
+        <p class="text-sm font-semibold text-text">情報セキュリティ</p>
+        <p
+          class="mt-1 text-sm leading-7 text-text-muted text-pretty"
+          set:html={nowrapFacts(
+            'Cor.株式会社は、2026年11月にISO/IEC 27001:2022（ISMS）の認証を取得しました。対象範囲は「ソフトウエアの受託開発および運用」です。認証機関はSGSジャパン（SGS）、登録番号はJP26/00000364です。有効期間は2026年11月7日から2029年11月7日までです。有効期間中の維持審査にて登録の継続が認められる限り有効です。'
+          )}
+        />
+      </li>
+      <li
+        class="relative rounded-xl border border-border bg-surface p-4 transition hover:border-primary/45"
+      >
+        <p class="text-sm font-semibold text-text">福岡を代表する企業100選</p>
+        <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+          「福岡を代表する<span class={keepTogetherClass}>企業100選 2026-2027」</span>（Made In
+          Local）に選ばれ、
+          <a
+            href={FUKUOKA100_PAGE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl"
+            >特設ページ</a
+          >で紹介されています。
+        </p>
+      </li>
+      <li
+        class="relative flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 transition hover:border-primary/45 min-[480px]:flex-row min-[480px]:items-start"
+      >
+        {/* エンジニアカフェの公式ロゴ（黒の線画）。ダークモードでも読めるよう白地に置く。 */}
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white p-1">
+          <img
+            src="/images/partners/engineer-cafe-logo.png"
+            alt="Engineer Cafe（エンジニアカフェ）"
+            width="182"
+            height="162"
+            class="h-auto w-full"
+            loading="lazy"
+            decoding="async"
+          />
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-text">OSSの開発・運用実績</p>
+          <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+            福岡市のエンジニアカフェ向けに、多言語音声AI受付「Engineer Cafe
+            Navigator」を開発し、OSSとして公開しています（実運用中）。
+            <a
+              href={engineerCafeCaseUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="text-primary underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl"
+              >事例を読む</a
+            >
+          </p>
+        </div>
+      </li>
+    </ul>
   </div>
 </section>

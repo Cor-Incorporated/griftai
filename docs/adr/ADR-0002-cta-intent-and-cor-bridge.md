@@ -19,7 +19,9 @@
 - コンポーネントに Cor URL を直書きしない。
 
 ### intent 付き URL
-例: `${PUBLIC_COR_BASE_URL}/contact/chat?intent=grift-team-beta&source=grift-lp-hero&utm_source=grift&utm_medium=cta`
+Cor.の受付で末尾のスラッシュを補う転送を省くため、最初から `/contact/chat/` を使う。相談の種類と流入元は引き継ぐ。
+
+例: `${PUBLIC_COR_BASE_URL}/contact/chat/?intent=grift-team-beta&source=grift-lp-hero&utm_source=grift&utm_medium=cta`
 
 | CTA 種別 | intent |
 |---|---|

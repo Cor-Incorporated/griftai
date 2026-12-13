@@ -1,13 +1,11 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
 import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
-
-const contactUrl = corCta.griftTrial('grift-column-ai-tool-requirement-definition');
 
 const title =
   'AIを活用した要件定義ツールで属人化を防ぐ！要件定義の進め方や必須スキル';
@@ -17,7 +15,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           AIを活用した要件定義ツールで属人化を防ぐ！要件定義の進め方や必須スキル
@@ -70,28 +68,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">
-                要件定義の効率化に関するご相談はCor.株式会社へ
-              </h2>
-              <p class="u-m0 u-pb1em">
-                開発プロジェクトで、要件定義や見積もりの作成に多くの時間と人手を割いている方も多いのではないでしょうか。Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、属人的で曖昧になりがちな上流工程の課題の整理から、要件定義、見積もり、設計、実装、運用までを一貫して伴走しています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                受託開発の現場やフリーランスの方が「見積もりの根拠をクライアントに明確に示せない」「担当者によって提案金額が大きくブレてしまう」といった深刻な悩みを抱えるケースは少なくありません。Cor.株式会社では、要件定義の進め方や、見積もりの前提や根拠を説明できる形に整える方法、要件定義にAIツールを取り入れる際の選び方についてご相談をお受けしています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                これまでに蓄えた貴重な経験やノウハウを無駄にせず、数字の根拠もはっきりさせることで、クライアントとのやり取りが円滑になり、プロジェクト開始後の認識のずれを防げます。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                少人数のチームでも一貫した品質の提案書を作成し、新しいメンバーにもスムーズに引き継げる体制を整えたいとお考えの方は、ぜひ一度お問い合わせください。Cor.株式会社のこれまでの開発実績は、以下のページからご確認いただけます。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">要件定義の効率化をどこから始めるか</h2>
+              <p class="u-m0 u-pb1em">打ち合わせの記録を、合意したことと確認が残ることに分けます。AIが整理した内容を担当者が原文と照らし合わせます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -174,20 +152,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   発注前の段階からAIを活用すれば、プロジェクト全体を最初から最後まで適正に管理できます。見積もりや仕様の精度が上がり、開発着手後の手戻りやトラブルが減るため、結果として利益率の確保とスケジュールの遵守につながります。ツールを選ぶときは、自社のワークフローにスムーズになじむか、客観的な市場データを示せるかといった実用的な点を基準にするとよいでしょう。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">上流工程のAI活用の相談ならCor.株式会社へ</h3>
-                <p class="u-m0 u-pb1em">
-                  要件定義の精度向上や見積もりの自動化をご検討中でしたら、Cor.株式会社へご相談ください。Cor.株式会社では、AI受託開発・導入支援を通じ、要件定義と見積もりから設計、実装、運用まで一貫して伴走しています。自社に合ったAIツールの選び方や導入の進め方についても、お気軽にお問い合わせください。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a
-                    href={contactUrl}
-                    class="c-btn-anchor"
-                    target="_blank"
-                    rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                  >
-                </div>
               </div>
             </section>
 
@@ -267,36 +231,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">AIを活用した要件定義ツールのご相談はCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -363,13 +297,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-ai-tool-requirement-definition" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

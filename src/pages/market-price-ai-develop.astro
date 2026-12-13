@@ -1,5 +1,5 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
@@ -7,16 +7,14 @@ import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
 
-const contactUrl = corCta.griftTrial('grift-column-market-price-ai-develop');
-
 const title = 'AI開発の相場とは？見積もりに影響する開発手法や技術スタックによる違い';
 const description =
-  'AI開発の社内稟議を通すための比較材料を探している新規事業担当者へ向けて、市場価格帯の目安や、開発手法の種類による相場の違い、技術スタックの難易度が費用に与える影響を解説します。適正な相場を把握するためにお役立てください。';
+  'AI開発の相場を調べるときは、各社の見積もりに含まれる作業をそろえます。開発手法や技術スタックの違いが費用にどう影響するかを解説します。';
 ---
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           AI開発の相場とは？見積もりに影響する開発手法や技術スタックによる違い
@@ -64,35 +62,17 @@ const description =
                 そこで重要になるのが、開発手法や技術的な難易度が費用にどう影響するのかを理解することです。これらを把握すれば、複数の見積もりを比較検討する際の明確な基準を持てるようになります。
               </p>
               <p class="u-m0 u-pb1em">
-                この記事では、AI開発の市場価格帯の目安から、開発手法の種類による費用の違い、相場を左右する技術スタックの影響までを解説します。
+                この記事では、AI開発の市場価格帯を比べる際の注意点と、開発手法や技術スタックによる費用の違いを解説します。
               </p>
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">AI開発の見積もりの相談ならCor.株式会社へ</h2>
-              <p class="u-m0 u-pb1em">
-                AIを活用した新規事業の立ち上げで、社内稟議を通すための説得力のある見積もりの根拠づくりに苦労している担当者の方も多いのではないでしょうか。Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、課題の整理、要件定義、見積もりから設計、実装、運用まで一貫して伴走しています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                AI開発の相場は、開発手法や技術スタック、求める精度によって大きく変わります。Cor.株式会社では、AI開発を実際に手がける立場から、費用を左右する前提を整理し、見積もりの前提や根拠を説明できる形に整えるためのご相談をお受けしています。発注前の「何を作るか」「いくらかかるか」という上流工程からご相談いただけます。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                見積もりの前提と根拠が整理されていれば、社内稟議の際にも「なぜこの価格なのか」を説明しやすくなります。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                適正な価格で開発を進め、認識のずれによるトラブルを防ぎたいとお考えの企業様は、ぜひ一度お問い合わせください。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">AI開発の見積もりを比べる前に</h2>
+              <p class="u-m0 u-pb1em">複数の見積書を比べるときは、同じ作業が金額に含まれているかを確かめます。データの準備や運用費用が別扱いなら、そこを含めて比較します。</p>
             </section>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">AI開発の市場価格帯の現状と費用目安</h2>
+              <h2 class="u-mb20 l-heading-secondary">AI開発の市場価格帯を比べるときの目安</h2>
               <div class="img-right-s">
                 <img
                   alt="経済情報を提供するビジネスマン"
@@ -101,18 +81,18 @@ const description =
               </div>
 
               <p class="u-m0 u-pb1em">
-                AI開発の相場は、求める機能や精度によって数百万円から数千万円以上まで幅広く分布しています。社内稟議を通すには、まず市場価格帯の現状と、自社のプロジェクトがどの価格帯に当てはまるのかという目安を正確に把握することが重要です。
+                AI開発の相場を調べるときは、何をどこまで作るかをそろえます。事前調査、本開発、導入後の運用に分けて、見積書ごとの違いを確かめましょう。
               </p>
 
               <div class="c-s-block">
-                <h3 class="u-mb10 u-mt30 l-tertiary">PoC（概念実証）フェーズの相場目安</h3>
+                <h3 class="u-mb10 u-mt30 l-tertiary">事前調査と試作の費用を見積もる目安</h3>
                 <p class="u-m0 u-pb1em">
-                  本格的な開発に入る前に行うPoCは、AIが自社の課題解決に本当に役立つのかを検証する重要なステップです。このフェーズでは、既存のデータを用いて小規模なモデルを構築し、実現可能性をテストします。一般的な相場の目安としては、100万円から300万円程度となるケースが多く見られます。PoCの段階で費用対効果を見極めることが、その後の大規模な投資に対する社内の納得感につながります。
+                  手元のデータで必要な精度を出せるか、既存の仕組みで対応できるかを確かめます。試作の費用を含む場合は、何を検証するのかも確認します。
                 </p>
 
                 <h3 class="u-mb10 u-mt30 l-tertiary">本開発フェーズの相場目安</h3>
                 <p class="u-m0 u-pb1em">
-                  PoCで有効性が確認されたら、実際の業務に組み込むための本開発に移ります。本開発の相場は、システムの規模や統合する既存システムの複雑さによって大きく変動しますが、一般的には500万円から2,000万円以上が目安となります。特に、独自のアルゴリズムをゼロから構築する場合や、リアルタイムでの高度なデータ処理が求められる場合は、費用が高額になる傾向があります。稟議の際は、これらの目安を基準にして、提示された見積もりが適正な範囲に収まっているかを評価することが求められます。
+                  本開発では、既存システムとの接続や独自の処理にかかる工数が費用を左右します。たとえば、その場で結果を返す必要がある場合と、まとめて処理できる場合では、必要な設備も変わります。
                 </p>
               </div>
             </section>
@@ -133,12 +113,12 @@ const description =
               <div class="c-s-block">
                 <h3 class="u-mb10 u-mt30 l-tertiary">スクラッチ開発による相場への影響</h3>
                 <p class="u-m0 u-pb1em">
-                  自社独自の業務プロセスや特殊な要件に合わせて、ゼロからAIモデルを構築する手法がスクラッチ開発です。この手法は、要件定義からアルゴリズムの設計、学習データの準備まで、すべての工程を個別に行うため、開発期間が長くなり、見積もり相場も高額になります。1,000万円以上の予算が必要になるケースも珍しくありませんが、その分、自社のビジネスに完全に合った、競争力の高いシステムを実現できるというメリットがあります。
+                  業務に合わせて一からAIモデルを作る方法です。学習データを用意し、モデルを設計して、業務に必要な精度を確かめる費用がかかります。
                 </p>
 
                 <h3 class="u-mb10 u-mt30 l-tertiary">APIやクラウドサービスを活用した開発</h3>
                 <p class="u-m0 u-pb1em">
-                  すでに提供されている画像認識や自然言語処理などのAI機能を、APIやクラウドサービス経由で利用する開発手法です。既存の技術を組み合わせるため、スクラッチ開発と比べて開発期間を大幅に短縮でき、相場も数百万円程度に抑えられるケースが多くなります。一般的な要件であれば、この手法を選ぶことで初期投資を抑えつつ、スピーディーにAIを導入できます。
+                  画像認識や文章の処理には、既存のAPIやクラウドサービスを使える場合があります。自社で作る範囲を絞れる一方、利用量に応じた費用も見積もりに含めます。
                 </p>
               </div>
             </section>
@@ -161,20 +141,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   AIを安定して稼働させるためのインフラ環境も、相場を左右する重要な要素です。特にディープラーニングを使う場合は、GPUなどの高性能なサーバー環境が必要になり、構築費用や月々のクラウド利用料といった運用コストが増えます。技術スタックの選定は、初期の開発費用だけでなく導入後のランニングコストにも直結するため、長期的な視点で費用対効果を社内に示すことが求められます。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">見積もりでお悩みならCor.株式会社へ</h3>
-                <p class="u-m0 u-pb1em">
-                  AI開発の見積もりが適正かどうか判断に迷う場合は、Cor.株式会社へご相談ください。Cor.株式会社では、AI受託開発の現場で要件定義から見積もり、設計、実装、運用までを一貫して担っています。その経験をもとに、見積もりの前提や内訳、相場と比べる際の観点についてご相談をお受けしています。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a
-                    href={contactUrl}
-                    class="c-btn-anchor"
-                    target="_blank"
-                    rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                  >
-                </div>
               </div>
             </section>
 
@@ -184,11 +150,11 @@ const description =
                 <dl class="qa">
                   <dt class="u-pt20 u-pb20">Q1．AI開発の市場価格帯の目安を教えてください。</dt>
                   <dd class="u-mb20 u-pb20">
-                    A．PoC（概念実証）フェーズでは約100万円から300万円程度、本開発フェーズではシステムの規模により500万円から2,000万円以上が一般的な目安となります。
+                    A．開発範囲や求める精度で変わります。事前調査、本開発、運用の費用に分け、データの準備や既存システムとの接続を含むか確認してください。
                   </dd>
                   <dt class="u-pt20 u-pb20">Q2．開発手法の種類によって相場はどう変わりますか？</dt>
                   <dd class="u-mb20 u-pb20">
-                    A．ゼロから構築するスクラッチ開発は高額になりがちですが、既存のAPIやクラウドサービスを活用する手法を選べば、開発期間を短縮し、費用を数百万円程度に抑えられます。
+                    A．一から作る場合は、モデルの設計や学習にも費用がかかります。既存のAPIを使う場合は、利用量に応じた費用も確認します。
                   </dd>
                   <dt class="u-pt20 u-pb20">Q3．技術スタックの難易度は費用にどう影響しますか？</dt>
                   <dd class="u-mb20 u-pb20">
@@ -248,36 +214,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">AI開発の見積もり・相場にお悩みならCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -295,7 +231,7 @@ const description =
                 "name": "AI開発の市場価格帯の目安を教えてください。",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "PoC（概念実証）フェーズでは約100万円から300万円程度、本開発フェーズではシステムの規模により500万円から2,000万円以上が一般的な目安となります。"
+                  "text": "開発範囲や求める精度で変わります。事前調査、本開発、運用の費用に分け、データの準備や既存システムとの接続を含むか確認してください。"
                 }
               },
               {
@@ -303,7 +239,7 @@ const description =
                 "name": "開発手法の種類によって相場はどう変わりますか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "ゼロから構築するスクラッチ開発は高額になりがちですが、既存のAPIやクラウドサービスを活用する手法を選べば、開発期間を短縮し、費用を数百万円程度に抑えられます。"
+                  "text": "一から作る場合は、モデルの設計や学習にも費用がかかります。既存のAPIを使う場合は、利用量に応じた費用も確認します。"
                 }
               },
               {
@@ -326,7 +262,7 @@ const description =
               "@id": "${siteConfig.url}/market-price-ai-develop/"
             },
             "headline": "AI開発の相場とは？見積もりに影響する開発手法や技術スタックによる違い",
-            "description": "AI開発の社内稟議を通すための比較材料を探している新規事業担当者へ向けて、市場価格帯の目安や、開発手法の種類による相場の違い、技術スタックの難易度が費用に与える影響を解説します。適正な相場を把握するためにお役立てください。",
+            "description": "AI開発の相場を調べるときは、各社の見積もりに含まれる作業をそろえます。開発手法や技術スタックの違いが費用にどう影響するかを解説します。",
             "image": "${siteConfig.url}/images/columns/head-mv-04.jpg",
             "author": {
               "@type": "Person",
@@ -344,13 +280,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-market-price-ai-develop" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

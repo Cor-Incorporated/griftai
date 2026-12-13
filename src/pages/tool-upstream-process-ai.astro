@@ -1,13 +1,11 @@
 ---
-import { corCta, getCorUrl } from '@/lib/cor-cta';
+import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import MarketingLayout from '@/layouts/MarketingLayout.astro';
 import '@/styles/seo-columns.css';
 import { founder, siteConfig } from '@/config';
 import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
 import DocumentDownload from '@/components/common/DocumentDownload.astro';
 import KeyPoints from '@/components/common/KeyPoints.astro';
-
-const contactUrl = corCta.griftTrial('grift-column-tool-upstream-process-ai');
 
 const title = '上流工程を効率化するAIツール！機能と選定基準を解説';
 const description =
@@ -16,7 +14,7 @@ const description =
 
 <MarketingLayout title={title} description={description}>
   <section class="py-section">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
       <header class="mb-12">
         <h1 class="text-4xl font-bold text-text">
           上流工程を効率化するAIツール！機能と選定基準を解説
@@ -70,24 +68,8 @@ const description =
             </div>
 
             <section class="u-mb30 c-block">
-              <h2 class="u-mb20 l-heading-secondary">
-                上流工程の課題解決はCor.株式会社にお任せください
-              </h2>
-              <p class="u-m0 u-pb1em">
-                システム開発では、要件定義や見積もり作成といった上流工程は、プロジェクトの成否を分ける重要なフェーズです。ただ、顧客の曖昧な要望を正確な仕様に落とし込む作業は難しく、担当者の経験やスキルに左右されてしまいます。「見積もりの根拠をうまく説明できない」「担当者によって提案内容にブレが生じる」といったお悩みを抱えているプロジェクトマネージャーの方も多いのではないでしょうか。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                Cor.株式会社は福岡のAI実装会社として、AI受託開発・導入支援を通じ、こうした上流工程の課題の整理から要件定義、見積もり、設計、実装、運用までを一貫して伴走しています。上流工程を支援するAIツールの選び方や導入の進め方、見積もりの前提や根拠を説明できる形に整える方法についてもご相談をお受けしています。
-              </p>
-
-              <p class="u-m0 u-pb1em">
-                お客様の状況に合わせた進め方をご提案いたしますので、お気軽にご相談ください。
-              </p>
-
-              <div class="c-btn u-pb30">
-                <a href={getCorUrl('/works/')} class="c-btn-anchor" target="_blank" rel="noopener noreferrer">Cor.株式会社の開発実績を見る</a>
-              </div>
+              <h2 class="u-mb20 l-heading-secondary">上流工程の課題に合うツールを選ぶには</h2>
+              <p class="u-m0 u-pb1em">要望の整理に時間がかかるのか、見積もりの根拠を説明しにくいのか。困っている作業を一つ選び、実際の手順に沿って使い勝手を確かめます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -158,7 +140,6 @@ const description =
               <h2 class="u-mb20 l-heading-secondary">上流工程AIツールの導入前に専門家へ相談すべき理由</h2>
               <p class="u-m0 u-pb1em">上流工程のAIツールを選定・導入する際、機能の比較表を眺めるだけでは自社に最適な選択肢を見つけることは難しいといえます。なぜなら、ツールの効果は自社の開発体制や既存のワークフロー、抱えている課題との相性によって大きく変わるからです。</p>
               <p class="u-m0 u-pb1em">たとえば、見積もり精度の向上を優先すべきプロジェクトと、属人化の解消を急ぐプロジェクトとでは、重視すべき機能や選定基準が異なります。こうした判断を誤ると、導入後に現場で活用されないまま終わるおそれがあります。</p>
-              <p class="u-m0 u-pb1em">Cor.株式会社では、開発現場の実情を踏まえたうえで、自社に合ったAIツールの選び方や導入ステップについてご相談をお受けしています。「何から始めればよいかわからない」という段階からでも、専門的な知見をもとに進め方をご提案できます。ツールを導入する前に一度相談しておけば、失敗のリスクを減らし、スムーズな立ち上げに近づけます。</p>
             </section>
 
             <section class="u-mb30 c-block">
@@ -184,22 +165,6 @@ const description =
                 <p class="u-m0 u-pb1em">
                   上流工程にかかる労力が減ることで、プロジェクトマネージャーやエンジニアは、本来の目的であるシステム設計やプログラミングといった開発業務に力を集中できるようになります。顧客との認識のずれによる手戻りも減るため、プロジェクトをスケジュールどおりに進めやすくなります。結果として、納品物の品質向上や労働環境の改善といった好循環が生まれます。
                 </p>
-
-                <h3 class="u-mb10 u-mt30 l-tertiary">
-                  上流工程へのAIツール導入の相談はCor.株式会社へ
-                </h3>
-                <p class="u-m0 u-pb1em">
-                  システム開発での要件定義や見積もり作成でお悩みなら、ぜひ一度ご相談ください。Cor.株式会社では、自社に合った上流工程のAIツールの選び方や導入の進め方をご提案し、開発プロジェクトの生産性向上を支援します。お気軽にお問い合わせください。
-                </p>
-
-                <div class="c-btn u-pb30">
-                  <a
-                    href={contactUrl}
-                    class="c-btn-anchor"
-                    target="_blank"
-                    rel="noopener noreferrer nofollow">お問い合わせはこちら</a
-                  >
-                </div>
               </div>
             </section>
 
@@ -277,36 +242,6 @@ const description =
               </div>
             </section>
             <!-- コンテンツ一覧ここまで -->
-
-            <!-- NAP情報ここから -->
-            <section class="u-mt50 c-nap">
-              <h3 class="u-mb20">上流工程へのAIツール導入のご相談はCor.株式会社へ</h3>
-              <table class="c-table">
-                <tr>
-                  <th class="u-p20">会社名</th>
-                  <td class="u-p20">Cor.株式会社（Cor.inc）</td>
-                </tr>
-                <tr>
-                  <th class="u-p20">所在地</th>
-                  <td class="u-p20"
-                    >〒810-0001 福岡県福岡市中央区天神2丁目3-10 天神パインクレスト719号</td
-                  >
-                </tr>
-                <tr>
-                  <th class="u-p20">TEL</th>
-                  <td class="u-p20"><a href="tel:05017929351">050-1792-9351</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">メール</th>
-                  <td class="u-p20"><a href="mailto:company@cor-jp.com">company@cor-jp.com</a></td>
-                </tr>
-                <tr>
-                  <th class="u-p20">URL</th>
-                  <td class="u-p20"><a href="/">https://griftai.org</a></td>
-                </tr>
-              </table>
-            </section>
-            <!-- NAP情報ここまで -->
           </div>
         </div>
         <!-- CSSここから -->
@@ -373,13 +308,14 @@ const description =
               }
             },
             "datePublished": "2026-06-18",
-            "dateModified": "2026-10-23"
+            "dateModified": "2026-12-13"
           }
         `} />
         <!-- コンテンツここまで -->
       </div>
 
       <div class="mt-16 space-y-8">
+        <DevelopmentContact source="grift-column-tool-upstream-process-ai" />
         <ArticleAuthor />
         <DocumentDownload />
       </div>

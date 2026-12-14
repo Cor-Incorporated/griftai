@@ -251,7 +251,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(page.locator('#what-test')).toContainText('テスト併修率');
   });
 
-  test('the first screen gives the offer and labels the old PDF before download', async ({
+  test('the first screen gives the offer and labels the latest PDF before download', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -271,7 +271,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(example).toBeInViewport({ ratio: 1 });
     await expect(hero.locator('a').first()).toHaveAttribute('href', '#product-demo');
     expect((await example.boundingBox())!.y).toBeLessThan((await deck.boundingBox())!.y);
-    await expect(deck).toHaveAccessibleDescription(/2026年10月28日.*旧版.*v0\.9\.1/);
+    await expect(deck).toHaveAccessibleDescription(/2026年12月14日.*最新版（導入検討企業向け）/);
     await expect(hero.locator('#deck-note')).toBeVisible();
     await expect(hero.locator('#deck-note')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#pricing')).toContainText('人材紹介会社、SES企業、自社開発企業');
@@ -762,10 +762,12 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
   const columnPaths = ['/ai-estimate-automation/', '/requirement-definition-ai/'];
   const deckHref = '/downloads/grift-cli-overview.pdf';
 
-  test('the deck PDF is served', async ({ request }) => {
+  test('the deck PDF is not a static asset anymore (Pages redirects it)', async ({ request }) => {
+    // 2026-12-14 から資料 PDF は dist に同梱せず、_redirects（302）で cor-jp.com の公開 PDF へ転送する。
+    // astro preview は _redirects を処理しないため、ここでは「静的ファイルが無いこと」だけを確かめ、
+    // 転送ルール自体は tests/unit/redirects.test.ts が検査する。
     const response = await request.get(deckHref);
-    expect(response.status()).toBe(200);
-    expect(response.headers()['content-type']).toContain('pdf');
+    expect(response.status()).toBe(404);
   });
 
   test('the top page offers the deck from the hero and the final CTA', async ({ page }) => {
@@ -2016,8 +2018,10 @@ test.describe('トップのクリック領域', () => {
       await reception.close();
 
       const deck = hero.getByRole('link', { name: /資料をダウンロード/ });
-      const [download] = await Promise.all([page.waitForEvent('download'), deck.click()]);
-      expect(download.suggestedFilename()).toBe('grift-cli-overview.pdf');
+      // 静的 PDF は dist に無いので、実ダウンロードは preview では確認できない（_redirects は効かない）。
+      // 押せることと、行き先と保存名の約束（href と download 属性）だけを確かめる。
+      await expect(deck).toHaveAttribute('href', '/downloads/grift-cli-overview.pdf');
+      await expect(deck).toHaveAttribute('download', '');
 
       const proof = page.locator('#social-proof');
       const caseCard = proof.getByRole('listitem').filter({

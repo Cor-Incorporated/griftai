@@ -3,6 +3,7 @@ import { createMemoryD1Binding } from '../../src/lib/document-request/database';
 import { runDocumentRequestNotifyRetry } from '../../functions/api/cron/document-request-notify-retry';
 import {
   acceptDocumentRequest,
+  getNotificationRetryStateForReceipt,
   resolveDocumentRequestNotificationAmbiguity,
   retryDocumentRequestNotification,
 } from '../../src/lib/document-request/intake';
@@ -43,7 +44,7 @@ describe('mock E2E（偽 sink のみ）', () => {
   });
 
   it('legacy ambiguous は cron 対象外・運用後のみ再送', async () => {
-    const { db: inner } = createMemoryD1Binding();
+    const { binding, db: inner } = createMemoryD1Binding();
     const failingCommit = {
       ...inner,
       async markNotificationQueued(_id: string) {
@@ -65,13 +66,15 @@ describe('mock E2E（偽 sink のみ）', () => {
     );
     const receiptId = res.ok ? res.receiptId : '';
     expect(await inner.getNotificationStatus(receiptId)).toBe('ambiguous');
+    expect(await getNotificationRetryStateForReceipt(receiptId, { db: inner })).toBe(
+      'manual_resolution_legacy_ambiguous'
+    );
 
-    const { binding } = createMemoryD1Binding();
     const cron = await runDocumentRequestNotifyRetry({
       DOCUMENT_REQUEST_DB: binding,
       DOCUMENT_REQUEST_NOTIFY_URL: sink.config.url,
     });
-    expect(cron.queued).toBe(0);
+    expect(cron).toMatchObject({ queued: 0, processed: 0 });
 
     expect(
       await resolveDocumentRequestNotificationAmbiguity(receiptId, 'never_delivered', { db: inner })

@@ -182,7 +182,9 @@ function createExecutor(exec: {
       await exec.run(
         `UPDATE document_request_notification
          SET status = 'ambiguous', attempts = attempts + 1, last_error = ?,
-             sink_contract = ?, sink_ack_at = ?, updated_at = datetime('now')
+             sink_contract = CASE WHEN sink_ack_at IS NULL THEN ? ELSE sink_contract END,
+             sink_ack_at = COALESCE(sink_ack_at, ?),
+             updated_at = datetime('now')
          WHERE receipt_id = ?`,
         [info.lastError, info.sinkContract, info.sinkAckAt, receiptId]
       );

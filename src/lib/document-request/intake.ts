@@ -4,6 +4,10 @@ import {
   DOCUMENT_REQUEST_VERSION,
 } from '@/config/document-request';
 import { createMemoryDocumentRequestDatabase, type DocumentRequestDatabase } from './database';
+import {
+  classifyNotificationRetryState,
+  type NotificationRetryState,
+} from './notificationRetryState';
 import { isIdempotentRetryAllowed } from './notifyContract';
 import {
   buildDocumentRequestNotifyBody,
@@ -35,6 +39,8 @@ export interface DocumentRequestResult {
 export interface DocumentRequestDeps {
   db: DocumentRequestDatabase;
   notify?: DocumentRequestNotifyConfig | null;
+  /** テスト用の現在時刻（ms）。未指定は Date.now() */
+  now?: () => number;
 }
 
 type NormalizedSubmission = {
@@ -52,11 +58,18 @@ export function resetDocumentRequestIntakeForTests(): void {
   testDatabase = createMemoryDocumentRequestDatabase();
 }
 
-function resolveDeps(deps?: Partial<DocumentRequestDeps>): DocumentRequestDeps {
+type ResolvedDocumentRequestDeps = Required<Pick<DocumentRequestDeps, 'db' | 'notify' | 'now'>>;
+
+function resolveDeps(deps?: Partial<DocumentRequestDeps>): ResolvedDocumentRequestDeps {
   return {
     db: deps?.db ?? testDatabase,
     notify: deps?.notify ?? null,
+    now: deps?.now ?? (() => Date.now()),
   };
+}
+
+function nowSqliteFromDeps(now: () => number): string {
+  return new Date(now()).toISOString().slice(0, 19).replace('T', ' ');
 }
 
 function contentFingerprint(record: {
@@ -129,23 +142,20 @@ function normalizePayload(payload: DocumentRequestPayload):
   };
 }
 
-function nowSqliteUtc(): string {
-  return new Date().toISOString().slice(0, 19).replace('T', ' ');
-}
-
 async function deliverNotification(
   db: DocumentRequestDatabase,
   receiptId: string,
   submission: NormalizedSubmission,
   notify: DocumentRequestNotifyConfig | null | undefined,
-  options: { claim: boolean }
+  options: { claim: boolean },
+  now: () => number
 ): Promise<'queued' | 'pending'> {
   const status = await db.getNotificationStatus(receiptId);
   const meta = await db.getNotificationDeliveryMeta(receiptId);
 
   if (status === 'ambiguous') {
     const contract = meta?.sink_contract === 'v1' ? 'v1' : 'none';
-    if (!isIdempotentRetryAllowed(contract, meta?.sink_ack_at ?? null)) {
+    if (!isIdempotentRetryAllowed(contract, meta?.sink_ack_at ?? null, now())) {
       return 'pending';
     }
   } else if (options.claim) {
@@ -163,7 +173,7 @@ async function deliverNotification(
       const message = commitErr instanceof Error ? commitErr.message : 'local_commit_failed';
       await db.markNotificationAmbiguous(receiptId, {
         sinkContract: acceptance.contract,
-        sinkAckAt: nowSqliteUtc(),
+        sinkAckAt: nowSqliteFromDeps(now),
         lastError: message,
       });
       return 'pending';
@@ -196,7 +206,7 @@ export async function acceptDocumentRequest(
   payload: DocumentRequestPayload,
   deps?: Partial<DocumentRequestDeps>
 ): Promise<DocumentRequestResult | { ok: false; error: string }> {
-  const { db, notify } = resolveDeps(deps);
+  const { db, notify, now } = resolveDeps(deps);
   const norm = normalizePayload(payload);
   if (!norm.ok) {
     if (norm.honeypot) {
@@ -233,9 +243,14 @@ export async function acceptDocumentRequest(
   }
 
   await db.insertNotificationPending(receiptId);
-  const notification = await deliverNotification(db, receiptId, norm.value, notify, {
-    claim: false,
-  });
+  const notification = await deliverNotification(
+    db,
+    receiptId,
+    norm.value,
+    notify,
+    { claim: false },
+    now
+  );
 
   return {
     ok: true,
@@ -253,7 +268,7 @@ export async function retryDocumentRequestNotification(
   deps?: Partial<DocumentRequestDeps>
 ): Promise<'queued' | 'missing' | 'already'> {
   if (!receiptId) return 'missing';
-  const { db, notify } = resolveDeps(deps);
+  const { db, notify, now } = resolveDeps(deps);
   const status = await db.getNotificationStatus(receiptId);
   if (!status) return 'missing';
   if (status === 'queued') return 'already';
@@ -261,21 +276,36 @@ export async function retryDocumentRequestNotification(
   if (status === 'ambiguous') {
     const meta = await db.getNotificationDeliveryMeta(receiptId);
     const contract = meta?.sink_contract === 'v1' ? 'v1' : 'none';
-    if (!isIdempotentRetryAllowed(contract, meta?.sink_ack_at ?? null)) return 'already';
+    if (!isIdempotentRetryAllowed(contract, meta?.sink_ack_at ?? null, now())) return 'already';
   }
 
   const row = await db.getIntakeByReceiptId(receiptId);
   if (!row) return 'missing';
   const submission = JSON.parse(row.submission_json) as NormalizedSubmission;
 
-  const result = await deliverNotification(db, receiptId, submission, notify, {
-    claim: status === 'pending',
-  });
+  const result = await deliverNotification(
+    db,
+    receiptId,
+    submission,
+    notify,
+    { claim: status === 'pending' },
+    now
+  );
   if (result === 'queued') return 'queued';
   const after = await db.getNotificationStatus(receiptId);
   if (after === 'queued') return 'already';
   if (after === 'pending' || after === 'ambiguous') return 'already';
   return 'missing';
+}
+
+export async function getNotificationRetryStateForReceipt(
+  receiptId: string,
+  deps?: Partial<DocumentRequestDeps>
+): Promise<NotificationRetryState | 'missing'> {
+  if (!receiptId) return 'missing';
+  const { db, now } = resolveDeps(deps);
+  const meta = await db.getNotificationDeliveryMeta(receiptId);
+  return classifyNotificationRetryState(meta, now());
 }
 
 /** 人手: sink 記録の有無を確認したあと ambiguous を解消（自動 POST なし）。 */

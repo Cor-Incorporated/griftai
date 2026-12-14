@@ -60,17 +60,26 @@ const sectionLabel = documentDownloadSectionLabel(locale);
 
   <DocumentRequestForm embedded locale={locale} pdfHref={griftCliDeck.href} />
 
-  <div class="mt-6 flex flex-col gap-3 border-t border-primary/20 pt-6 sm:flex-row sm:items-center">
+  <div
+    class="mt-6 flex flex-col gap-3 border-t border-primary/20 pt-6 sm:flex-row sm:items-center sm:flex-wrap"
+  >
+    <a href="/#product-demo" class="cta-secondary w-full sm:w-auto">
+      {locale === 'en' ? 'See a sample output first' : 'まず出力の見本を見る'}
+    </a>
     <a
       href={griftCliDeck.href}
       download={fileName}
       class="cta-secondary w-full sm:w-auto"
       data-legacy-document-pdf
+      aria-describedby="deck-version"
     >
       {griftCliDeck.title}を直接ダウンロード（{griftCliDeck.format}・{griftCliDeck.pages}ページ・{
         griftCliDeck.sizeLabel
       }）
     </a>
   </div>
+  <p id="deck-version" class="sr-only">
+    資料版: {griftCliDeck.preparedOn}・{griftCliDeck.pages}ページ・{griftCliDeck.sizeLabel}
+  </p>
   <p class="mt-3 text-xs leading-6 text-text-muted">{griftCliDeck.note}</p>
 </section>

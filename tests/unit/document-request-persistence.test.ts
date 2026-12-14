@@ -59,7 +59,10 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
     const { db, close } = createFileDocumentRequestDatabase(dbPath);
     const failing = createFakeDocumentRequestNotify({ fail: true });
 
-    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_D }, { db, notify: failing.config });
+    const res = await acceptDocumentRequest(
+      { ...base, formToken: TOKEN_D },
+      { db, notify: failing.config }
+    );
     expect(res.ok && res.notification).toBe('pending');
     expect(failing.posts).toHaveLength(0);
 
@@ -71,7 +74,7 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
     const again = await retryPendingDocumentRequestNotifications({ db, notify: ok.config });
     expect(again).toEqual({ processed: 0, queued: 0, recoveredInflight: 0 });
     expect(
-      await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { db, notify: ok.config }),
+      await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { db, notify: ok.config })
     ).toBe('already');
     close();
   });
@@ -81,7 +84,10 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
     const dbPath = join(tempDir, 'intake.sqlite');
     const { db, close } = createFileDocumentRequestDatabase(dbPath);
     const failing = createFakeDocumentRequestNotify({ fail: true });
-    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_D }, { db, notify: failing.config });
+    const res = await acceptDocumentRequest(
+      { ...base, formToken: TOKEN_D },
+      { db, notify: failing.config }
+    );
     expect(res.ok).toBe(true);
 
     const slow = createFakeDocumentRequestNotify({ delayMs: 80 });
@@ -100,7 +106,10 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
     const dbPath = join(tempDir, 'intake.sqlite');
     const { db, close } = createFileDocumentRequestDatabase(dbPath);
     const failing = createFakeDocumentRequestNotify({ fail: true });
-    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_D }, { db, notify: failing.config });
+    const res = await acceptDocumentRequest(
+      { ...base, formToken: TOKEN_D },
+      { db, notify: failing.config }
+    );
     expect(res.ok && res.receiptId).toBeTruthy();
 
     const sqlite = new DatabaseSync(dbPath);
@@ -108,14 +117,14 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
       .prepare(
         `UPDATE document_request_notification
          SET last_error = 'inflight', updated_at = datetime('now', '-1 hour')
-         WHERE receipt_id = ?`,
+         WHERE receipt_id = ?`
       )
       .run(res.ok ? res.receiptId : '');
 
     const ok = createFakeDocumentRequestNotify();
     const stats = await retryPendingDocumentRequestNotifications(
       { db, notify: ok.config },
-      { inflightStaleSec: 60 },
+      { inflightStaleSec: 60 }
     );
     expect(stats.recoveredInflight).toBe(1);
     expect(stats.queued).toBe(1);

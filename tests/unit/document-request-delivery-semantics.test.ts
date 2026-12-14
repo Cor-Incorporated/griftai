@@ -1,13 +1,51 @@
 import { describe, expect, it } from 'vitest';
+import type { DocumentRequestDatabase } from '../../src/lib/document-request/database';
+import { createMemoryDocumentRequestDatabase } from '../../src/lib/document-request/database';
+import {
+  acceptDocumentRequest,
+  resetDocumentRequestIntakeForTests,
+  retryDocumentRequestNotification,
+} from '../../src/lib/document-request/intake';
+import { createFakeDocumentRequestNotify } from '../helpers/fakeDocumentRequestNotify';
 
-/**
- * 配信意味論（exactly-once の限界）:
- * - 当実装が保証するのは「同一 receipt_id について、並行 retry / duplicate intake からの relay POST は 1 件まで」。
- * - relay が 2xx を返した後に Worker が落ち、queued 更新前に再起動すると relay 側で二重処理され得る（at-least-once）。
- * - 最終的な exactly-once は relay（Slack / メールキュー）側で receipt_id 冪等を取る必要がある。
- */
-describe('資料請求 通知の exactly-once 限界（ドキュメント）', () => {
-  it('claim + DB status が二重 POST 抑止の根拠', () => {
-    expect(true).toBe(true);
+const TOKEN = 'f'.repeat(32);
+
+const base = {
+  name: 'Ack太郎',
+  email: 'ack@example.com',
+  consent: true,
+  locale: 'ja',
+  formToken: TOKEN,
+  pagePath: '/contact/',
+  documentId: 'grift-cli-overview',
+};
+
+function dbWithFailingQueuedCommit(inner: DocumentRequestDatabase): DocumentRequestDatabase {
+  return {
+    ...inner,
+    async markNotificationQueued(_receiptId: string) {
+      throw new Error('commit_failed_after_relay_ack');
+    },
+  };
+}
+
+describe('資料請求 relay（ack 後 commit 失敗）', () => {
+  it('relay は 2xx でも DB が queued にできなければ pending のまま再送する（本番 relay の冪等は未検証）', async () => {
+    resetDocumentRequestIntakeForTests();
+    const inner = createMemoryDocumentRequestDatabase();
+    const db = dbWithFailingQueuedCommit(inner);
+    const relay = createFakeDocumentRequestNotify();
+
+    const res = await acceptDocumentRequest(base, { db, notify: relay.config });
+    expect(res.ok && res.notification).toBe('pending');
+    expect(relay.posts).toHaveLength(1);
+
+    const retry = await retryDocumentRequestNotification(res.ok ? res.receiptId : '', {
+      db: inner,
+      notify: relay.config,
+    });
+    expect(retry).toBe('queued');
+    expect(relay.posts).toHaveLength(2);
+    expect(await inner.getNotificationStatus(res.ok ? res.receiptId : '')).toBe('queued');
   });
 });

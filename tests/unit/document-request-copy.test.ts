@@ -6,7 +6,7 @@ import { DOCUMENT_REQUEST_COPY } from '../../src/config/document-request-copy';
 describe('資料請求の日英表示', () => {
   it('ja/en で同じキー集合を持つ', () => {
     expect(Object.keys(DOCUMENT_REQUEST_COPY.ja).sort()).toEqual(
-      Object.keys(DOCUMENT_REQUEST_COPY.en).sort(),
+      Object.keys(DOCUMENT_REQUEST_COPY.en).sort()
     );
   });
 

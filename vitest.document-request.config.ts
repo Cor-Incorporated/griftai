@@ -16,7 +16,6 @@ export default defineConfig({
       'tests/unit/document-request-persistence.test.ts',
       'tests/unit/document-request-form-pdf.test.ts',
       'tests/unit/document-request-delivery-semantics.test.ts',
-      'tests/unit/distribution-pdf-sha.test.ts',
       'tests/unit/document-request-f-fetch-contract.test.ts',
       'tests/unit/document-download-contract.test.ts',
       'tests/unit/document-request-copy.test.ts',

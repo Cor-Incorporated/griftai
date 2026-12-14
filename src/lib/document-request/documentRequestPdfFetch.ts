@@ -1,6 +1,6 @@
 export function startDocumentPdfFetch(
   url: string,
-  doc: Pick<Document, 'createElement' | 'body'> = document,
+  doc: Pick<Document, 'createElement' | 'body'> = document
 ): boolean {
   const href = typeof url === 'string' ? url.trim() : '';
   if (!href) return false;

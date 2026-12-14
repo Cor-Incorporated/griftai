@@ -1,9 +1,12 @@
-import type { DocumentRequestNotifyBody, DocumentRequestNotifyConfig } from '../../src/lib/document-request/notify';
+import type {
+  DocumentRequestNotifyBody,
+  DocumentRequestNotifyConfig,
+} from '../../src/lib/document-request/notify';
 
-export function createFakeDocumentRequestNotify(options?: {
-  fail?: boolean;
-  delayMs?: number;
-}): { config: DocumentRequestNotifyConfig; posts: DocumentRequestNotifyBody[] } {
+export function createFakeDocumentRequestNotify(options?: { fail?: boolean; delayMs?: number }): {
+  config: DocumentRequestNotifyConfig;
+  posts: DocumentRequestNotifyBody[];
+} {
   const posts: DocumentRequestNotifyBody[] = [];
   const fetchImpl: typeof fetch = async (_url, init) => {
     if (options?.delayMs) {

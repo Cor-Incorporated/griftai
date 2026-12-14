@@ -4,11 +4,21 @@ import { describe, expect, it, vi } from 'vitest';
 import { startDocumentPdfFetch } from '../../src/lib/document-request/documentRequestPdfFetch';
 import { DOCUMENT_REQUEST_PDF_HREF } from '../../src/config/document-request';
 
-const formSource = readFileSync(resolve(__dirname, '../../src/components/common/DocumentRequestForm.astro'), 'utf8');
+const formSource = readFileSync(
+  resolve(__dirname, '../../src/components/common/DocumentRequestForm.astro'),
+  'utf8'
+);
 
 describe('F 取得（クライアント契約）', () => {
   it('受付成功後に PDF 取得を開始する', () => {
-    const anchor = { href: '', download: '', rel: '', click: vi.fn(), remove: vi.fn(), parentNode: null as ParentNode | null };
+    const anchor = {
+      href: '',
+      download: '',
+      rel: '',
+      click: vi.fn(),
+      remove: vi.fn(),
+      parentNode: null as Node | null,
+    };
     const doc = {
       createElement: vi.fn(() => anchor),
       body: { appendChild: vi.fn() },

@@ -3,10 +3,7 @@ import {
   DOCUMENT_REQUEST_ID,
   DOCUMENT_REQUEST_VERSION,
 } from '@/config/document-request';
-import {
-  createMemoryDocumentRequestDatabase,
-  type DocumentRequestDatabase,
-} from './database';
+import { createMemoryDocumentRequestDatabase, type DocumentRequestDatabase } from './database';
 import {
   buildDocumentRequestNotifyBody,
   postDocumentRequestNotification,
@@ -100,10 +97,12 @@ function newReceiptId(now = new Date()): string {
   return `R-${y}${m}${d}-${rand}`;
 }
 
-function normalizePayload(payload: DocumentRequestPayload): {
-  ok: true;
-  value: NormalizedSubmission;
-} | { ok: false; code: string; honeypot?: boolean } {
+function normalizePayload(payload: DocumentRequestPayload):
+  | {
+      ok: true;
+      value: NormalizedSubmission;
+    }
+  | { ok: false; code: string; honeypot?: boolean } {
   if (payload.website && payload.website.trim()) {
     return { ok: false, code: 'honeypot', honeypot: true };
   }
@@ -114,7 +113,8 @@ function normalizePayload(payload: DocumentRequestPayload): {
   if (payload.consent !== 'yes' && payload.consent !== true) return { ok: false, code: 'consent' };
   const formToken = (payload.formToken || '').trim();
   if (!/^[0-9a-f]{32}$/.test(formToken)) return { ok: false, code: 'invalid' };
-  if ((payload.documentId || DOCUMENT_REQUEST_ID) !== DOCUMENT_REQUEST_ID) return { ok: false, code: 'invalid' };
+  if ((payload.documentId || DOCUMENT_REQUEST_ID) !== DOCUMENT_REQUEST_ID)
+    return { ok: false, code: 'invalid' };
   return {
     ok: true,
     value: {
@@ -133,7 +133,7 @@ async function deliverNotification(
   receiptId: string,
   submission: NormalizedSubmission,
   notify: DocumentRequestNotifyConfig | null | undefined,
-  options: { claim: boolean },
+  options: { claim: boolean }
 ): Promise<'queued' | 'pending'> {
   if (options.claim) {
     const claimed = await db.tryBeginNotificationDelivery(receiptId);
@@ -154,7 +154,7 @@ async function deliverNotification(
 
 async function duplicateResult(
   db: DocumentRequestDatabase,
-  receiptId: string,
+  receiptId: string
 ): Promise<DocumentRequestResult> {
   const status = await db.getNotificationStatus(receiptId);
   return {
@@ -169,7 +169,7 @@ async function duplicateResult(
 
 export async function acceptDocumentRequest(
   payload: DocumentRequestPayload,
-  deps?: Partial<DocumentRequestDeps>,
+  deps?: Partial<DocumentRequestDeps>
 ): Promise<DocumentRequestResult | { ok: false; error: string }> {
   const { db, notify } = resolveDeps(deps);
   const norm = normalizePayload(payload);
@@ -208,7 +208,9 @@ export async function acceptDocumentRequest(
   }
 
   await db.insertNotificationPending(receiptId);
-  const notification = await deliverNotification(db, receiptId, norm.value, notify, { claim: false });
+  const notification = await deliverNotification(db, receiptId, norm.value, notify, {
+    claim: false,
+  });
 
   return {
     ok: true,
@@ -223,7 +225,7 @@ export async function acceptDocumentRequest(
 /** pending の通知だけを再送（claim 付き、二重 POST しない）。 */
 export async function retryDocumentRequestNotification(
   receiptId: string,
-  deps?: Partial<DocumentRequestDeps>,
+  deps?: Partial<DocumentRequestDeps>
 ): Promise<'queued' | 'missing' | 'already'> {
   if (!receiptId) return 'missing';
   const { db, notify } = resolveDeps(deps);
@@ -252,7 +254,7 @@ export const DOCUMENT_REQUEST_INFLIGHT_STALE_SEC = 120;
 /** pending の通知をまとめて再試行（cron / 手動バッチ）。 */
 export async function retryPendingDocumentRequestNotifications(
   deps: DocumentRequestDeps,
-  options?: { inflightStaleSec?: number },
+  options?: { inflightStaleSec?: number }
 ): Promise<{ processed: number; queued: number; recoveredInflight: number }> {
   const staleSec = options?.inflightStaleSec ?? DOCUMENT_REQUEST_INFLIGHT_STALE_SEC;
   const recoveredInflight = await deps.db.recoverStaleInflightNotifications(staleSec);

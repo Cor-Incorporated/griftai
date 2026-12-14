@@ -28,7 +28,7 @@ export function buildDocumentRequestNotifyBody(
     company: string;
     locale: string;
     entryPath: string;
-  },
+  }
 ): DocumentRequestNotifyBody {
   return {
     type: 'document_request',
@@ -47,7 +47,7 @@ export function buildDocumentRequestNotifyBody(
 /** HTTP 2xx を受け取るまで成功とみなさない（モックカウンタだけでは queued にしない）。 */
 export async function postDocumentRequestNotification(
   body: DocumentRequestNotifyBody,
-  config: DocumentRequestNotifyConfig,
+  config: DocumentRequestNotifyConfig
 ): Promise<void> {
   const url = config.url.trim();
   if (!url) throw new Error('notify_url_missing');

@@ -30,7 +30,11 @@ export const DOCUMENT_REQUEST_ENTRY_PATHS: readonly string[] = [
 ];
 
 /** 記事・コラムなど動的ルート（`/prefix/slug/`）。 */
-export const DOCUMENT_REQUEST_ENTRY_PREFIXES: readonly string[] = ['/column/', '/articles/', '/news/'];
+export const DOCUMENT_REQUEST_ENTRY_PREFIXES: readonly string[] = [
+  '/column/',
+  '/articles/',
+  '/news/',
+];
 
 export function normalizeEntryPath(path: string): string {
   if (!path) return '';
@@ -40,5 +44,7 @@ export function normalizeEntryPath(path: string): string {
 export function isDocumentRequestEntryPath(path: string): boolean {
   const here = normalizeEntryPath(path);
   if ((DOCUMENT_REQUEST_ENTRY_PATHS as readonly string[]).includes(here)) return true;
-  return DOCUMENT_REQUEST_ENTRY_PREFIXES.some((prefix) => here.startsWith(prefix) && here.length > prefix.length);
+  return DOCUMENT_REQUEST_ENTRY_PREFIXES.some(
+    (prefix) => here.startsWith(prefix) && here.length > prefix.length
+  );
 }

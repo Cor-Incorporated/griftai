@@ -40,6 +40,8 @@ export const DOCUMENT_REQUEST_COPY = {
   },
 } as const satisfies Record<DocumentRequestLocale, Record<string, string>>;
 
-export function documentRequestCopy(locale: string): (typeof DOCUMENT_REQUEST_COPY)[DocumentRequestLocale] {
+export function documentRequestCopy(
+  locale: string
+): (typeof DOCUMENT_REQUEST_COPY)[DocumentRequestLocale] {
   return locale === 'en' ? DOCUMENT_REQUEST_COPY.en : DOCUMENT_REQUEST_COPY.ja;
 }

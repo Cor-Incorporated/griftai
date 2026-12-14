@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const migrationSql = readFileSync(
   fileURLToPath(new URL('../../../migrations/document-request/0001_init.sql', import.meta.url)),
-  'utf8',
+  'utf8'
 );
 
 export type NotificationStatus = 'queued' | 'pending';
@@ -47,17 +47,31 @@ export type D1DatabaseLike = {
 
 type RunResult = { meta?: { changes?: number } };
 
+function sqlParams(params: unknown[]): SQLInputValue[] {
+  return params as SQLInputValue[];
+}
+
 export function wrapD1Database(d1: D1DatabaseLike): DocumentRequestDatabase {
   return createExecutor({
-    async run(sql, params) {
-      const result = (await d1.prepare(sql).bind(...params).run()) as RunResult;
+    async run(sql: string, params: unknown[]) {
+      const result = (await d1
+        .prepare(sql)
+        .bind(...sqlParams(params))
+        .run()) as RunResult;
       return result.meta?.changes ?? 0;
     },
-    first<T>(sql, params) {
-      return d1.prepare(sql).bind(...params).first<T>();
+    first<T>(sql: string, params: unknown[]) {
+      return d1
+        .prepare(sql)
+        .bind(...sqlParams(params))
+        .first<T>();
     },
-    all<T>(sql, params) {
-      return d1.prepare(sql).bind(...params).all<T>().then((r) => r.results ?? []);
+    all<T>(sql: string, params: unknown[]) {
+      return d1
+        .prepare(sql)
+        .bind(...sqlParams(params))
+        .all<T>()
+        .then((r) => r.results ?? []);
     },
   });
 }
@@ -73,7 +87,7 @@ function createExecutor(exec: {
         await exec.run(
           `INSERT INTO document_request_intake (idempotency_key, receipt_id, submission_json)
            VALUES (?, ?, ?)`,
-          [row.idempotencyKey, row.receiptId, row.submissionJson],
+          [row.idempotencyKey, row.receiptId, row.submissionJson]
         );
         return 'inserted';
       } catch (err) {
@@ -85,29 +99,28 @@ function createExecutor(exec: {
       return exec.first<IntakeRow>(
         `SELECT idempotency_key, receipt_id, submission_json
          FROM document_request_intake WHERE idempotency_key = ?`,
-        [idempotencyKey],
+        [idempotencyKey]
       );
     },
     getIntakeByReceiptId(receiptId) {
       return exec.first<IntakeRow>(
         `SELECT idempotency_key, receipt_id, submission_json
          FROM document_request_intake WHERE receipt_id = ?`,
-        [receiptId],
+        [receiptId]
       );
     },
     async insertNotificationPending(receiptId) {
       await exec.run(
         `INSERT INTO document_request_notification (receipt_id, status, attempts, last_error)
          VALUES (?, 'pending', 0, NULL)`,
-        [receiptId],
+        [receiptId]
       );
     },
     getNotificationStatus(receiptId) {
       return exec
-        .first<{ status: NotificationStatus }>(
-          `SELECT status FROM document_request_notification WHERE receipt_id = ?`,
-          [receiptId],
-        )
+        .first<{
+          status: NotificationStatus;
+        }>(`SELECT status FROM document_request_notification WHERE receipt_id = ?`, [receiptId])
         .then((row) => row?.status ?? null);
     },
     async tryBeginNotificationDelivery(receiptId) {
@@ -117,7 +130,7 @@ function createExecutor(exec: {
          WHERE receipt_id = ?
            AND status = 'pending'
            AND (last_error IS NULL OR last_error != 'inflight')`,
-        [receiptId],
+        [receiptId]
       );
       return changes > 0;
     },
@@ -129,7 +142,7 @@ function createExecutor(exec: {
          WHERE status = 'pending'
            AND last_error = 'inflight'
            AND updated_at <= datetime('now', ?)`,
-        [modifier],
+        [modifier]
       );
     },
     async markNotificationQueued(receiptId) {
@@ -137,7 +150,7 @@ function createExecutor(exec: {
         `UPDATE document_request_notification
          SET status = 'queued', attempts = attempts + 1, last_error = NULL, updated_at = datetime('now')
          WHERE receipt_id = ?`,
-        [receiptId],
+        [receiptId]
       );
     },
     async recordNotificationAttemptFailed(receiptId, lastError) {
@@ -145,14 +158,16 @@ function createExecutor(exec: {
         `UPDATE document_request_notification
          SET status = 'pending', attempts = attempts + 1, last_error = ?, updated_at = datetime('now')
          WHERE receipt_id = ?`,
-        [lastError, receiptId],
+        [lastError, receiptId]
       );
     },
     listPendingReceiptIds() {
       return exec
-        .all<{ receipt_id: string }>(
+        .all<{
+          receipt_id: string;
+        }>(
           `SELECT receipt_id FROM document_request_notification WHERE status = 'pending' ORDER BY updated_at`,
-          [],
+          []
         )
         .then((rows) => rows.map((r) => r.receipt_id));
     },
@@ -182,18 +197,19 @@ export function createMemoryD1Binding(): { binding: D1DatabaseLike; db: Document
   const binding: D1DatabaseLike = {
     prepare(sql: string) {
       return {
-        bind(...params: unknown[]) {
+        bind(...params: SQLInputValue[]) {
+          const bound = sqlParams(params);
           return {
             async run() {
-              const result = sqlite.prepare(sql).run(...params);
-              return { success: true, meta: { changes: result.changes } };
+              const result = sqlite.prepare(sql).run(...bound);
+              return { success: true, meta: { changes: Number(result.changes) } };
             },
             async first<T>() {
-              const row = sqlite.prepare(sql).get(...params) as T | undefined;
+              const row = sqlite.prepare(sql).get(...bound) as T | undefined;
               return row ?? null;
             },
             async all<T>() {
-              return { results: sqlite.prepare(sql).all(...params) as T[] };
+              return { results: sqlite.prepare(sql).all(...bound) as T[] };
             },
           };
         },
@@ -214,16 +230,16 @@ export function createFileDocumentRequestDatabase(filePath: string): {
 
 function wrapSqliteDatabase(sqlite: DatabaseSync): DocumentRequestDatabase {
   return createExecutor({
-    run(sql, params) {
-      const result = sqlite.prepare(sql).run(...params);
-      return Promise.resolve(result.changes);
+    run(sql: string, params: unknown[]) {
+      const result = sqlite.prepare(sql).run(...sqlParams(params));
+      return Promise.resolve(Number(result.changes));
     },
-    first(sql, params) {
-      const row = sqlite.prepare(sql).get(...params) as IntakeRow | undefined;
+    first<T>(sql: string, params: unknown[]) {
+      const row = sqlite.prepare(sql).get(...sqlParams(params)) as T | undefined;
       return Promise.resolve(row ?? null);
     },
-    all(sql, params) {
-      const rows = sqlite.prepare(sql).all(...params) as { receipt_id: string }[];
+    all<T>(sql: string, params: unknown[]) {
+      const rows = sqlite.prepare(sql).all(...sqlParams(params)) as T[];
       return Promise.resolve(rows);
     },
   });

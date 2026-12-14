@@ -5,7 +5,10 @@ import { griftCliDeck } from '../../src/config/documents';
 
 describe('DocumentDownload 契約', () => {
   it('旧 URL 直リンクは data-document-request を付けない', () => {
-    const source = readFileSync(resolve(__dirname, '../../src/components/common/DocumentDownload.astro'), 'utf8');
+    const source = readFileSync(
+      resolve(__dirname, '../../src/components/common/DocumentDownload.astro'),
+      'utf8'
+    );
     expect(source).toContain('data-legacy-document-pdf');
     expect(source).toContain(griftCliDeck.href);
     const legacyAnchor = source.split('data-legacy-document-pdf')[1]?.split('</a>')[0] ?? '';

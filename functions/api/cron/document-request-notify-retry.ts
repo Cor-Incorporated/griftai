@@ -13,7 +13,7 @@ interface Env {
 }
 
 export async function runDocumentRequestNotifyRetry(
-  env: Env,
+  env: Env
 ): Promise<{ ok: true; processed: number; queued: number; recoveredInflight: number }> {
   if (!env.DOCUMENT_REQUEST_DB) {
     throw new Error('db_unconfigured');
@@ -26,10 +26,7 @@ export async function runDocumentRequestNotifyRetry(
 }
 
 /** 通知 relay への POST に失敗した受付の再送。Cron 秘密のみ許可（ローカル smoke は偽 secret）。 */
-export async function onRequestPost(context: {
-  request: Request;
-  env: Env;
-}): Promise<Response> {
+export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
   if (!verifyDocumentRequestCronAuth(request, env)) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });

@@ -50,8 +50,8 @@ describe('資料請求 notify adapter', () => {
         {
           url: 'https://notify.fake.test/grift',
           fetchImpl: async () => new Response('no', { status: 503 }),
-        },
-      ),
+        }
+      )
     ).rejects.toThrow(/notify_http_503/);
   });
 });

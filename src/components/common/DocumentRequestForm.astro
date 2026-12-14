@@ -24,14 +24,16 @@ const sectionLead =
 ---
 
 <section class={embedded ? 'mt-6' : 'py-10'}>
-  {!embedded && (
-    <>
-      <h2 class="text-xl font-semibold text-balance text-text sm:text-2xl">
-        {locale === 'en' ? 'Request the customer deck' : '資料ダウンロードのお申し込み'}
-      </h2>
-      <p class="mt-2 text-sm leading-7 text-text-muted">{sectionLead}</p>
-    </>
-  )}
+  {
+    !embedded && (
+      <>
+        <h2 class="text-xl font-semibold text-balance text-text sm:text-2xl">
+          {locale === 'en' ? 'Request the customer deck' : '資料ダウンロードのお申し込み'}
+        </h2>
+        <p class="mt-2 text-sm leading-7 text-text-muted">{sectionLead}</p>
+      </>
+    )
+  }
   {embedded && <p class="text-sm font-semibold text-primary">{copy.formTitle}</p>}
 
   <form
@@ -55,24 +57,73 @@ const sectionLead =
     <input type="hidden" name="documentId" value={DOCUMENT_REQUEST_ID} />
     <input type="hidden" name="formToken" value="" />
     <input type="hidden" name="pagePath" value="" />
-    <label class="flex flex-col gap-1 text-sm font-medium text-text" for="grift-document-request-name">
+    <label
+      class="flex flex-col gap-1 text-sm font-medium text-text"
+      for="grift-document-request-name"
+    >
       {copy.name}
-      <input id="grift-document-request-name" name="name" type="text" required autocomplete="name" maxlength="100" class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text" />
+      <input
+        id="grift-document-request-name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        maxlength="100"
+        class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text"
+      />
     </label>
-    <label class="flex flex-col gap-1 text-sm font-medium text-text" for="grift-document-request-email">
+    <label
+      class="flex flex-col gap-1 text-sm font-medium text-text"
+      for="grift-document-request-email"
+    >
       {copy.email}
-      <input id="grift-document-request-email" name="email" type="email" required autocomplete="email" maxlength="254" class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text" />
+      <input
+        id="grift-document-request-email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        maxlength="254"
+        class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text"
+      />
     </label>
-    <label class="flex flex-col gap-1 text-sm font-medium text-text" for="grift-document-request-company">
+    <label
+      class="flex flex-col gap-1 text-sm font-medium text-text"
+      for="grift-document-request-company"
+    >
       {copy.company}
-      <input id="grift-document-request-company" name="company" type="text" autocomplete="organization" maxlength="200" class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text" />
+      <input
+        id="grift-document-request-company"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        maxlength="200"
+        class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text"
+      />
     </label>
     <label class="sr-only" for="grift-document-request-website">
       Website
-      <input id="grift-document-request-website" name="website" type="text" tabindex="-1" autocomplete="off" value="" />
+      <input
+        id="grift-document-request-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        value=""
+      />
     </label>
-    <label class="flex min-h-[44px] items-start gap-3 text-sm leading-relaxed text-text-muted" for="grift-document-request-consent">
-      <input id="grift-document-request-consent" name="consent" type="checkbox" value="yes" required class="mt-1 h-5 w-5" />
+    <label
+      class="flex min-h-[44px] items-start gap-3 text-sm leading-relaxed text-text-muted"
+      for="grift-document-request-consent"
+    >
+      <input
+        id="grift-document-request-consent"
+        name="consent"
+        type="checkbox"
+        value="yes"
+        required
+        class="mt-1 h-5 w-5"
+      />
       <span>
         {copy.consentBefore}
         <a href={privacyHref} class="underline text-primary">{copy.consentLink}</a>
@@ -80,7 +131,14 @@ const sectionLead =
       </span>
     </label>
     <button type="submit" class="cta-primary w-full sm:w-auto">{copy.submit}</button>
-    <div id="grift-document-request-result" role="status" aria-live="polite" tabindex="-1" class="text-sm text-text outline-none"></div>
+    <div
+      id="grift-document-request-result"
+      role="status"
+      aria-live="polite"
+      tabindex="-1"
+      class="text-sm text-text outline-none"
+    >
+    </div>
   </form>
 </section>
 
@@ -100,7 +158,7 @@ const sectionLead =
       try {
         var url = new URL(value);
         return url.origin + url.pathname + url.search;
-      } catch (e) {
+      } catch {
         return '';
       }
     }
@@ -119,19 +177,27 @@ const sectionLead =
       try {
         var current = window.location.pathname;
         if (isEntryPath(current)) return current.endsWith('/') ? current : current + '/';
-      } catch (e) {}
+      } catch {
+        void 0;
+      }
       var referrer = document.referrer;
       if (!referrer) return '';
       try {
-        var entries = window.performance && typeof window.performance.getEntriesByType === 'function'
-          ? window.performance.getEntriesByType('navigation')
-          : [];
-        if (entries && entries[0] && documentUrl(entries[0].name) !== documentUrl(window.location.href)) return '';
+        var entries =
+          window.performance && typeof window.performance.getEntriesByType === 'function'
+            ? window.performance.getEntriesByType('navigation')
+            : [];
+        if (
+          entries &&
+          entries[0] &&
+          documentUrl(entries[0].name) !== documentUrl(window.location.href)
+        )
+          return '';
         var url = new URL(referrer);
         if (url.origin !== window.location.origin) return '';
         var path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
         return isEntryPath(path) ? path : '';
-      } catch (e) {
+      } catch {
         return '';
       }
     }
@@ -185,35 +251,52 @@ const sectionLead =
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify(body),
-      }).then(function (response) {
-        return response.json().catch(function () { return null; }).then(function (data) {
-          var code = data && typeof data.error === 'string' ? data.error : '';
-          var stored = (response.status === 200 || response.status === 202) && data && data.ok === true && data.status === 'stored' && typeof data.receiptId === 'string';
-          if (stored) track(data);
-          if (stored && data.delivered === false) {
-            beginPdfFetch();
-            var lead = data.duplicate === true ? form.dataset.msgDuplicate : form.dataset.msgSuccess;
-            var pending = data.notification === 'pending' ? ' ' + (form.dataset.msgNotifyPending || '') : '';
-            show((lead || '') + ' ' + data.receiptId + pending, false);
-            return;
-          }
-          if (response.status === 200 && data && data.ok === true && !data.receiptId) return;
-          if (response.status === 400) {
-            var errors = {
-              name: form.dataset.msgErrorName,
-              email: form.dataset.msgErrorEmail,
-              consent: form.dataset.msgErrorConsent,
-            };
-            show(errors[code] || form.dataset.msgErrorInvalid || '', true);
-            return;
-          }
+      })
+        .then(function (response) {
+          return response
+            .json()
+            .catch(function () {
+              return null;
+            })
+            .then(function (data) {
+              var code = data && typeof data.error === 'string' ? data.error : '';
+              var stored =
+                (response.status === 200 || response.status === 202) &&
+                data &&
+                data.ok === true &&
+                data.status === 'stored' &&
+                typeof data.receiptId === 'string';
+              if (stored) track(data);
+              if (stored && data.delivered === false) {
+                beginPdfFetch();
+                var lead =
+                  data.duplicate === true ? form.dataset.msgDuplicate : form.dataset.msgSuccess;
+                var pending =
+                  data.notification === 'pending'
+                    ? ' ' + (form.dataset.msgNotifyPending || '')
+                    : '';
+                show((lead || '') + ' ' + data.receiptId + pending, false);
+                return;
+              }
+              if (response.status === 200 && data && data.ok === true && !data.receiptId) return;
+              if (response.status === 400) {
+                var errors = {
+                  name: form.dataset.msgErrorName,
+                  email: form.dataset.msgErrorEmail,
+                  consent: form.dataset.msgErrorConsent,
+                };
+                show(errors[code] || form.dataset.msgErrorInvalid || '', true);
+                return;
+              }
+              show(form.dataset.msgUncertain || '', true);
+            });
+        })
+        .catch(function () {
           show(form.dataset.msgUncertain || '', true);
+        })
+        .then(function () {
+          if (button) button.disabled = false;
         });
-      }).catch(function () {
-        show(form.dataset.msgUncertain || '', true);
-      }).then(function () {
-        if (button) button.disabled = false;
-      });
     });
   })();
 </script>

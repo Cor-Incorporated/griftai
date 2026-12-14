@@ -16,9 +16,8 @@ afterEach(() => {
 });
 
 describe('mock E2E（偽 sink のみ）', () => {
-  it('非受諾後に cron が 1 件だけ再送する', async () => {
+  it('POST 前に URL 未設定だけ cron が pre-wire pending を 1 件再送する', async () => {
     const { binding, db } = createMemoryD1Binding();
-    const fail = createFakeDocumentRequestNotify({ fail: true });
     const ok = createFakeDocumentRequestNotify();
     const base = {
       name: 'E2E',
@@ -30,9 +29,10 @@ describe('mock E2E（偽 sink のみ）', () => {
       documentId: 'grift-cli-overview',
     };
 
-    const res = await acceptDocumentRequest(base, { db, notify: fail.config });
+    const res = await acceptDocumentRequest(base, { db, notify: null });
     expect(res.ok && res.notification).toBe('pending');
-    expect(fail.posts).toHaveLength(0);
+    const meta = await db.getNotificationDeliveryMeta(res.ok ? res.receiptId : '');
+    expect(meta?.first_post_started_at).toBeNull();
 
     vi.stubGlobal('fetch', ok.config.fetchImpl!);
     const cron = await runDocumentRequestNotifyRetry({
@@ -41,6 +41,34 @@ describe('mock E2E（偽 sink のみ）', () => {
     });
     expect(cron).toMatchObject({ queued: 1, processed: 1 });
     expect(ok.posts).toHaveLength(1);
+  });
+
+  it('HTTP 5xx は wire 開始後 fail-closed・cron 再送しない', async () => {
+    const { binding, db } = createMemoryD1Binding();
+    const fail = createFakeDocumentRequestNotify({ fail: true });
+    const ok = createFakeDocumentRequestNotify();
+    const base = {
+      name: 'E2E5xx',
+      email: 'e2e5xx@example.com',
+      consent: true,
+      locale: 'ja',
+      formToken: '2'.repeat(32),
+      pagePath: '/contact/',
+      documentId: 'grift-cli-overview',
+    };
+
+    const res = await acceptDocumentRequest(base, { db, notify: fail.config });
+    expect(res.ok && res.notification).toBe('pending');
+    expect(fail.posts).toHaveLength(1);
+    expect(await db.getNotificationStatus(res.ok ? res.receiptId : '')).toBe('ambiguous');
+
+    vi.stubGlobal('fetch', ok.config.fetchImpl!);
+    const cron = await runDocumentRequestNotifyRetry({
+      DOCUMENT_REQUEST_DB: binding,
+      DOCUMENT_REQUEST_NOTIFY_URL: ok.config.url,
+    });
+    expect(cron).toMatchObject({ queued: 0, processed: 0 });
+    expect(ok.posts).toHaveLength(0);
   });
 
   it('legacy ambiguous は cron 対象外・運用後のみ再送', async () => {

@@ -6,6 +6,8 @@ import type {
 
 export function createFakeDocumentRequestNotify(options?: {
   fail?: boolean;
+  /** wire 到達前に fetch 自体が失敗（応答喪失の模倣） */
+  networkReject?: boolean;
   delayMs?: number;
   /** sink が v1 契約 JSON を返す（idempotent duplicate を模倣） */
   contractV1?: boolean;
@@ -22,11 +24,14 @@ export function createFakeDocumentRequestNotify(options?: {
     if (options?.delayMs) {
       await new Promise((resolve) => setTimeout(resolve, options.delayMs));
     }
-    if (options?.fail) {
-      return new Response('fail', { status: 500 });
+    if (options?.networkReject) {
+      throw new Error('notify_network_lost');
     }
     const body = JSON.parse(String(init?.body)) as DocumentRequestNotifyBody;
     posts.push(body);
+    if (options?.fail) {
+      return new Response('fail', { status: 500 });
+    }
     const key =
       (init?.headers as Record<string, string> | undefined)?.['x-grift-idempotency-key'] ??
       body.receipt_id;

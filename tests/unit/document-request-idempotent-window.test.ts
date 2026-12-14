@@ -31,12 +31,12 @@ function dbWithFailingQueuedCommit(inner: DocumentRequestDatabase): DocumentRequ
   };
 }
 
-describe('v1 idempotency 窓（first sink_ack_at 固定）', () => {
+describe('v1 idempotency 窓（first_post_started_at 固定）', () => {
   /**
    * failing-before（beaeb43 以前）: 各 retry の ambiguous で sink_ack_at を上書きし、
    * 窓がリセットされて 3 回目以降も POST できた。
    */
-  it('retry 後も first sink_ack_at を保持し、窓外では POST しない', async () => {
+  it('retry 後も first_post_started_at を保持し、窓外では POST しない', async () => {
     const inner = createMemoryDocumentRequestDatabase();
     const db = dbWithFailingQueuedCommit(inner);
     const relay = createFakeDocumentRequestNotify({ contractV1: true });
@@ -45,14 +45,16 @@ describe('v1 idempotency 窓（first sink_ack_at 固定）', () => {
 
     const res = await acceptDocumentRequest({ ...base }, { db, notify: relay.config, now });
     const receiptId = res.ok ? res.receiptId : '';
-    const firstAck = (await inner.getNotificationDeliveryMeta(receiptId))?.sink_ack_at;
-    expect(firstAck).toBe('2026-12-14 00:00:00');
+    const meta0 = await inner.getNotificationDeliveryMeta(receiptId);
+    expect(meta0?.first_post_started_at).toBe('2026-12-14 00:00:00');
+    expect(meta0?.sink_ack_at).toBe('2026-12-14 00:00:00');
     expect(relay.posts).toHaveLength(1);
 
     clock = T0 + 30 * 60 * 1000;
     await retryDocumentRequestNotification(receiptId, { db, notify: relay.config, now });
-    const secondAck = (await inner.getNotificationDeliveryMeta(receiptId))?.sink_ack_at;
-    expect(secondAck).toBe(firstAck);
+    const meta1 = await inner.getNotificationDeliveryMeta(receiptId);
+    expect(meta1?.first_post_started_at).toBe(meta0?.first_post_started_at);
+    expect(meta1?.sink_ack_at).toBe(meta0?.sink_ack_at);
     expect(relay.posts).toHaveLength(2);
 
     clock = T0 + (DOCUMENT_REQUEST_IDEMPOTENT_RETRY_WINDOW_SEC + 60) * 1000;

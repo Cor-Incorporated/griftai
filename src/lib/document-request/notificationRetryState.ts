@@ -15,13 +15,17 @@ export function classifyNotificationRetryState(
 ): NotificationRetryState | 'missing' {
   if (!meta) return 'missing';
   if (meta.status === 'queued') return 'complete';
-  if (meta.status === 'pending') return 'automated_retry_pending';
+  if (meta.status === 'pending') {
+    return meta.first_post_started_at
+      ? 'manual_resolution_legacy_ambiguous'
+      : 'automated_retry_pending';
+  }
   if (meta.status !== 'ambiguous') return 'missing';
 
   if (meta.sink_contract !== 'v1') {
     return 'manual_resolution_legacy_ambiguous';
   }
-  if (isIdempotentRetryAllowed('v1', meta.sink_ack_at, now)) {
+  if (isIdempotentRetryAllowed('v1', meta.first_post_started_at, now)) {
     return 'automated_retry_idempotent_v1_in_window';
   }
   return 'manual_resolution_v1_window_expired';

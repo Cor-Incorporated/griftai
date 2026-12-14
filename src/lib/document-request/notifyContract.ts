@@ -40,13 +40,26 @@ export function parseNotifySinkResponse(
   return { contract: 'none' };
 }
 
+export function parseSqliteUtcMillis(value: string): number {
+  const ms = Date.parse(`${value.replace(' ', 'T')}Z`);
+  return Number.isNaN(ms) ? Number.NaN : ms;
+}
+
+/** v1 再 POST 窓は最初の wire 開始時刻から（observed 2xx 後にだけ延長しない）。 */
 export function isIdempotentRetryAllowed(
   sinkContract: DocumentRequestSinkContract,
-  sinkAckAt: string | null,
+  firstPostStartedAt: string | null,
   now = Date.now()
 ): boolean {
-  if (sinkContract !== 'v1' || !sinkAckAt) return false;
-  const ackMs = Date.parse(`${sinkAckAt.replace(' ', 'T')}Z`);
-  if (Number.isNaN(ackMs)) return false;
-  return now - ackMs <= DOCUMENT_REQUEST_IDEMPOTENT_RETRY_WINDOW_SEC * 1000;
+  if (sinkContract !== 'v1' || !firstPostStartedAt) return false;
+  const startedMs = parseSqliteUtcMillis(firstPostStartedAt);
+  if (Number.isNaN(startedMs)) return false;
+  return now - startedMs <= DOCUMENT_REQUEST_IDEMPOTENT_RETRY_WINDOW_SEC * 1000;
+}
+
+export function isRetryWindowExpired(firstPostStartedAt: string | null, now = Date.now()): boolean {
+  if (!firstPostStartedAt) return false;
+  const startedMs = parseSqliteUtcMillis(firstPostStartedAt);
+  if (Number.isNaN(startedMs)) return true;
+  return now - startedMs > DOCUMENT_REQUEST_IDEMPOTENT_RETRY_WINDOW_SEC * 1000;
 }

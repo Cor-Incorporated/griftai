@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS document_request_notification (
   last_error TEXT,
   sink_contract TEXT NOT NULL DEFAULT 'none',
   sink_ack_at TEXT,
+  first_post_started_at TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (receipt_id) REFERENCES document_request_intake (receipt_id)
 );

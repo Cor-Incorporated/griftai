@@ -13,6 +13,7 @@ export type NotificationDeliveryMeta = {
   status: NotificationStatus;
   sink_contract: string;
   sink_ack_at: string | null;
+  first_post_started_at: string | null;
   last_error: string | null;
 };
 
@@ -35,10 +36,12 @@ export interface DocumentRequestDatabase {
   getNotificationDeliveryMeta(receiptId: string): Promise<NotificationDeliveryMeta | null>;
   tryBeginNotificationDelivery(receiptId: string): Promise<boolean>;
   recoverStaleInflightNotifications(maxAgeSec: number): Promise<number>;
+  tryStampFirstPostStarted(receiptId: string, startedAt: string): Promise<boolean>;
+  markNotificationWireFailClosed(receiptId: string, lastError: string): Promise<void>;
   markNotificationQueued(receiptId: string): Promise<void>;
   markNotificationAmbiguous(
     receiptId: string,
-    info: { sinkContract: string; sinkAckAt: string; lastError: string }
+    info: { sinkContract: string; sinkAckAt: string | null; lastError: string }
   ): Promise<void>;
   recordNotificationAttemptFailed(receiptId: string, lastError: string): Promise<void>;
   resolveNotificationAmbiguity(
@@ -142,7 +145,7 @@ function createExecutor(exec: {
     },
     getNotificationDeliveryMeta(receiptId) {
       return exec.first<NotificationDeliveryMeta>(
-        `SELECT status, sink_contract, sink_ack_at, last_error
+        `SELECT status, sink_contract, sink_ack_at, first_post_started_at, last_error
          FROM document_request_notification WHERE receipt_id = ?`,
         [receiptId]
       );
@@ -153,6 +156,7 @@ function createExecutor(exec: {
          SET last_error = 'inflight', updated_at = datetime('now')
          WHERE receipt_id = ?
            AND status = 'pending'
+           AND first_post_started_at IS NULL
            AND (last_error IS NULL OR last_error != 'inflight')`,
         [receiptId]
       );
@@ -164,9 +168,32 @@ function createExecutor(exec: {
         `UPDATE document_request_notification
          SET last_error = NULL, updated_at = datetime('now')
          WHERE status = 'pending'
+           AND first_post_started_at IS NULL
            AND last_error = 'inflight'
            AND updated_at <= datetime('now', ?)`,
         [modifier]
+      );
+    },
+    async tryStampFirstPostStarted(receiptId, startedAt) {
+      const changes = await exec.run(
+        `UPDATE document_request_notification
+         SET first_post_started_at = COALESCE(first_post_started_at, ?), updated_at = datetime('now')
+         WHERE receipt_id = ?
+           AND first_post_started_at IS NULL
+           AND status IN ('pending', 'ambiguous')`,
+        [startedAt, receiptId]
+      );
+      return changes > 0;
+    },
+    async markNotificationWireFailClosed(receiptId, lastError) {
+      await exec.run(
+        `UPDATE document_request_notification
+         SET status = 'ambiguous', attempts = attempts + 1, last_error = ?,
+             sink_contract = CASE WHEN sink_contract = 'v1' THEN 'v1' ELSE 'none' END,
+             updated_at = datetime('now')
+         WHERE receipt_id = ?
+           AND status IN ('pending', 'ambiguous')`,
+        [lastError, receiptId]
       );
     },
     async markNotificationQueued(receiptId) {
@@ -193,7 +220,8 @@ function createExecutor(exec: {
       await exec.run(
         `UPDATE document_request_notification
          SET status = 'pending', attempts = attempts + 1, last_error = ?, updated_at = datetime('now')
-         WHERE receipt_id = ?`,
+         WHERE receipt_id = ?
+           AND first_post_started_at IS NULL`,
         [lastError, receiptId]
       );
     },
@@ -202,7 +230,9 @@ function createExecutor(exec: {
         .all<{
           receipt_id: string;
         }>(
-          `SELECT receipt_id FROM document_request_notification WHERE status = 'pending' ORDER BY updated_at`,
+          `SELECT receipt_id FROM document_request_notification
+           WHERE status = 'pending' AND first_post_started_at IS NULL
+           ORDER BY updated_at`,
           []
         )
         .then((rows) => rows.map((r) => r.receipt_id));
@@ -232,7 +262,7 @@ function createExecutor(exec: {
         (await exec.run(
           `UPDATE document_request_notification
            SET status = 'pending', last_error = 'operator_never_delivered', sink_contract = 'none',
-               sink_ack_at = NULL, updated_at = datetime('now')
+               sink_ack_at = NULL, first_post_started_at = NULL, updated_at = datetime('now')
            WHERE receipt_id = ? AND status = 'ambiguous'`,
           [receiptId]
         )) > 0

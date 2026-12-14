@@ -8,7 +8,7 @@ import {
   classifyNotificationRetryState,
   type NotificationRetryState,
 } from './notificationRetryState';
-import { isIdempotentRetryAllowed } from './notifyContract';
+import { isIdempotentRetryAllowed, isRetryWindowExpired } from './notifyContract';
 import {
   buildDocumentRequestNotifyBody,
   postDocumentRequestNotification,
@@ -150,12 +150,30 @@ async function deliverNotification(
   options: { claim: boolean },
   now: () => number
 ): Promise<'queued' | 'pending'> {
+  const notifyUrl = notify?.url?.trim() ?? '';
   const status = await db.getNotificationStatus(receiptId);
   const meta = await db.getNotificationDeliveryMeta(receiptId);
+  const windowStart = meta?.first_post_started_at ?? null;
 
-  if (status === 'ambiguous') {
-    const contract = meta?.sink_contract === 'v1' ? 'v1' : 'none';
-    if (!isIdempotentRetryAllowed(contract, meta?.sink_ack_at ?? null, now())) {
+  if (!notifyUrl) {
+    await db.recordNotificationAttemptFailed(receiptId, 'notify_url_missing');
+    return 'pending';
+  }
+
+  if (status === 'ambiguous' && meta?.sink_contract !== 'v1') {
+    return 'pending';
+  }
+
+  if (windowStart && isRetryWindowExpired(windowStart, now())) {
+    if (status === 'pending') {
+      await db.markNotificationWireFailClosed(receiptId, 'retry_window_expired');
+    }
+    return 'pending';
+  }
+
+  const v1AmbiguousRetry = status === 'ambiguous' && meta?.sink_contract === 'v1';
+  if (v1AmbiguousRetry) {
+    if (!isIdempotentRetryAllowed('v1', windowStart, now())) {
       return 'pending';
     }
   } else if (options.claim) {
@@ -163,26 +181,41 @@ async function deliverNotification(
     if (!claimed) return 'pending';
   }
 
+  if (!windowStart) {
+    const stamped = await db.tryStampFirstPostStarted(receiptId, nowSqliteFromDeps(now));
+    if (!stamped) {
+      const again = await db.getNotificationDeliveryMeta(receiptId);
+      if (!again?.first_post_started_at) {
+        return 'pending';
+      }
+      if (isRetryWindowExpired(again.first_post_started_at, now())) {
+        await db.markNotificationWireFailClosed(receiptId, 'retry_window_expired');
+        return 'pending';
+      }
+      if (!v1AmbiguousRetry) {
+        return 'pending';
+      }
+    }
+  }
+
   try {
     const body = buildDocumentRequestNotifyBody(receiptId, submission);
-    const acceptance = await postDocumentRequestNotification(body, notify ?? { url: '' });
+    const acceptance = await postDocumentRequestNotification(body, notify!);
     try {
       await db.markNotificationQueued(receiptId);
       return 'queued';
     } catch (commitErr) {
       const message = commitErr instanceof Error ? commitErr.message : 'local_commit_failed';
       await db.markNotificationAmbiguous(receiptId, {
-        sinkContract: acceptance.contract,
-        sinkAckAt: nowSqliteFromDeps(now),
+        sinkContract: acceptance.contract === 'v1' ? 'v1' : 'none',
+        sinkAckAt: acceptance.contract === 'v1' ? nowSqliteFromDeps(now) : null,
         lastError: message,
       });
       return 'pending';
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'notify_failed';
-    if (status !== 'ambiguous') {
-      await db.recordNotificationAttemptFailed(receiptId, message);
-    }
+    await db.markNotificationWireFailClosed(receiptId, message);
     return 'pending';
   }
 }
@@ -275,8 +308,13 @@ export async function retryDocumentRequestNotification(
 
   if (status === 'ambiguous') {
     const meta = await db.getNotificationDeliveryMeta(receiptId);
-    const contract = meta?.sink_contract === 'v1' ? 'v1' : 'none';
-    if (!isIdempotentRetryAllowed(contract, meta?.sink_ack_at ?? null, now())) return 'already';
+    if (meta?.sink_contract !== 'v1') return 'already';
+    if (
+      !isIdempotentRetryAllowed('v1', meta.first_post_started_at, now()) ||
+      isRetryWindowExpired(meta.first_post_started_at, now())
+    ) {
+      return 'already';
+    }
   }
 
   const row = await db.getIntakeByReceiptId(receiptId);

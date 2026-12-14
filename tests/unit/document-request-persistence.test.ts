@@ -53,18 +53,13 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
     second.close();
   });
 
-  it('通知失敗は DB 上 pending のまま残り、バッチ再送で 1 件だけ POST', async () => {
+  it('notify URL 未設定は pre-wire pending のみバッチ再送できる', async () => {
     tempDir = mkdtempSync(join(tmpdir(), 'grift-doc-req-'));
     const dbPath = join(tempDir, 'intake.sqlite');
     const { db, close } = createFileDocumentRequestDatabase(dbPath);
-    const failing = createFakeDocumentRequestNotify({ fail: true });
 
-    const res = await acceptDocumentRequest(
-      { ...base, formToken: TOKEN_D },
-      { db, notify: failing.config }
-    );
+    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_D }, { db, notify: null });
     expect(res.ok && res.notification).toBe('pending');
-    expect(failing.posts).toHaveLength(0);
 
     const ok = createFakeDocumentRequestNotify();
     const stats = await retryPendingDocumentRequestNotifications({ db, notify: ok.config });
@@ -73,21 +68,14 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
 
     const again = await retryPendingDocumentRequestNotifications({ db, notify: ok.config });
     expect(again).toEqual({ processed: 0, queued: 0, recoveredInflight: 0 });
-    expect(
-      await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { db, notify: ok.config })
-    ).toBe('already');
     close();
   });
 
-  it('pending 再送を並行起動しても relay POST は 1 件', async () => {
+  it('pre-wire pending 再送を並行起動しても relay POST は 1 件', async () => {
     tempDir = mkdtempSync(join(tmpdir(), 'grift-doc-req-'));
     const dbPath = join(tempDir, 'intake.sqlite');
     const { db, close } = createFileDocumentRequestDatabase(dbPath);
-    const failing = createFakeDocumentRequestNotify({ fail: true });
-    const res = await acceptDocumentRequest(
-      { ...base, formToken: TOKEN_D },
-      { db, notify: failing.config }
-    );
+    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_D }, { db, notify: null });
     expect(res.ok).toBe(true);
 
     const slow = createFakeDocumentRequestNotify({ delayMs: 80 });
@@ -101,15 +89,11 @@ describe('資料請求 intake（D1/SQLite 永続化）', () => {
     close();
   });
 
-  it('inflight のまま再起動した行は stale 回収後に再送できる', async () => {
+  it('pre-wire inflight は stale 回収後に再送できる', async () => {
     tempDir = mkdtempSync(join(tmpdir(), 'grift-doc-req-'));
     const dbPath = join(tempDir, 'intake.sqlite');
     const { db, close } = createFileDocumentRequestDatabase(dbPath);
-    const failing = createFakeDocumentRequestNotify({ fail: true });
-    const res = await acceptDocumentRequest(
-      { ...base, formToken: TOKEN_D },
-      { db, notify: failing.config }
-    );
+    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_D }, { db, notify: null });
     expect(res.ok && res.receiptId).toBeTruthy();
 
     const sqlite = new DatabaseSync(dbPath);

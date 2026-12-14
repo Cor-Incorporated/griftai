@@ -50,32 +50,20 @@ describe('資料請求 intake（通知 relay 契約）', () => {
     expect(fake.posts).toHaveLength(1);
   });
 
-  it('relay 障害でも stored を返し通知は pending（queued と言い切らない）', async () => {
+  it('HTTP 5xx は wire 後 fail-closed（ambiguous・自動再送なし）', async () => {
     const fake = createFakeDocumentRequestNotify({ fail: true });
     const res = await acceptDocumentRequest(
       { ...base, formToken: TOKEN_B },
       { notify: fake.config }
     );
     expect(res).toMatchObject({ ok: true, duplicate: false, notification: 'pending' });
-    expect(fake.posts).toHaveLength(0);
-  });
-
-  it('通知失敗後は retry で 1 件だけ POST できる', async () => {
-    const failing = createFakeDocumentRequestNotify({ fail: true });
-    const res = await acceptDocumentRequest(
-      { ...base, formToken: TOKEN_B },
-      { notify: failing.config }
-    );
-    expect(res.ok && res.notification).toBe('pending');
+    expect(fake.posts).toHaveLength(1);
 
     const ok = createFakeDocumentRequestNotify();
     expect(
       await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { notify: ok.config })
-    ).toBe('queued');
-    expect(ok.posts).toHaveLength(1);
-    expect(
-      await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { notify: ok.config })
     ).toBe('already');
+    expect(ok.posts).toHaveLength(0);
   });
 
   it('別トークン・同じメールは別受付になる', async () => {

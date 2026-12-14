@@ -43,11 +43,9 @@ describe('document-request cron smoke（認証付き・偽 relay）', () => {
     expect(res.status).toBe(401);
   });
 
-  it('Bearer 認証で pending を 1 件だけ relay POST', async () => {
+  it('Bearer 認証で pre-wire pending を 1 件だけ relay POST', async () => {
     const { binding, db } = createMemoryD1Binding();
-    const fail = createFakeDocumentRequestNotify({ fail: true });
-    await acceptDocumentRequest(base, { db, notify: fail.config });
-    expect(fail.posts).toHaveLength(0);
+    await acceptDocumentRequest(base, { db, notify: null });
 
     const ok = createFakeDocumentRequestNotify();
     vi.stubGlobal('fetch', ok.config.fetchImpl!);

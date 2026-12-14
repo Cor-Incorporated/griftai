@@ -3,6 +3,15 @@ import {
   DOCUMENT_REQUEST_ID,
   DOCUMENT_REQUEST_VERSION,
 } from '@/config/document-request';
+import {
+  createMemoryDocumentRequestDatabase,
+  type DocumentRequestDatabase,
+} from './database';
+import {
+  buildDocumentRequestNotifyBody,
+  postDocumentRequestNotification,
+  type DocumentRequestNotifyConfig,
+} from './notify';
 
 export interface DocumentRequestPayload {
   name: string;
@@ -25,35 +34,31 @@ export interface DocumentRequestResult {
   receiptId: string;
 }
 
-interface StoredRow {
-  receiptId: string;
-  idempotencyKey: string;
+export interface DocumentRequestDeps {
+  db: DocumentRequestDatabase;
+  notify?: DocumentRequestNotifyConfig | null;
 }
 
-const store = new Map<string, StoredRow>();
-
-export const mockNotificationLedger = {
-  enqueued: 0,
-  receiptIds: [] as string[],
+type NormalizedSubmission = {
+  name: string;
+  email: string;
+  company: string;
+  locale: string;
+  formToken: string;
+  entryPath: string;
 };
 
-const pendingNotificationReceipts = new Set<string>();
+let testDatabase = createMemoryDocumentRequestDatabase();
 
 export function resetDocumentRequestIntakeForTests(): void {
-  store.clear();
-  mockNotificationLedger.enqueued = 0;
-  mockNotificationLedger.receiptIds.length = 0;
-  pendingNotificationReceipts.clear();
+  testDatabase = createMemoryDocumentRequestDatabase();
 }
 
-/** 模擬通知が一度失敗した受付だけを再送（二重送信しない）。 */
-export function retryMockNotification(receiptId: string): 'queued' | 'missing' | 'already' {
-  if (!receiptId || !pendingNotificationReceipts.has(receiptId)) return 'missing';
-  if (mockNotificationLedger.receiptIds.includes(receiptId)) return 'already';
-  delete process.env.DOCUMENT_REQUEST_MOCK_NOTIFY_FAIL;
-  enqueueNotification(receiptId);
-  pendingNotificationReceipts.delete(receiptId);
-  return 'queued';
+function resolveDeps(deps?: Partial<DocumentRequestDeps>): DocumentRequestDeps {
+  return {
+    db: deps?.db ?? testDatabase,
+    notify: deps?.notify ?? null,
+  };
 }
 
 function contentFingerprint(record: {
@@ -85,26 +90,19 @@ async function idempotencyKey(formToken: string, content: string): Promise<strin
   return `doc.t.${hex}`;
 }
 
-let receiptSeq = 0;
-
 function newReceiptId(now = new Date()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
-  receiptSeq += 1;
-  return `R-${y}${m}${d}-${String(receiptSeq).padStart(4, '0')}`;
+  const rand = [...crypto.getRandomValues(new Uint8Array(2))]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `R-${y}${m}${d}-${rand}`;
 }
 
 function normalizePayload(payload: DocumentRequestPayload): {
   ok: true;
-  value: {
-    name: string;
-    email: string;
-    company: string;
-    locale: string;
-    formToken: string;
-    entryPath: string;
-  };
+  value: NormalizedSubmission;
 } | { ok: false; code: string; honeypot?: boolean } {
   if (payload.website && payload.website.trim()) {
     return { ok: false, code: 'honeypot', honeypot: true };
@@ -130,19 +128,50 @@ function normalizePayload(payload: DocumentRequestPayload): {
   };
 }
 
-function shouldFailNotification(): boolean {
-  return process.env.DOCUMENT_REQUEST_MOCK_NOTIFY_FAIL === '1';
+async function deliverNotification(
+  db: DocumentRequestDatabase,
+  receiptId: string,
+  submission: NormalizedSubmission,
+  notify: DocumentRequestNotifyConfig | null | undefined,
+  options: { claim: boolean },
+): Promise<'queued' | 'pending'> {
+  if (options.claim) {
+    const claimed = await db.tryBeginNotificationDelivery(receiptId);
+    if (!claimed) return 'pending';
+  }
+
+  try {
+    const body = buildDocumentRequestNotifyBody(receiptId, submission);
+    await postDocumentRequestNotification(body, notify ?? { url: '' });
+    await db.markNotificationQueued(receiptId);
+    return 'queued';
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'notify_failed';
+    await db.recordNotificationAttemptFailed(receiptId, message);
+    return 'pending';
+  }
 }
 
-function enqueueNotification(receiptId: string): void {
-  if (shouldFailNotification()) throw new Error('mock_notification_failed');
-  mockNotificationLedger.enqueued += 1;
-  mockNotificationLedger.receiptIds.push(receiptId);
+async function duplicateResult(
+  db: DocumentRequestDatabase,
+  receiptId: string,
+): Promise<DocumentRequestResult> {
+  const status = await db.getNotificationStatus(receiptId);
+  return {
+    ok: true,
+    status: 'stored',
+    delivered: false,
+    duplicate: true,
+    notification: status === 'pending' ? 'pending' : 'queued',
+    receiptId,
+  };
 }
 
 export async function acceptDocumentRequest(
   payload: DocumentRequestPayload,
+  deps?: Partial<DocumentRequestDeps>,
 ): Promise<DocumentRequestResult | { ok: false; error: string }> {
+  const { db, notify } = resolveDeps(deps);
   const norm = normalizePayload(payload);
   if (!norm.ok) {
     if (norm.honeypot) {
@@ -160,29 +189,26 @@ export async function acceptDocumentRequest(
 
   const content = contentFingerprint(norm.value);
   const key = await idempotencyKey(norm.value.formToken, content);
-  const existing = store.get(key);
+  const existing = await db.getIntakeByKey(key);
   if (existing) {
-    return {
-      ok: true,
-      status: 'stored',
-      delivered: false,
-      duplicate: true,
-      notification: 'queued',
-      receiptId: existing.receiptId,
-    };
+    return duplicateResult(db, existing.receipt_id);
   }
 
   const receiptId = newReceiptId();
-  store.set(key, { receiptId, idempotencyKey: key });
+  const insertResult = await db.tryInsertIntake({
+    idempotencyKey: key,
+    receiptId,
+    submissionJson: JSON.stringify(norm.value),
+  });
 
-  let notification: 'queued' | 'pending' = 'pending';
-  try {
-    enqueueNotification(receiptId);
-    notification = 'queued';
-  } catch {
-    notification = 'pending';
-    pendingNotificationReceipts.add(receiptId);
+  if (insertResult === 'duplicate') {
+    const raced = await db.getIntakeByKey(key);
+    if (!raced) throw new Error('duplicate_without_row');
+    return duplicateResult(db, raced.receipt_id);
   }
+
+  await db.insertNotificationPending(receiptId);
+  const notification = await deliverNotification(db, receiptId, norm.value, notify, { claim: false });
 
   return {
     ok: true,
@@ -192,4 +218,59 @@ export async function acceptDocumentRequest(
     notification,
     receiptId,
   };
+}
+
+/** pending の通知だけを再送（claim 付き、二重 POST しない）。 */
+export async function retryDocumentRequestNotification(
+  receiptId: string,
+  deps?: Partial<DocumentRequestDeps>,
+): Promise<'queued' | 'missing' | 'already'> {
+  if (!receiptId) return 'missing';
+  const { db, notify } = resolveDeps(deps);
+  const status = await db.getNotificationStatus(receiptId);
+  if (!status) return 'missing';
+  if (status === 'queued') return 'already';
+
+  const row = await db.getIntakeByReceiptId(receiptId);
+  if (!row) return 'missing';
+  const submission = JSON.parse(row.submission_json) as NormalizedSubmission;
+
+  const result = await deliverNotification(db, receiptId, submission, notify, { claim: true });
+  if (result === 'queued') return 'queued';
+  const after = await db.getNotificationStatus(receiptId);
+  if (after === 'queued') return 'already';
+  if (after === 'pending') return 'already';
+  return 'missing';
+}
+
+/** @deprecated テスト互換。retryDocumentRequestNotification を使う。 */
+export const retryMockNotification = retryDocumentRequestNotification;
+
+/** 進行中（inflight）が残ったまま再起動したとき、一定時間後に claim を解放する。 */
+export const DOCUMENT_REQUEST_INFLIGHT_STALE_SEC = 120;
+
+/** pending の通知をまとめて再試行（cron / 手動バッチ）。 */
+export async function retryPendingDocumentRequestNotifications(
+  deps: DocumentRequestDeps,
+  options?: { inflightStaleSec?: number },
+): Promise<{ processed: number; queued: number; recoveredInflight: number }> {
+  const staleSec = options?.inflightStaleSec ?? DOCUMENT_REQUEST_INFLIGHT_STALE_SEC;
+  const recoveredInflight = await deps.db.recoverStaleInflightNotifications(staleSec);
+  const receiptIds = await deps.db.listPendingReceiptIds();
+  let queued = 0;
+  for (const receiptId of receiptIds) {
+    const result = await retryDocumentRequestNotification(receiptId, deps);
+    if (result === 'queued') queued += 1;
+  }
+  return { processed: receiptIds.length, queued, recoveredInflight };
+}
+
+export function documentRequestNotifyFromEnv(env: {
+  DOCUMENT_REQUEST_NOTIFY_URL?: string;
+  DOCUMENT_REQUEST_NOTIFY_SECRET?: string;
+}): DocumentRequestNotifyConfig | null {
+  const url = env.DOCUMENT_REQUEST_NOTIFY_URL?.trim();
+  if (!url) return null;
+  const secret = env.DOCUMENT_REQUEST_NOTIFY_SECRET?.trim();
+  return secret ? { url, secret } : { url };
 }

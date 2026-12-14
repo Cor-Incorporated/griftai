@@ -41,6 +41,9 @@ Desktop.ini
 .directory
 .Trash-*
 
+# 承認済み顧客向け PDF（約 36MB）。SHA 検証用 fixture のみ。public には置かない。
+tests/fixtures/approved/*.pdf
+
 # test coverage
 coverage/
 *.lcov

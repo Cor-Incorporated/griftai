@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   acceptDocumentRequest,
-  mockNotificationLedger,
   resetDocumentRequestIntakeForTests,
-  retryMockNotification,
+  retryDocumentRequestNotification,
 } from '../../src/lib/document-request/intake';
+import { createFakeDocumentRequestNotify } from '../helpers/fakeDocumentRequestNotify';
 
 const TOKEN_A = 'a'.repeat(32);
 const TOKEN_B = 'b'.repeat(32);
@@ -22,51 +22,66 @@ const base = {
 
 afterEach(() => {
   resetDocumentRequestIntakeForTests();
-  delete process.env.DOCUMENT_REQUEST_MOCK_NOTIFY_FAIL;
 });
 
-describe('資料請求 intake（模擬通知）', () => {
-  it('初回受付で通知を 1 件 enqueue する', async () => {
-    const res = await acceptDocumentRequest(base);
+describe('資料請求 intake（通知 relay 契約）', () => {
+  it('初回受付で relay へ POST 1 回', async () => {
+    const fake = createFakeDocumentRequestNotify();
+    const res = await acceptDocumentRequest(base, { notify: fake.config });
     expect(res).toMatchObject({ ok: true, duplicate: false, notification: 'queued' });
-    expect(mockNotificationLedger.enqueued).toBe(1);
+    expect(fake.posts).toHaveLength(1);
+    expect(fake.posts[0]?.receipt_id).toBe(res.ok ? res.receiptId : '');
   });
 
-  it('同じ申込の再送では通知を増やさない', async () => {
-    await acceptDocumentRequest(base);
-    const retry = await acceptDocumentRequest(base);
+  it('同じ申込の再送では POST を増やさない', async () => {
+    const fake = createFakeDocumentRequestNotify();
+    await acceptDocumentRequest(base, { notify: fake.config });
+    const retry = await acceptDocumentRequest(base, { notify: fake.config });
     expect(retry).toMatchObject({ ok: true, duplicate: true });
-    expect(mockNotificationLedger.enqueued).toBe(1);
+    expect(fake.posts).toHaveLength(1);
   });
 
-  it('同じ申込の並行再送でも通知は 1 件', async () => {
+  it('同じ申込の並行再送でも POST は 1 件', async () => {
+    const fake = createFakeDocumentRequestNotify();
     await Promise.all([
-      acceptDocumentRequest(base),
-      acceptDocumentRequest({ ...base, email: 'taro@example.com' }),
+      acceptDocumentRequest(base, { notify: fake.config }),
+      acceptDocumentRequest({ ...base, email: 'taro@example.com' }, { notify: fake.config }),
     ]);
-    expect(mockNotificationLedger.enqueued).toBe(1);
+    expect(fake.posts).toHaveLength(1);
   });
 
-  it('通知障害でも stored を返し PDF 開始はクライアント側（通知は pending）', async () => {
-    process.env.DOCUMENT_REQUEST_MOCK_NOTIFY_FAIL = '1';
-    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_B });
+  it('relay 障害でも stored を返し通知は pending（queued と言い切らない）', async () => {
+    const fake = createFakeDocumentRequestNotify({ fail: true });
+    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_B }, { notify: fake.config });
     expect(res).toMatchObject({ ok: true, duplicate: false, notification: 'pending' });
-    expect(mockNotificationLedger.enqueued).toBe(0);
+    expect(fake.posts).toHaveLength(0);
   });
 
-  it('通知失敗後は retryMockNotification で 1 件だけ再送できる', async () => {
-    process.env.DOCUMENT_REQUEST_MOCK_NOTIFY_FAIL = '1';
-    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_B });
+  it('通知失敗後は retry で 1 件だけ POST できる', async () => {
+    const failing = createFakeDocumentRequestNotify({ fail: true });
+    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_B }, { notify: failing.config });
     expect(res.ok && res.notification).toBe('pending');
-    expect(retryMockNotification(res.ok ? res.receiptId : '')).toBe('queued');
-    expect(mockNotificationLedger.enqueued).toBe(1);
-    expect(retryMockNotification(res.ok ? res.receiptId : '')).toBe('missing');
+
+    const ok = createFakeDocumentRequestNotify();
+    expect(await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { notify: ok.config })).toBe(
+      'queued',
+    );
+    expect(ok.posts).toHaveLength(1);
+    expect(await retryDocumentRequestNotification(res.ok ? res.receiptId : '', { notify: ok.config })).toBe(
+      'already',
+    );
   });
 
   it('別トークン・同じメールは別受付になる', async () => {
-    const first = await acceptDocumentRequest(base);
-    const second = await acceptDocumentRequest({ ...base, formToken: TOKEN_B });
+    const fake = createFakeDocumentRequestNotify();
+    const first = await acceptDocumentRequest(base, { notify: fake.config });
+    const second = await acceptDocumentRequest({ ...base, formToken: TOKEN_B }, { notify: fake.config });
     expect(first.ok && second.ok && first.receiptId !== second.receiptId).toBe(true);
-    expect(mockNotificationLedger.enqueued).toBe(2);
+    expect(fake.posts).toHaveLength(2);
+  });
+
+  it('notify URL 未設定時は queued にしない', async () => {
+    const res = await acceptDocumentRequest({ ...base, formToken: TOKEN_B }, { notify: null });
+    expect(res).toMatchObject({ ok: true, notification: 'pending' });
   });
 });

@@ -72,7 +72,7 @@ describe('開発コラムと製品相談の行き先', () => {
     expect(html).toContain('href="/#product-demo"');
     expect(html).toContain(`href="${griftCliDeck.href}"`);
     expect(html.indexOf('/#product-demo')).toBeLessThan(html.indexOf(griftCliDeck.href));
-    expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年10月28日[^<]*v0\.9\.1/);
+    expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年12月14日[^<]*最新版/);
     expect(html).toContain('aria-describedby="deck-version"');
     expect(html).toContain('download="grift-cli-overview.pdf"');
   });

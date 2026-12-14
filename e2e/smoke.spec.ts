@@ -2057,7 +2057,10 @@ const PRICING_TAP_TARGETS: Array<{
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 0, href: GITHUB_CLI },
   { name: 'テスト導入（PoC）', exact: true, href: /source=grift-pricing/ },
   { name: 'テスト導入を相談する', exact: true, nth: 0, href: /source=grift-pricing/ },
-  { name: /紹介資料をダウンロード/, href: '/downloads/grift-cli-overview.pdf' },
+  {
+    name: /Grift CLI 紹介資料を直接ダウンロード/,
+    href: '/downloads/grift-cli-overview.pdf',
+  },
   { name: 'テスト導入を相談する', exact: true, nth: 1, href: /source=grift-pricing/ },
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 1, href: GITHUB_CLI },
   { name: 'よくある質問を見る', exact: true, href: '/faq/' },

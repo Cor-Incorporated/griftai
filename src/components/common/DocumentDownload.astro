@@ -79,7 +79,9 @@ const sectionLabel = documentDownloadSectionLabel(locale);
     </a>
   </div>
   <p id="deck-version" class="sr-only">
-    資料版: {griftCliDeck.preparedOn}・{griftCliDeck.pages}ページ・{griftCliDeck.sizeLabel}。{griftCliDeck.note}
+    資料版: {griftCliDeck.preparedOn}・{griftCliDeck.pages}ページ・{griftCliDeck.sizeLabel}。{
+      griftCliDeck.note
+    }
   </p>
   <p class="mt-3 text-xs leading-6 text-text-muted">{griftCliDeck.note}</p>
 </section>

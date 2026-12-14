@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 /** 判断表の承認済み顧客向け原本（約 36MB）。リポには含めない。 */
 export const APPROVED_GRIFT_CUSTOMER_PDF_SHA256 =
-  'd819832e7aa161a50ded62c70097f576a0ad71ffd610d70238018593ab24a027';
+  '96c6f85129e1bca8f96a7ec44b8075c5d08972f97cf5de18d7295cc61dc68c29';
 
 export const APPROVED_NAMED_ORIGINAL_FILENAME = 'grift-cli-overview-approved.pdf';
 

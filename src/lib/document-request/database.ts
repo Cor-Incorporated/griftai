@@ -7,7 +7,14 @@ const migrationSql = readFileSync(
   'utf8'
 );
 
-export type NotificationStatus = 'queued' | 'pending';
+export type NotificationStatus = 'queued' | 'pending' | 'ambiguous';
+
+export type NotificationDeliveryMeta = {
+  status: NotificationStatus;
+  sink_contract: string;
+  sink_ack_at: string | null;
+  last_error: string | null;
+};
 
 export interface IntakeRow {
   idempotency_key: string;
@@ -25,11 +32,21 @@ export interface DocumentRequestDatabase {
   getIntakeByReceiptId(receiptId: string): Promise<IntakeRow | null>;
   insertNotificationPending(receiptId: string): Promise<void>;
   getNotificationStatus(receiptId: string): Promise<NotificationStatus | null>;
+  getNotificationDeliveryMeta(receiptId: string): Promise<NotificationDeliveryMeta | null>;
   tryBeginNotificationDelivery(receiptId: string): Promise<boolean>;
   recoverStaleInflightNotifications(maxAgeSec: number): Promise<number>;
   markNotificationQueued(receiptId: string): Promise<void>;
+  markNotificationAmbiguous(
+    receiptId: string,
+    info: { sinkContract: string; sinkAckAt: string; lastError: string }
+  ): Promise<void>;
   recordNotificationAttemptFailed(receiptId: string, lastError: string): Promise<void>;
+  resolveNotificationAmbiguity(
+    receiptId: string,
+    resolution: 'never_delivered' | 'sink_confirmed'
+  ): Promise<boolean>;
   listPendingReceiptIds(): Promise<string[]>;
+  listAmbiguousReceiptIds(): Promise<string[]>;
 }
 
 type D1Statement = {
@@ -123,6 +140,13 @@ function createExecutor(exec: {
         }>(`SELECT status FROM document_request_notification WHERE receipt_id = ?`, [receiptId])
         .then((row) => row?.status ?? null);
     },
+    getNotificationDeliveryMeta(receiptId) {
+      return exec.first<NotificationDeliveryMeta>(
+        `SELECT status, sink_contract, sink_ack_at, last_error
+         FROM document_request_notification WHERE receipt_id = ?`,
+        [receiptId]
+      );
+    },
     async tryBeginNotificationDelivery(receiptId) {
       const changes = await exec.run(
         `UPDATE document_request_notification
@@ -148,9 +172,19 @@ function createExecutor(exec: {
     async markNotificationQueued(receiptId) {
       await exec.run(
         `UPDATE document_request_notification
-         SET status = 'queued', attempts = attempts + 1, last_error = NULL, updated_at = datetime('now')
+         SET status = 'queued', attempts = attempts + 1, last_error = NULL,
+             sink_contract = 'none', sink_ack_at = NULL, updated_at = datetime('now')
          WHERE receipt_id = ?`,
         [receiptId]
+      );
+    },
+    async markNotificationAmbiguous(receiptId, info) {
+      await exec.run(
+        `UPDATE document_request_notification
+         SET status = 'ambiguous', attempts = attempts + 1, last_error = ?,
+             sink_contract = ?, sink_ack_at = ?, updated_at = datetime('now')
+         WHERE receipt_id = ?`,
+        [info.lastError, info.sinkContract, info.sinkAckAt, receiptId]
       );
     },
     async recordNotificationAttemptFailed(receiptId, lastError) {
@@ -170,6 +204,37 @@ function createExecutor(exec: {
           []
         )
         .then((rows) => rows.map((r) => r.receipt_id));
+    },
+    listAmbiguousReceiptIds() {
+      return exec
+        .all<{
+          receipt_id: string;
+        }>(
+          `SELECT receipt_id FROM document_request_notification WHERE status = 'ambiguous' ORDER BY updated_at`,
+          []
+        )
+        .then((rows) => rows.map((r) => r.receipt_id));
+    },
+    async resolveNotificationAmbiguity(receiptId, resolution) {
+      if (resolution === 'sink_confirmed') {
+        return (
+          (await exec.run(
+            `UPDATE document_request_notification
+             SET status = 'queued', last_error = NULL, updated_at = datetime('now')
+             WHERE receipt_id = ? AND status = 'ambiguous'`,
+            [receiptId]
+          )) > 0
+        );
+      }
+      return (
+        (await exec.run(
+          `UPDATE document_request_notification
+           SET status = 'pending', last_error = 'operator_never_delivered', sink_contract = 'none',
+               sink_ack_at = NULL, updated_at = datetime('now')
+           WHERE receipt_id = ? AND status = 'ambiguous'`,
+          [receiptId]
+        )) > 0
+      );
     },
   };
 }

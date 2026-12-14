@@ -27,7 +27,7 @@ describe('資料請求 notify adapter', () => {
       entryPath: '/contact/',
     });
 
-    await postDocumentRequestNotification(body, {
+    const result = await postDocumentRequestNotification(body, {
       url: 'https://notify.fake.test/grift',
       secret: 's3cr3t',
       fetchImpl,
@@ -35,6 +35,8 @@ describe('資料請求 notify adapter', () => {
 
     expect(body.type).toBe('document_request');
     expect(capturedHeaders['x-document-request-notify-secret']).toBe('s3cr3t');
+    expect(capturedHeaders['x-grift-idempotency-key']).toBe('R-test');
+    expect(result.contract).toBe('none');
   });
 
   it('非 2xx は失敗として扱う', async () => {

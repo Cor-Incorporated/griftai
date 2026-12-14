@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS document_request_intake (
 
 CREATE TABLE IF NOT EXISTS document_request_notification (
   receipt_id TEXT PRIMARY KEY NOT NULL,
-  status TEXT NOT NULL CHECK (status IN ('queued', 'pending')),
+  status TEXT NOT NULL CHECK (status IN ('queued', 'pending', 'ambiguous')),
   attempts INTEGER NOT NULL DEFAULT 0,
   last_error TEXT,
+  sink_contract TEXT NOT NULL DEFAULT 'none',
+  sink_ack_at TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (receipt_id) REFERENCES document_request_intake (receipt_id)
 );
@@ -19,3 +21,7 @@ CREATE TABLE IF NOT EXISTS document_request_notification (
 CREATE INDEX IF NOT EXISTS document_request_notification_pending_idx
   ON document_request_notification (status)
   WHERE status = 'pending';
+
+CREATE INDEX IF NOT EXISTS document_request_notification_ambiguous_idx
+  ON document_request_notification (status)
+  WHERE status = 'ambiguous';

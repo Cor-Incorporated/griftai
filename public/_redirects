@@ -5,3 +5,8 @@
 /team-beta/ /  301
 /estimate-audit /  301
 /estimate-audit/ /  301
+# 2026-12-14: 紹介資料 PDF の本体を dist に同梱せず、cor-jp.com（Firebase Hosting）の公開 asset
+# https://cor-jp.com/assets/grift-cli-overview.pdf へ一時転送する（2026-12-14 承認版・12ページ・36,214,468 byte）。
+# 静的ファイルが _redirects より先に返される挙動でも転送が効くように、PDF は dist から外した。
+# 転送が不要になったら、下の 1 行を削除して 5eed271 の静的 PDF に戻せば元どおり。
+/downloads/grift-cli-overview.pdf https://cor-jp.com/assets/grift-cli-overview.pdf 302

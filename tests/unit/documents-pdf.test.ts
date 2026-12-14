@@ -1,34 +1,37 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { griftCliDeck } from '../../src/config/documents';
 
-// 資料の説明（ページ数・大きさ）は src/config/documents.ts にあり、実体は public/downloads の PDF。
-// 同じ事実が 2 か所にあるので、PDF を差し替えて説明を直し忘れたら落ちるようにする。
-// 落ちた時の message に、説明の値と PDF から読んだ値の両方を入れる。
-const pdfPath = fileURLToPath(new URL(`../../public${griftCliDeck.href}`, import.meta.url));
-const bytes = readFileSync(pdfPath);
+// 資料の本体（PDF）は 2026-12-14 から public/downloads に置かず、Cloudflare Pages の
+// _redirects（302）で cor-jp.com（Firebase Hosting）の公開 PDF へ転送する。
+// このテストは、説明（documents.ts）が承認済み PDF の実測値からずれたら落ちるようにする。
+// 実測値は 2026-12-14 に、転送先の元ファイル（cor-grift-host の public/assets/grift-cli-overview.pdf、
+// 36,214,468 byte・SHA-256 96c6f851…）へ pdfinfo を実行して確かめた。
+const approvedPdf = {
+  bytes: 36214468,
+  pages: 12,
+  preparedOn: '2026-12-14',
+} as const;
 
-function readPageCount(pdf: Buffer): number {
-  // ページの木の根の /Count が、全ページ数。しおり（アウトライン）の /Count 0 などもあるので、最大の値を取る。
-  const counts = [...pdf.toString('latin1').matchAll(/\/Count\s+(\d+)/g)].map((m) => Number(m[1]));
-  return counts.length === 0 ? 0 : Math.max(...counts);
-}
+describe('griftCliDeck と、承認済み PDF', () => {
+  it('href は、/downloads の PDF パスのまま（analytics と download 属性がこの形を前提）', () => {
+    expect(griftCliDeck.href).toBe('/downloads/grift-cli-overview.pdf');
+  });
 
-describe('griftCliDeck と、public の PDF', () => {
-  it('pages は、PDF のページ数と同じ', () => {
-    const actual = readPageCount(bytes);
+  it('pages は、承認済み PDF のページ数と同じ', () => {
+    expect(griftCliDeck.pages, `documents.ts の pages は ${griftCliDeck.pages}`).toBe(
+      approvedPdf.pages
+    );
+  });
+
+  it('sizeLabel は、承認済み PDF の大きさ（MB に丸めた値）と同じ', () => {
+    const actual = `約${Math.round(approvedPdf.bytes / 1024 / 1024)}MB`;
     expect(
-      griftCliDeck.pages,
-      `documents.ts の pages は ${griftCliDeck.pages}、PDF のページ数は ${actual}（${griftCliDeck.href}）`
+      griftCliDeck.sizeLabel,
+      `documents.ts の sizeLabel は ${griftCliDeck.sizeLabel}、承認済み PDF の大きさは ${approvedPdf.bytes} byte（${actual}）`
     ).toBe(actual);
   });
 
-  it('sizeLabel は、PDF の大きさ（KB に丸めた値）と同じ', () => {
-    const actual = `約${Math.round(bytes.length / 1024)}KB`;
-    expect(
-      griftCliDeck.sizeLabel,
-      `documents.ts の sizeLabel は ${griftCliDeck.sizeLabel}、PDF の大きさは ${bytes.length} byte（${actual}）`
-    ).toBe(actual);
+  it('preparedOn は、承認済み PDF の作成日（pdfinfo の CreationDate）と同じ', () => {
+    expect(griftCliDeck.preparedOn).toBe(approvedPdf.preparedOn);
   });
 });

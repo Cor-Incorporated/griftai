@@ -3,7 +3,7 @@ import {
   DOCUMENT_REQUEST_ID,
   DOCUMENT_REQUEST_VERSION,
 } from '@/config/document-request';
-import { createMemoryDocumentRequestDatabase, type DocumentRequestDatabase } from './database';
+import type { DocumentRequestDatabase } from './database';
 import {
   classifyNotificationRetryState,
   type NotificationRetryState,
@@ -52,17 +52,27 @@ type NormalizedSubmission = {
   entryPath: string;
 };
 
-let testDatabase = createMemoryDocumentRequestDatabase();
+let testDatabase: DocumentRequestDatabase | null = null;
 
-export function resetDocumentRequestIntakeForTests(): void {
-  testDatabase = createMemoryDocumentRequestDatabase();
+/**
+ * テスト用: deps.db を省略した呼び出しで使う既定 DB を差し替える。
+ * 本番（Pages Functions）は env の D1 binding を渡すので null のまま。
+ * node:sqlite を持つアダプタは tests/helpers 側からのみ注入する
+ * （本番バンドルに Node 依存を持ち込まないための境界）。
+ */
+export function setDocumentRequestTestDatabase(db: DocumentRequestDatabase | null): void {
+  testDatabase = db;
 }
 
 type ResolvedDocumentRequestDeps = Required<Pick<DocumentRequestDeps, 'db' | 'notify' | 'now'>>;
 
 function resolveDeps(deps?: Partial<DocumentRequestDeps>): ResolvedDocumentRequestDeps {
+  const db = deps?.db ?? testDatabase;
+  if (!db) {
+    throw new Error('db_unconfigured');
+  }
   return {
-    db: deps?.db ?? testDatabase,
+    db,
     notify: deps?.notify ?? null,
     now: deps?.now ?? (() => Date.now()),
   };

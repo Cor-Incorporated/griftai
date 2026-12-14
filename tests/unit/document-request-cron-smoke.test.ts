@@ -3,11 +3,11 @@ import {
   onRequestPost,
   runDocumentRequestNotifyRetry,
 } from '../../functions/api/cron/document-request-notify-retry';
-import { createMemoryD1Binding } from '../../src/lib/document-request/database';
+import { acceptDocumentRequest } from '../../src/lib/document-request/intake';
 import {
-  acceptDocumentRequest,
+  createMemoryD1Binding,
   resetDocumentRequestIntakeForTests,
-} from '../../src/lib/document-request/intake';
+} from '../helpers/documentRequestSqlite';
 import { createFakeDocumentRequestNotify } from '../helpers/fakeDocumentRequestNotify';
 
 const CRON_SECRET = 'vitest-document-request-cron-fixture';

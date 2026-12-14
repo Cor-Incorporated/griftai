@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DOCUMENT_REQUEST_PDF_HREF } from '../../src/config/document-request';
-import {
-  acceptDocumentRequest,
-  resetDocumentRequestIntakeForTests,
-} from '../../src/lib/document-request/intake';
+import { acceptDocumentRequest } from '../../src/lib/document-request/intake';
+import { resetDocumentRequestIntakeForTests } from '../helpers/documentRequestSqlite';
 
 const TOKEN = 'b'.repeat(32);
 

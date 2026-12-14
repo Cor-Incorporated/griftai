@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { DOCUMENT_REQUEST_IDEMPOTENT_RETRY_WINDOW_SEC } from '../../src/lib/document-request/notifyContract';
 import type { DocumentRequestDatabase } from '../../src/lib/document-request/database';
-import { createMemoryD1Binding } from '../../src/lib/document-request/database';
+import { createMemoryD1Binding } from '../helpers/documentRequestSqlite';
 import { runDocumentRequestNotifyRetry } from '../../functions/api/cron/document-request-notify-retry';
 import {
   acceptDocumentRequest,

@@ -1,11 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
-
-const migrationSql = readFileSync(
-  fileURLToPath(new URL('../../../migrations/document-request/0001_init.sql', import.meta.url)),
-  'utf8'
-);
+/**
+ * 資料請求 DB アダプタ（本番 Pages Functions 用）。
+ *
+ * このモジュールは Pages Functions のバンドル対象（functions/ → src/lib）なので、
+ * Node 組み込みモジュール（node:fs / node:sqlite / node:url）を静的 import しては
+ * ならない。Workers runtime（nodejs_compat なし）はそれらの解決に失敗し、起動が
+ * 壊れる（PR #188 の配備失敗と同じ症状）。node:sqlite を使うテスト用アダプタは
+ * tests/helpers/documentRequestSqlite.ts に隔離し、ここは D1 binding を包む
+ * ランタイムパスだけを置く。
+ */
 
 export type NotificationStatus = 'queued' | 'pending' | 'ambiguous';
 
@@ -67,29 +69,25 @@ export type D1DatabaseLike = {
 
 type RunResult = { meta?: { changes?: number } };
 
-function sqlParams(params: unknown[]): SQLInputValue[] {
-  return params as SQLInputValue[];
-}
-
 export function wrapD1Database(d1: D1DatabaseLike): DocumentRequestDatabase {
   return createExecutor({
     async run(sql: string, params: unknown[]) {
       const result = (await d1
         .prepare(sql)
-        .bind(...sqlParams(params))
+        .bind(...params)
         .run()) as RunResult;
       return result.meta?.changes ?? 0;
     },
     first<T>(sql: string, params: unknown[]) {
       return d1
         .prepare(sql)
-        .bind(...sqlParams(params))
+        .bind(...params)
         .first<T>();
     },
     all<T>(sql: string, params: unknown[]) {
       return d1
         .prepare(sql)
-        .bind(...sqlParams(params))
+        .bind(...params)
         .all<T>()
         .then((r) => r.results ?? []);
     },
@@ -274,70 +272,4 @@ function createExecutor(exec: {
 function isUniqueConstraint(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return /UNIQUE constraint failed|SQLITE_CONSTRAINT_UNIQUE|duplicate key/i.test(msg);
-}
-
-export function applyMigrationsSqlite(db: DatabaseSync): void {
-  db.exec(migrationSql);
-}
-
-export function createMemoryDocumentRequestDatabase(): DocumentRequestDatabase {
-  const sqlite = new DatabaseSync(':memory:');
-  applyMigrationsSqlite(sqlite);
-  return wrapSqliteDatabase(sqlite);
-}
-
-/** Vitest 用: Pages の D1 binding と同じ API でメモリ DB を包む。 */
-export function createMemoryD1Binding(): { binding: D1DatabaseLike; db: DocumentRequestDatabase } {
-  const sqlite = new DatabaseSync(':memory:');
-  applyMigrationsSqlite(sqlite);
-  const db = wrapSqliteDatabase(sqlite);
-  const binding: D1DatabaseLike = {
-    prepare(sql: string) {
-      return {
-        bind(...params: SQLInputValue[]) {
-          const bound = sqlParams(params);
-          return {
-            async run() {
-              const result = sqlite.prepare(sql).run(...bound);
-              return { success: true, meta: { changes: Number(result.changes) } };
-            },
-            async first<T>() {
-              const row = sqlite.prepare(sql).get(...bound) as T | undefined;
-              return row ?? null;
-            },
-            async all<T>() {
-              return { results: sqlite.prepare(sql).all(...bound) as T[] };
-            },
-          };
-        },
-      };
-    },
-  };
-  return { binding, db };
-}
-
-export function createFileDocumentRequestDatabase(filePath: string): {
-  db: DocumentRequestDatabase;
-  close: () => void;
-} {
-  const sqlite = new DatabaseSync(filePath);
-  applyMigrationsSqlite(sqlite);
-  return { db: wrapSqliteDatabase(sqlite), close: () => sqlite.close() };
-}
-
-function wrapSqliteDatabase(sqlite: DatabaseSync): DocumentRequestDatabase {
-  return createExecutor({
-    run(sql: string, params: unknown[]) {
-      const result = sqlite.prepare(sql).run(...sqlParams(params));
-      return Promise.resolve(Number(result.changes));
-    },
-    first<T>(sql: string, params: unknown[]) {
-      const row = sqlite.prepare(sql).get(...sqlParams(params)) as T | undefined;
-      return Promise.resolve(row ?? null);
-    },
-    all<T>(sql: string, params: unknown[]) {
-      const rows = sqlite.prepare(sql).all(...sqlParams(params)) as T[];
-      return Promise.resolve(rows);
-    },
-  });
 }

@@ -3,10 +3,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createFileDocumentRequestDatabase } from '../../src/lib/document-request/database';
+import {
+  createFileDocumentRequestDatabase,
+  resetDocumentRequestIntakeForTests,
+} from '../helpers/documentRequestSqlite';
 import {
   acceptDocumentRequest,
-  resetDocumentRequestIntakeForTests,
   retryDocumentRequestNotification,
   retryPendingDocumentRequestNotifications,
 } from '../../src/lib/document-request/intake';

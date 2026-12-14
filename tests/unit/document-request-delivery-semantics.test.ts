@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { DocumentRequestDatabase } from '../../src/lib/document-request/database';
-import { createMemoryDocumentRequestDatabase } from '../../src/lib/document-request/database';
+import {
+  createMemoryDocumentRequestDatabase,
+  resetDocumentRequestIntakeForTests,
+} from '../helpers/documentRequestSqlite';
 import {
   acceptDocumentRequest,
-  resetDocumentRequestIntakeForTests,
   resolveDocumentRequestNotificationAmbiguity,
   retryDocumentRequestNotification,
 } from '../../src/lib/document-request/intake';

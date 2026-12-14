@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createMemoryD1Binding } from '../../src/lib/document-request/database';
+import { createMemoryD1Binding } from '../helpers/documentRequestSqlite';
 import { runDocumentRequestNotifyRetry } from '../../functions/api/cron/document-request-notify-retry';
 import {
   acceptDocumentRequest,

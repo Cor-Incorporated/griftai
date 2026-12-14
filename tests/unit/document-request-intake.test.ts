@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   acceptDocumentRequest,
-  resetDocumentRequestIntakeForTests,
   retryDocumentRequestNotification,
 } from '../../src/lib/document-request/intake';
+import { resetDocumentRequestIntakeForTests } from '../helpers/documentRequestSqlite';
 import { createFakeDocumentRequestNotify } from '../helpers/fakeDocumentRequestNotify';
+
+// 読み込み時点で既定 DB を入れる（旧 intake.ts が import 時にメモリ DB を作っていた役割）。
+resetDocumentRequestIntakeForTests();
 
 const TOKEN_A = 'a'.repeat(32);
 const TOKEN_B = 'b'.repeat(32);

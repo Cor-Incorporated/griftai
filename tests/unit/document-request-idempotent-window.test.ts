@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DOCUMENT_REQUEST_IDEMPOTENT_RETRY_WINDOW_SEC } from '../../src/lib/document-request/notifyContract';
 import type { DocumentRequestDatabase } from '../../src/lib/document-request/database';
-import { createMemoryDocumentRequestDatabase } from '../../src/lib/document-request/database';
+import { createMemoryDocumentRequestDatabase } from '../helpers/documentRequestSqlite';
 import {
   acceptDocumentRequest,
   getNotificationRetryStateForReceipt,

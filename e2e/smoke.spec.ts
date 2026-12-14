@@ -251,7 +251,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(page.locator('#what-test')).toContainText('テスト併修率');
   });
 
-  test('the first screen gives the offer and labels the old PDF before download', async ({
+  test('the first screen gives the offer and labels the latest PDF before download', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -271,7 +271,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(example).toBeInViewport({ ratio: 1 });
     await expect(hero.locator('a').first()).toHaveAttribute('href', '#product-demo');
     expect((await example.boundingBox())!.y).toBeLessThan((await deck.boundingBox())!.y);
-    await expect(deck).toHaveAccessibleDescription(/2026年10月28日.*旧版.*v0\.9\.1/);
+    await expect(deck).toHaveAccessibleDescription(/2026年12月14日.*最新版（導入検討企業向け）/);
     await expect(hero.locator('#deck-note')).toBeVisible();
     await expect(hero.locator('#deck-note')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#pricing')).toContainText('人材紹介会社、SES企業、自社開発企業');

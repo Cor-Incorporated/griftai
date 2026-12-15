@@ -5,7 +5,7 @@
  * read, logged, or surfaced.
  */
 
-const WEBHOOK_HOST = "hooks.slack.com";
+const WEBHOOK_HOST = 'hooks.slack.com';
 const WEBHOOK_PATH_PATTERN = /^\/services\/[A-Za-z0-9/_-]{1,200}$/;
 const WEBHOOK_MAX_LENGTH = 512;
 
@@ -13,7 +13,7 @@ const WEBHOOK_MAX_LENGTH = 512;
 export const SINK_FETCH_TIMEOUT_MS = 10_000;
 
 export function validateWebhookUrl(raw: string | undefined): string | null {
-  if (typeof raw !== "string" || raw.length === 0 || raw.length > WEBHOOK_MAX_LENGTH) {
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > WEBHOOK_MAX_LENGTH) {
     return null;
   }
   let url: URL;
@@ -22,11 +22,11 @@ export function validateWebhookUrl(raw: string | undefined): string | null {
   } catch {
     return null;
   }
-  if (url.protocol !== "https:") return null;
+  if (url.protocol !== 'https:') return null;
   if (url.hostname !== WEBHOOK_HOST) return null;
-  if (url.port !== "") return null;
-  if (url.username !== "" || url.password !== "") return null;
-  if (url.search !== "" || url.hash !== "") return null;
+  if (url.port !== '') return null;
+  if (url.username !== '' || url.password !== '') return null;
+  if (url.search !== '' || url.hash !== '') return null;
   if (!WEBHOOK_PATH_PATTERN.test(url.pathname)) return null;
   return url.toString();
 }
@@ -43,10 +43,10 @@ export type SinkOutcome = { readonly delivered: boolean };
 export async function postToSlackSink(webhookUrl: string, payload: string): Promise<SinkOutcome> {
   try {
     const response = await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: payload,
-      redirect: "manual",
+      redirect: 'manual',
       signal: AbortSignal.timeout(SINK_FETCH_TIMEOUT_MS),
     });
     const delivered = response.status >= 200 && response.status <= 299;

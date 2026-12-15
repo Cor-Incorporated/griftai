@@ -1,6 +1,6 @@
-import type { RelayEnv } from "./env";
+import type { RelayEnv } from './env';
 
-const SECRET_HEADER = "x-document-request-notify-secret";
+const SECRET_HEADER = 'x-document-request-notify-secret';
 const SECRET_MIN_LENGTH = 32;
 const SECRET_MAX_LENGTH = 512;
 const PRINTABLE_ASCII = /^[\x21-\x7E]+$/;
@@ -11,15 +11,15 @@ const PRINTABLE_ASCII = /^[\x21-\x7E]+$/;
  * A configured secret that fails this gate authenticates nobody (fail closed).
  */
 export function isHighEntropySecret(value: string | undefined): value is string {
-  if (typeof value !== "string") return false;
+  if (typeof value !== 'string') return false;
   if (value.length < SECRET_MIN_LENGTH || value.length > SECRET_MAX_LENGTH) return false;
   if (!PRINTABLE_ASCII.test(value)) return false;
   const classes = new Set<string>();
   for (const char of value) {
-    if (char >= "a" && char <= "z") classes.add("lower");
-    else if (char >= "A" && char <= "Z") classes.add("upper");
-    else if (char >= "0" && char <= "9") classes.add("digit");
-    else classes.add("other");
+    if (char >= 'a' && char <= 'z') classes.add('lower');
+    else if (char >= 'A' && char <= 'Z') classes.add('upper');
+    else if (char >= '0' && char <= '9') classes.add('digit');
+    else classes.add('other');
   }
   return classes.size >= 3;
 }
@@ -52,7 +52,7 @@ function fixedTimeEqual(presented: string, expected: string): boolean {
 export function authenticate(request: Request, env: RelayEnv): boolean {
   const configured = env.GRIFT_SLACK_RELAY_SECRET;
   if (!isHighEntropySecret(configured)) return false;
-  const presented = request.headers.get(SECRET_HEADER) ?? "";
+  const presented = request.headers.get(SECRET_HEADER) ?? '';
   if (presented.length > SECRET_MAX_LENGTH) return false;
   return fixedTimeEqual(presented, configured);
 }

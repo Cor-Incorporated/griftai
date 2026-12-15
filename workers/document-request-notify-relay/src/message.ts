@@ -5,7 +5,7 @@
  * override (the channel is a property of the admin-pinned webhook).
  */
 
-export const FIXED_TEST_LABEL = "GRIFT-TEST document-request notify relay";
+export const FIXED_TEST_LABEL = 'GRIFT-TEST document-request notify relay';
 
 export function buildSlackMessage(sanitizedReceiptId: string): string {
   return `${FIXED_TEST_LABEL} receipt=${sanitizedReceiptId}`;

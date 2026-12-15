@@ -4,15 +4,15 @@
  */
 
 const JSON_HEADERS: Record<string, string> = {
-  "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store",
-  "x-content-type-options": "nosniff",
+  'content-type': 'application/json; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
 };
 
 function jsonResponse(
   status: number,
   body: string,
-  extraHeaders: Record<string, string> = {},
+  extraHeaders: Record<string, string> = {}
 ): Response {
   return new Response(body, { status, headers: { ...JSON_HEADERS, ...extraHeaders } });
 }

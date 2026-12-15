@@ -1,11 +1,11 @@
-import { authenticate } from "./auth";
-import type { RelayEnv } from "./env";
-import { parseSenderWireRequest, sanitizeReceiptId } from "./fixture";
-import { relayResponses } from "./http";
-import { buildSlackPayload } from "./message";
-import { postToSlackSink, validateWebhookUrl } from "./webhook";
+import { authenticate } from './auth';
+import type { RelayEnv } from './env';
+import { parseSenderWireRequest, sanitizeReceiptId } from './fixture';
+import { relayResponses } from './http';
+import { buildSlackPayload } from './message';
+import { postToSlackSink, validateWebhookUrl } from './webhook';
 
-const ROUTE_PATH = "/notify";
+const ROUTE_PATH = '/notify';
 
 /**
  * Request order (each step fails into one fixed generic response):
@@ -15,8 +15,8 @@ const ROUTE_PATH = "/notify";
  */
 export async function handleRelayRequest(request: Request, env: RelayEnv): Promise<Response> {
   const url = new URL(request.url);
-  if (url.pathname !== ROUTE_PATH || url.search !== "") return relayResponses.notFound();
-  if (request.method !== "POST") return relayResponses.methodNotAllowed();
+  if (url.pathname !== ROUTE_PATH || url.search !== '') return relayResponses.notFound();
+  if (request.method !== 'POST') return relayResponses.methodNotAllowed();
   if (!authenticate(request, env)) return relayResponses.unauthorized();
   const webhookUrl = validateWebhookUrl(env.GRIFT_SLACK_WEBHOOK_URL);
   if (webhookUrl === null) return relayResponses.unavailable();

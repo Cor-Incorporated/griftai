@@ -23,6 +23,7 @@ export default defineConfig({
       'tests/unit/document-request-f-fetch-contract.test.ts',
       'tests/unit/document-download-contract.test.ts',
       'tests/unit/document-request-copy.test.ts',
+      'tests/unit/document-request-internal-schedule-lane.test.ts',
       'tests/unit/documents-pdf.test.ts',
     ],
   },

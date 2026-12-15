@@ -9,6 +9,7 @@ interface Env {
   DOCUMENT_REQUEST_DB: import('../../../src/lib/document-request/database').D1DatabaseLike;
   DOCUMENT_REQUEST_NOTIFY_URL?: string;
   DOCUMENT_REQUEST_NOTIFY_SECRET?: string;
+  DOCUMENT_REQUEST_NOTIFY_RELAY?: import('../../../src/lib/document-request/notifyEnv').DocumentRequestNotifyRelayBinding;
   DOCUMENT_REQUEST_CRON_SECRET?: string;
 }
 

@@ -12,3 +12,8 @@ migrations_dir = "migrations/document-request"
 # DOCUMENT_REQUEST_NOTIFY_URL
 # DOCUMENT_REQUEST_NOTIFY_SECRET
 # DOCUMENT_REQUEST_CRON_SECRET
+#
+# 任意: Slack relay への service binding（公開 relay URL 不要）
+# [[services]]
+# binding = "DOCUMENT_REQUEST_NOTIFY_RELAY"
+# service = "<slack-relay-worker-name>"

@@ -388,12 +388,5 @@ export async function retryPendingDocumentRequestNotifications(
   return { processed: receiptIds.length, queued, recoveredInflight };
 }
 
-export function documentRequestNotifyFromEnv(env: {
-  DOCUMENT_REQUEST_NOTIFY_URL?: string;
-  DOCUMENT_REQUEST_NOTIFY_SECRET?: string;
-}): DocumentRequestNotifyConfig | null {
-  const url = env.DOCUMENT_REQUEST_NOTIFY_URL?.trim();
-  if (!url) return null;
-  const secret = env.DOCUMENT_REQUEST_NOTIFY_SECRET?.trim();
-  return secret ? { url, secret } : { url };
-}
+export { documentRequestNotifyFromEnv, DOCUMENT_REQUEST_NOTIFY_RELAY_URL } from './notifyEnv';
+export type { DocumentRequestNotifyEnv, DocumentRequestNotifyRelayBinding } from './notifyEnv';

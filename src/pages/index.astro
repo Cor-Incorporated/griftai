@@ -165,7 +165,11 @@ const outputExample = [
             rel="noreferrer"
             class="cta-primary">テスト導入を相談する</a
           >
-          <a href={griftCliDeck.href} download aria-describedby="deck-note" class="cta-secondary"
+          {
+            /* 資料の入口は既存の資料請求フォームへ案内する（#188 受入調査の修正）。
+              旧直接 PDF URL は DocumentDownload 内の明示的な直リンク（受付なし）と _redirects で維持 */
+          }
+          <a href="#document-request" aria-describedby="deck-note" class="cta-secondary"
             >資料をダウンロード（{griftCliDeck.format}・{griftCliDeck.pages}ページ）</a
           >
         </div>

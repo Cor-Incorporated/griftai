@@ -21,9 +21,13 @@ const sectionLead =
   locale === 'en'
     ? 'Enter your name and email. After submit, your browser starts downloading the PDF (no email wait).'
     : '氏名・メールをご記入のうえ送信すると、この場で PDF の取得を開始します。メールでの送付待ちはありません。';
+// 主CTA（ヒーローなど）からフォームへ案内するためのアンカー。
+// 1ページに1つの DocumentDownload を前提とするので、ページ内で一意になる。
+// tabindex="-1" と scroll-mt-24 は、フラグメント移動時にフォーカスを置き、
+// 固定ヘッダーに見出しを隠さないため（main-content と同じ作り方）。
 ---
 
-<section class={embedded ? 'mt-6' : 'py-10'}>
+<section id="document-request" tabindex="-1" class={`scroll-mt-24 ${embedded ? 'mt-6' : 'py-10'}`}>
   {
     !embedded && (
       <>

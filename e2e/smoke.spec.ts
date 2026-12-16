@@ -215,7 +215,8 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(hero.getByText(/人材紹介会社・SESの営業や自社の採用担当/)).toBeVisible();
     for (const locator of [
       hero.locator('a[href*="intent=grift-team-beta"]'),
-      hero.locator('a[href="/downloads/grift-cli-overview.pdf"]'),
+      // 資料の入口は既存の資料請求フォーム（#cta 内）への案内（#188 受入調査の修正）
+      hero.locator('a[href="#document-request"]'),
     ]) {
       await expect(locator).toBeVisible();
       const box = await locator.boundingBox();
@@ -266,7 +267,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     ]) {
       await expect(hero.getByText(value)).toBeInViewport({ ratio: 1 });
     }
-    const deck = hero.locator('a[download]');
+    const deck = hero.locator('a[href="#document-request"]');
     const example = hero.locator('a[href="#product-demo"]');
     await expect(example).toBeInViewport({ ratio: 1 });
     await expect(hero.locator('a').first()).toHaveAttribute('href', '#product-demo');
@@ -772,7 +773,14 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
 
   test('the top page offers the deck from the hero and the final CTA', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator(`#hero a[href="${deckHref}"]`)).toBeVisible();
+    // ヒーローの資料ボタンは、既存の資料請求フォーム（#cta 内・ページで一意）へ案内する
+    const deckEntry = page.locator('#hero a[href="#document-request"]');
+    await expect(deckEntry).toBeVisible();
+    const target = page.locator('#cta #document-request');
+    await expect(target).toHaveCount(1);
+    await expect(page.locator('#document-request')).toHaveCount(1);
+    await expect(target.locator('form[action="/api/contact/document-request"]')).toHaveCount(1);
+    // 明示的な直リンク（受付なし・旧 URL）は最後まで残す
     await expect(
       page.locator(`#cta [data-testid="document-download"] a[href="${deckHref}"]`)
     ).toHaveCount(1);
@@ -835,12 +843,27 @@ test.describe('TEP page and plain words (2026-10)', () => {
     const response = await page.goto('/tep/');
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('git履歴から、確かめられる事実を取り出す方法');
+    // アウトライン（目次と同じ読み順の項目）は見出しに紐づく section。
+    // 資料請求フォームの section#document-request は見出しを持たないアンカーなので数えない
     const ids = await page
-      .locator('main section[id]')
+      .locator('main section[id][aria-labelledby]')
       .evaluateAll((sections) => sections.map((section) => section.id));
     expect(ids).toEqual(['why', 'what', 'how', 'not', 'compare', 'use', 'next']);
     // 架空の例は、架空であることを先に書く
     await expect(page.locator('#use figure figcaption')).toContainText('架空の例です。');
+  });
+
+  test('the TEP page keeps the document-request form anchor outside the outline', async ({
+    page,
+  }) => {
+    await page.goto('/tep/');
+    // 資料請求フォーム（#188）は /tep のアウトライン項目ではなく、DocumentDownload の中の
+    // フォームへのアンカーとして置かれる。ページで一意で、フォームの受け先が付随する
+    const requestForm = page.locator('[data-testid="document-download"] > #document-request');
+    await expect(requestForm).toHaveCount(1);
+    await expect(requestForm.locator('form[action="/api/contact/document-request"]')).toHaveCount(
+      1
+    );
   });
 
   test('the glossary is folded and shows CLI names in the layout for each width', async ({
@@ -1058,7 +1081,11 @@ test.describe('Analytics: tags only on the production host, events for CTAs and 
       document.addEventListener('click', (event) => event.preventDefault());
     });
     await page.locator('#hero a[href*="intent=grift-team-beta"]').click();
-    await page.locator('#hero a[href$=".pdf"]').click();
+    // ヒーローの資料ボタンはフォームへの案内（#document-request）になったので、
+    // deck_download は最後の明示的な直リンク（受付なし・#cta 内）で数える
+    await page
+      .locator('#cta [data-testid="document-download"] a[data-legacy-document-pdf]')
+      .click();
 
     const events = await page.evaluate(() =>
       (window.dataLayer as unknown[])
@@ -1077,8 +1104,15 @@ test.describe('Analytics: tags only on the production host, events for CTAs and 
     expect(events).toContainEqual([
       'event',
       'deck_download',
-      expect.objectContaining({ file_name: 'grift-cli-overview.pdf', placement: 'hero' }),
+      expect.objectContaining({ file_name: 'grift-cli-overview.pdf', placement: 'cta' }),
     ]);
+    const heroDeckEvents = events.filter(
+      (event) =>
+        Array.isArray(event) &&
+        event[1] === 'deck_download' &&
+        (event[2] as { placement?: string })?.placement === 'hero'
+    );
+    expect(heroDeckEvents, 'ヒーローから PDF へ直行するボタンはもうない').toEqual([]);
   });
 });
 
@@ -2018,10 +2052,16 @@ test.describe('トップのクリック領域', () => {
       await reception.close();
 
       const deck = hero.getByRole('link', { name: /資料をダウンロード/ });
-      // 静的 PDF は dist に無いので、実ダウンロードは preview では確認できない（_redirects は効かない）。
-      // 押せることと、行き先と保存名の約束（href と download 属性）だけを確かめる。
-      await expect(deck).toHaveAttribute('href', '/downloads/grift-cli-overview.pdf');
-      await expect(deck).toHaveAttribute('download', '');
+      // 押すと既存の資料請求フォーム（#document-request・ページで一意）へ案内され、
+      // フォーカスがフォームに移る（固定ヘッダーに隠れない scroll-mt-24 付き）
+      await expect(deck).toHaveAttribute('href', '#document-request');
+      await deck.click();
+      const requestForm = page.locator('#document-request');
+      await expect(requestForm).toBeInViewport();
+      await expect(requestForm).toBeFocused();
+      await expect(
+        requestForm.locator('form[action="/api/contact/document-request"]')
+      ).toBeInViewport();
 
       const proof = page.locator('#social-proof');
       const caseCard = proof.getByRole('listitem').filter({
@@ -2061,7 +2101,10 @@ const PRICING_TAP_TARGETS: Array<{
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 0, href: GITHUB_CLI },
   { name: 'テスト導入（PoC）', exact: true, href: /source=grift-pricing/ },
   { name: 'テスト導入を相談する', exact: true, nth: 0, href: /source=grift-pricing/ },
-  { name: /紹介資料をダウンロード/, href: '/downloads/grift-cli-overview.pdf' },
+  {
+    name: /Grift CLI 紹介資料を直接ダウンロード/,
+    href: '/downloads/grift-cli-overview.pdf',
+  },
   { name: 'テスト導入を相談する', exact: true, nth: 1, href: /source=grift-pricing/ },
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 1, href: GITHUB_CLI },
   { name: 'よくある質問を見る', exact: true, href: '/faq/' },

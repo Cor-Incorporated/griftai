@@ -356,19 +356,23 @@ test.describe('All sitemap routes at 390px (WCAG 2.2 AA)', () => {
   });
 });
 
-test('white page and outlined download remain distinct without section tints', async ({ page }) => {
+test('white page and outlined document CTA remain distinct without section tints', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   for (const selector of ['body', '#product', 'footer']) {
     await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   }
   const trial = page.locator('#hero .cta-primary');
-  const download = page.locator('#hero a[download]');
-  await expect(download).toHaveCSS(
+  // ヒーローの資料CTAは PDF 直行から資料請求フォーム（#document-request）への案内になった（#188）
+  const documentCta = page.locator('#hero a[href="#document-request"]');
+  await expect(documentCta).toBeVisible();
+  await expect(documentCta).toHaveCSS(
     'border-top-color',
     await trial.evaluate((el) => getComputedStyle(el).backgroundColor)
   );
-  expect((await download.boundingBox())?.width).toBe((await trial.boundingBox())?.width);
+  expect((await documentCta.boundingBox())?.width).toBe((await trial.boundingBox())?.width);
 });
 
 test('the title on a column image has an opaque background', async ({ page }) => {

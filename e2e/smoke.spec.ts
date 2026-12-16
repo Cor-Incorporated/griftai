@@ -843,12 +843,27 @@ test.describe('TEP page and plain words (2026-10)', () => {
     const response = await page.goto('/tep/');
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('git履歴から、確かめられる事実を取り出す方法');
+    // アウトライン（目次と同じ読み順の項目）は見出しに紐づく section。
+    // 資料請求フォームの section#document-request は見出しを持たないアンカーなので数えない
     const ids = await page
-      .locator('main section[id]')
+      .locator('main section[id][aria-labelledby]')
       .evaluateAll((sections) => sections.map((section) => section.id));
     expect(ids).toEqual(['why', 'what', 'how', 'not', 'compare', 'use', 'next']);
     // 架空の例は、架空であることを先に書く
     await expect(page.locator('#use figure figcaption')).toContainText('架空の例です。');
+  });
+
+  test('the TEP page keeps the document-request form anchor outside the outline', async ({
+    page,
+  }) => {
+    await page.goto('/tep/');
+    // 資料請求フォーム（#188）は /tep のアウトライン項目ではなく、DocumentDownload の中の
+    // フォームへのアンカーとして置かれる。ページで一意で、フォームの受け先が付随する
+    const requestForm = page.locator('[data-testid="document-download"] > #document-request');
+    await expect(requestForm).toHaveCount(1);
+    await expect(requestForm.locator('form[action="/api/contact/document-request"]')).toHaveCount(
+      1
+    );
   });
 
   test('the glossary is folded and shows CLI names in the layout for each width', async ({

@@ -1,0 +1,19 @@
+# 配備は行わない。D1 スキーマと Pages Functions の binding 名の参照用。
+name = "griftai-document-request"
+compatibility_date = "2024-09-23"
+
+[[d1_databases]]
+binding = "DOCUMENT_REQUEST_DB"
+database_name = "grift-document-request"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations/document-request"
+
+# Pages / Worker のシークレット（値は Bitwarden。ローカル検証は偽 URL のみ）
+# DOCUMENT_REQUEST_NOTIFY_URL
+# DOCUMENT_REQUEST_NOTIFY_SECRET
+# DOCUMENT_REQUEST_CRON_SECRET
+#
+# 任意: Slack relay への service binding（公開 relay URL 不要）
+# [[services]]
+# binding = "DOCUMENT_REQUEST_NOTIFY_RELAY"
+# service = "<slack-relay-worker-name>"

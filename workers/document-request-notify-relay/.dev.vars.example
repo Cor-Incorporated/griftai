@@ -1,0 +1,7 @@
+# PLACEHOLDERS ONLY — never commit real values; this file is documentation.
+# Real values are provisioned via the approved secret flow described in
+# README.md (production approval boundary), only after review.
+# The secret is presented by callers in the x-document-request-notify-secret
+# header (the exact header the tracked Grift sender emits).
+GRIFT_SLACK_RELAY_SECRET=__GENERATE_RANDOM_32_PLUS_CHARS_MIXED_CLASSES__
+GRIFT_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/PLACEHOLDER/PLACEHOLDER/NOT_A_REAL_WEBHOOK

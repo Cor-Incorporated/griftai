@@ -1,0 +1,12 @@
+{
+  // LOCAL-ONLY CANDIDATE — do not deploy from this directory without review.
+  // Secrets (GRIFT_SLACK_RELAY_SECRET, GRIFT_SLACK_WEBHOOK_URL) are
+  // admin-provisioned at deploy-review time and never stored in files.
+  // See README.md "Production approval boundary" before wiring anything real.
+  "name": "grift-document-request-notify-relay",
+  "main": "src/relay.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {},
+}

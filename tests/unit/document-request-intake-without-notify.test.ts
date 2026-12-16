@@ -39,7 +39,7 @@ const UI_AND_CONFIG = [
   'src/config/document-request-copy.ts',
   'src/config/document-request-pdf-delivery.ts',
   'src/config/document-download-copy.ts',
-  'wrangler.toml',
+  'wrangler.toml.example',
 ] as const;
 
 const readCandidate = (absolutePath: string): string => readFileSync(absolutePath, 'utf8');
@@ -65,8 +65,14 @@ describe('資料請求: 通知はこのリリースでは常に無効', () => {
     expect(existsSync(join(ROOT, 'workers/document-request-notify-relay'))).toBe(false);
   });
 
-  it('wrangler.toml に service binding も cron も無い（D1 binding のみ・配備しない）', () => {
-    const source = readCandidate(join(ROOT, 'wrangler.toml'));
+  it('Pages の既存の設定を上書きするルート設定を置かない', () => {
+    for (const name of ['wrangler.toml', 'wrangler.json', 'wrangler.jsonc']) {
+      expect(existsSync(join(ROOT, name)), name).toBe(false);
+    }
+  });
+
+  it('設定例には D1 のみを記載し、service binding と cron を含めない', () => {
+    const source = readCandidate(join(ROOT, 'wrangler.toml.example'));
     expect(source).not.toMatch(/\[\[services\]\]/);
     expect(source).not.toMatch(/\bcrons\b/);
     expect(source).not.toMatch(/\[triggers\]/);

@@ -33,14 +33,13 @@ cron、relay worker は配備されたことがなく、この候補にも含め
 
 ## 配備しないもの
 
-- `wrangler.toml` は binding 名と migration の参照用（database_id はプレースホルダ）。
-  配備、`wrangler d1 execute --remote`、シークレット登録はこの候補の外（人間ゲート）。
-  `pages_build_output_dir` は意図的に持たせない。この鍵がある wrangler.toml は、
-  Cloudflare Pages の Git integration が checkout の配備設定として読み得る。
-  この候補の wrangler.toml は配備に使わないので、この鍵を後から足さない
-  （tests/unit/document-request-intake-without-notify.test.ts が鍵の不在を検査する）。
-- D1 の実 DB の用意と `DOCUMENT_REQUEST_DB` binding の接続は、配備前に人が行う。
-  binding が無いときの受付 API は 503（`db_unconfigured`）を返す。
+- `wrangler.toml.example` は D1 の binding 名と migration を確認するための設定例です。
+  `database_id` は仮の値です。配備に使わず、`pages_build_output_dir` も追加しません。
+- Pages の既存の binding を維持するため、ルートに `wrangler.toml`、`wrangler.json`、
+  `wrangler.jsonc` を置きません。`tests/unit/document-request-intake-without-notify.test.ts` で確認します。
+- 配備前に担当者が既存の `DOCUMENT_REQUEST_DB` の接続先とスキーマを確認します。
+  binding がない場合、受付 API は 503（`db_unconfigured`）を返します。
+  配備、リモート D1 の操作、シークレットの登録には別途承認が必要です。
 - 受付 API の spam 対策はハニーポットだけ。CSRF や大量送信の扱いは、
   配備ゲートで運用として決める（この候補のコードには含めない）。
 
@@ -56,7 +55,7 @@ cron、relay worker は配備されたことがなく、この候補にも含め
 
 ## 差し戻し
 
-- 単一コミットなので `git revert <sha>` 1 件で元どおり。受付 API のファイルと
+- フォーム単体の変更を設定例への移動も含めてまとめて取り消す。受付 API のファイルと
   フォームの構成要素が消え、`/api/contact/document-request` は 404 に戻る。
 - D1 に保存済みの行は revert では消えない（schema の DROP はしない）。保存済み行の
   扱いは運用で別途判断する。

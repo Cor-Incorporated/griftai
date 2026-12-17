@@ -1,0 +1,302 @@
+---
+import {
+  DOCUMENT_REQUEST_ENTRY_PATHS,
+  DOCUMENT_REQUEST_ENTRY_PREFIXES,
+  DOCUMENT_REQUEST_ID,
+  DOCUMENT_REQUEST_PDF_HREF,
+} from '@/config/document-request';
+import { documentRequestCopy, type DocumentRequestLocale } from '@/config/document-request-copy';
+
+interface Props {
+  /** DocumentDownload 内では見出しを親に任せる */
+  embedded?: boolean;
+  pdfHref?: string;
+  locale?: DocumentRequestLocale;
+}
+
+const { embedded = false, pdfHref = DOCUMENT_REQUEST_PDF_HREF, locale = 'ja' } = Astro.props;
+const copy = documentRequestCopy(locale);
+const privacyHref = '/privacy/';
+const sectionLead =
+  locale === 'en'
+    ? 'Enter your name and email. After submit, your browser starts downloading the PDF (no email wait).'
+    : '氏名・メールをご記入のうえ送信すると、この場で PDF の取得を開始します。メールでの送付待ちはありません。';
+// 主CTA（ヒーローなど）からフォームへ案内するためのアンカー。
+// 1ページに1つの DocumentDownload を前提とするので、ページ内で一意になる。
+// tabindex="-1" と scroll-mt-24 は、フラグメント移動時にフォーカスを置き、
+// 固定ヘッダーに見出しを隠さないため（main-content と同じ作り方）。
+// このリリースでは通知は常に無効。受付後の案内に「通知の再送」の文言は出さない。
+---
+
+<section id="document-request" tabindex="-1" class={`scroll-mt-24 ${embedded ? 'mt-6' : 'py-10'}`}>
+  {
+    !embedded && (
+      <>
+        <h2 class="text-xl font-semibold text-balance text-text sm:text-2xl">
+          {locale === 'en' ? 'Request the customer deck' : '資料ダウンロードのお申し込み'}
+        </h2>
+        <p class="mt-2 text-sm leading-7 text-text-muted">{sectionLead}</p>
+      </>
+    )
+  }
+  {embedded && <p class="text-sm font-semibold text-primary">{copy.formTitle}</p>}
+
+  <form
+    class="mt-4 flex flex-col gap-3"
+    method="post"
+    action="/api/contact/document-request"
+    data-document-request
+    data-pdf-href={pdfHref}
+    data-entry-paths={(DOCUMENT_REQUEST_ENTRY_PATHS as readonly string[]).join(' ')}
+    data-entry-prefixes={(DOCUMENT_REQUEST_ENTRY_PREFIXES as readonly string[]).join(' ')}
+    data-msg-success={copy.msgSuccess}
+    data-msg-duplicate={copy.msgDuplicate}
+    data-msg-uncertain={copy.msgUncertain}
+    data-msg-error-name={copy.msgErrorName}
+    data-msg-error-email={copy.msgErrorEmail}
+    data-msg-error-consent={copy.msgErrorConsent}
+    data-msg-error-invalid={copy.msgErrorInvalid}
+  >
+    <input type="hidden" name="locale" value={locale} />
+    <input type="hidden" name="documentId" value={DOCUMENT_REQUEST_ID} />
+    <input type="hidden" name="formToken" value="" />
+    <input type="hidden" name="pagePath" value="" />
+    <label
+      class="flex flex-col gap-1 text-sm font-medium text-text"
+      for="grift-document-request-name"
+    >
+      {copy.name}
+      <input
+        id="grift-document-request-name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        maxlength="100"
+        class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text"
+      />
+    </label>
+    <label
+      class="flex flex-col gap-1 text-sm font-medium text-text"
+      for="grift-document-request-email"
+    >
+      {copy.email}
+      <input
+        id="grift-document-request-email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        maxlength="254"
+        class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text"
+      />
+    </label>
+    <label
+      class="flex flex-col gap-1 text-sm font-medium text-text"
+      for="grift-document-request-company"
+    >
+      {copy.company}
+      <input
+        id="grift-document-request-company"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        maxlength="200"
+        class="min-h-[44px] rounded-lg border border-primary/30 bg-surface px-3 text-base text-text"
+      />
+    </label>
+    <label class="sr-only" for="grift-document-request-website">
+      Website
+      <input
+        id="grift-document-request-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        value=""
+      />
+    </label>
+    <label
+      class="flex min-h-[44px] items-start gap-3 text-sm leading-relaxed text-text-muted"
+      for="grift-document-request-consent"
+    >
+      <input
+        id="grift-document-request-consent"
+        name="consent"
+        type="checkbox"
+        value="yes"
+        required
+        class="mt-1 h-5 w-5"
+      />
+      <span>
+        {copy.consentBefore}
+        <a href={privacyHref} class="underline text-primary">{copy.consentLink}</a>
+        {copy.consentAfter}
+      </span>
+    </label>
+    <button type="submit" class="cta-primary w-full sm:w-auto">{copy.submit}</button>
+    <div
+      id="grift-document-request-result"
+      role="status"
+      aria-live="polite"
+      tabindex="-1"
+      class="text-sm text-text outline-none"
+    >
+    </div>
+  </form>
+</section>
+
+<script is:inline>
+  (function () {
+    var form = document.querySelector('[data-document-request]');
+    if (!form) return;
+    function issueToken() {
+      var bytes = new Uint8Array(16);
+      if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') return '';
+      window.crypto.getRandomValues(bytes);
+      var hex = '';
+      for (var i = 0; i < bytes.length; i++) hex += (bytes[i] + 0x100).toString(16).slice(1);
+      return hex;
+    }
+    function documentUrl(value) {
+      try {
+        var url = new URL(value);
+        return url.origin + url.pathname + url.search;
+      } catch {
+        return '';
+      }
+    }
+    function isEntryPath(path) {
+      var entryPaths = (form.dataset.entryPaths || '').split(' ').filter(Boolean);
+      var entryPrefixes = (form.dataset.entryPrefixes || '').split(' ').filter(Boolean);
+      var here = path.endsWith('/') ? path : path + '/';
+      if (entryPaths.indexOf(here) >= 0) return true;
+      for (var i = 0; i < entryPrefixes.length; i++) {
+        var prefix = entryPrefixes[i];
+        if (here.indexOf(prefix) === 0 && here.length > prefix.length) return true;
+      }
+      return false;
+    }
+    function pagePath() {
+      try {
+        var current = window.location.pathname;
+        if (isEntryPath(current)) return current.endsWith('/') ? current : current + '/';
+      } catch {
+        void 0;
+      }
+      var referrer = document.referrer;
+      if (!referrer) return '';
+      try {
+        var entries =
+          window.performance && typeof window.performance.getEntriesByType === 'function'
+            ? window.performance.getEntriesByType('navigation')
+            : [];
+        if (
+          entries &&
+          entries[0] &&
+          documentUrl(entries[0].name) !== documentUrl(window.location.href)
+        )
+          return '';
+        var url = new URL(referrer);
+        if (url.origin !== window.location.origin) return '';
+        var path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
+        return isEntryPath(path) ? path : '';
+      } catch {
+        return '';
+      }
+    }
+    var tokenInput = form.querySelector('input[name="formToken"]');
+    var pathInput = form.querySelector('input[name="pagePath"]');
+    if (tokenInput) tokenInput.value = issueToken();
+    if (pathInput) pathInput.value = pagePath();
+    if (typeof fetch !== 'function') return;
+    var result = document.getElementById('grift-document-request-result');
+    var sentReceipts = Object.create(null);
+    function beginPdfFetch() {
+      var url = form.dataset.pdfHref || '';
+      if (!url) return;
+      var anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = '';
+      anchor.rel = 'noopener';
+      document.body.appendChild(anchor);
+      anchor.click();
+      if (typeof anchor.remove === 'function') anchor.remove();
+      else if (anchor.parentNode) anchor.parentNode.removeChild(anchor);
+    }
+    function track(data) {
+      if (data.duplicate === true) return;
+      if (!data.receiptId || sentReceipts[data.receiptId]) return;
+      sentReceipts[data.receiptId] = true;
+    }
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var button = form.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
+      var payload = new FormData(form);
+      var body = {
+        name: String(payload.get('name') || ''),
+        email: String(payload.get('email') || ''),
+        company: String(payload.get('company') || ''),
+        consent: payload.get('consent') === 'yes',
+        website: String(payload.get('website') || ''),
+        locale: String(payload.get('locale') || 'ja'),
+        documentId: String(payload.get('documentId') || ''),
+        formToken: String(payload.get('formToken') || ''),
+        pagePath: String(payload.get('pagePath') || ''),
+      };
+      function show(message, alert) {
+        if (!result) return;
+        result.textContent = message;
+        result.setAttribute('role', alert ? 'alert' : 'status');
+        result.focus();
+      }
+      fetch(form.action, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(body),
+      })
+        .then(function (response) {
+          return response
+            .json()
+            .catch(function () {
+              return null;
+            })
+            .then(function (data) {
+              var code = data && typeof data.error === 'string' ? data.error : '';
+              var stored =
+                (response.status === 200 || response.status === 202) &&
+                data &&
+                data.ok === true &&
+                data.status === 'stored' &&
+                typeof data.receiptId === 'string';
+              if (stored) track(data);
+              if (stored && data.delivered === false) {
+                beginPdfFetch();
+                var lead =
+                  data.duplicate === true ? form.dataset.msgDuplicate : form.dataset.msgSuccess;
+                show((lead || '') + ' ' + data.receiptId, false);
+                return;
+              }
+              if (response.status === 200 && data && data.ok === true && !data.receiptId) return;
+              if (response.status === 400) {
+                var errors = {
+                  name: form.dataset.msgErrorName,
+                  email: form.dataset.msgErrorEmail,
+                  consent: form.dataset.msgErrorConsent,
+                };
+                show(errors[code] || form.dataset.msgErrorInvalid || '', true);
+                return;
+              }
+              show(form.dataset.msgUncertain || '', true);
+            });
+        })
+        .catch(function () {
+          show(form.dataset.msgUncertain || '', true);
+        })
+        .then(function () {
+          if (button) button.disabled = false;
+        });
+    });
+  })();
+</script>

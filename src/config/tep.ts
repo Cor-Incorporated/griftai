@@ -322,7 +322,7 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
     observations: [
       {
         plain: '領域をテストと一緒に変えること',
-        counts: `ある領域（画面・サーバー側など）の変更が${patternFacts.areaMin}件以上で、本人の変更の${patternFacts.areaShare}%以上を占め、そのうちテストも一緒に変えた割合が${patternFacts.areaTestShare}%以上のとき、「[複合観測] サーバー側の処理における同一コミットでのテスト併修」のように、領域の名前を入れて出します。`,
+        counts: `ある領域（画面・サーバー側など）の変更が${patternFacts.areaMin}件以上で、本人の変更の${patternFacts.areaShare}%以上を占め、そのうちテストも一緒に変えた割合が${patternFacts.areaTestShare}%以上のとき、領域の名前を入れて出します。サーバー側の処理では「[複合観測] サーバー側の処理における同一コミットでのテスト併修」と出ます。`,
         cannotTell: '',
         cli: 'area_with_tests',
       },

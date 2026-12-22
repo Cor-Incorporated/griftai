@@ -93,7 +93,7 @@ test.describe('Text resize', () => {
     .filter((file) => file.endsWith('.md'))
     .map((file) => ({
       path: `/column/${file.slice(0, -3)}/`,
-      label: 'この物語を書いた人',
+      label: 'この話を書いた人',
       role: 'heading' as const,
     }));
 
@@ -273,7 +273,9 @@ test('the floating CTA can be tabbed to and dismissed without losing focus', asy
   const floatingCta = page.locator('#floating-cta');
   const contact = floatingCta.getByRole('link', { name: 'テスト導入を相談する' });
   const close = floatingCta.getByRole('button', { name: '閉じる' });
-  const previousFocus = page.locator('summary').filter({ hasText: 'CLIのコマンドと出力の内訳' });
+  const previousFocus = page
+    .locator('summary')
+    .filter({ hasText: 'grift me の実行結果とコマンド' });
 
   for (let step = 0; step < 85; step++) {
     await page.keyboard.press('Tab');

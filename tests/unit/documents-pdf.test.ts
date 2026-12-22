@@ -5,9 +5,9 @@ import { griftCliDeck } from '../../src/config/documents';
 // _redirects（302）で cor-jp.com（Firebase Hosting）の公開 PDF へ転送する。
 // このテストは、説明（documents.ts）が承認済み PDF の実測値からずれたら落ちるようにする。
 // 実測値は 2026-12-22 に、転送先の元ファイル（corsweb2024 の public/assets/grift-cli-overview.pdf、
-// 9,641,939 byte・SHA-256 81632160…）へ pdfinfo を実行して確かめた。
+// 7,230,151 byte・SHA-256 68ed9f15…）へ pdfinfo を実行して確かめた。
 const approvedPdf = {
-  bytes: 9641939,
+  bytes: 7230151,
   pages: 13,
   preparedOn: '2026-12-22',
 } as const;

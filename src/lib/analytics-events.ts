@@ -2,8 +2,10 @@
  * 数えるクリック（問い合わせへの CTA と、資料のダウンロード）を GA4 と Clarity のイベントにする。
  * BaseLayout.astro の document へのクリックのリスナーから呼ぶ。
  *
- * 資料はフォームなしでダウンロードできるので、申し込みの数としては残らない。
- * ダウンロードのクリックを数えて、問い合わせより軽い次の一歩がどれだけ選ばれたかを見る。
+ * 資料は 3 つに分けて数える。
+ * - generate_lead: 請求の完了。受付ごとに 1 回（DocumentRequestForm.astro が送る）
+ * - document_download: 請求のあとに始まる PDF の取得
+ * - deck_download: フォームを通さない直接のダウンロード
  */
 
 export type CtaMethod = 'chat' | 'tel' | 'mail';
@@ -16,6 +18,10 @@ export type TrackedClick =
   | {
       name: 'deck_download';
       params: { file_name: string; placement: string; link_url: string };
+    }
+  | {
+      name: 'document_download';
+      params: { document_slug: string };
     };
 
 export interface ClickContext {
@@ -27,6 +33,8 @@ export interface ClickContext {
   siteOrigin: string;
   /** Cor.株式会社のサイトのオリジン（getCorBaseUrl()） */
   corOrigin: string;
+  /** 資料請求の受付のあとに始めた取得なら、資料の種別。直接のダウンロードには無い */
+  requestedDocument?: string;
 }
 
 const DOWNLOAD_PATH = /^\/downloads\/[^/]+\.pdf$/i;
@@ -68,6 +76,12 @@ export function describeTrackedClick(context: ClickContext): TrackedClick | null
   }
 
   if (url.origin === parseUrl(context.siteOrigin)?.origin && DOWNLOAD_PATH.test(url.pathname)) {
+    if (context.requestedDocument) {
+      return {
+        name: 'document_download',
+        params: { document_slug: context.requestedDocument },
+      };
+    }
     return {
       name: 'deck_download',
       params: {

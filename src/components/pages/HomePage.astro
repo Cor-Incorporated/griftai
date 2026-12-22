@@ -78,10 +78,10 @@ const {
             class="cta-primary">{t.trialCta}</a
           >
           {
-            /* 資料の入口は既存の資料請求フォームへ案内する（#188 受入調査の修正）。
+            /* 資料の入口は資料請求のページへ案内する。トップのフォームはスマホで約 9,000px 下にあり、遠い。
               旧直接 PDF URL は DocumentDownload 内の明示的な直リンク（受付なし）と _redirects で維持 */
           }
-          <a href="#document-request" aria-describedby="deck-note" class="cta-secondary"
+          <a href={l('/materials/')} aria-describedby="deck-note" class="cta-secondary"
             >{t.deckCta(griftCliDeck.format, griftCliDeck.pages)}</a
           >
         </div>
@@ -206,17 +206,14 @@ const {
 
   <section id="scenarios" class="border-b border-border">
     <div class="landing-container py-12">
-      <aside class="text-center">
+      <aside>
         <h2 class="font-bold">{t.scenariosHeading}</h2>
-        <p class="mx-auto mt-3 max-w-[40em] text-sm text-text-muted">
+        <p class="mt-3 max-w-[40em] text-sm text-text-muted">
           {t.scenariosWho1}<span class={locale === 'ja' ? keepTogetherClass : undefined}
             >{t.scenariosWho2}</span
           >{t.scenariosWho3}
         </p>
-        <nav
-          aria-label={t.scenariosNavLabel}
-          class="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm"
-        >
+        <nav aria-label={t.scenariosNavLabel} class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {
             audiences.map((audience) => (
               <a class="inline-flex min-h-11 items-center" href={`#${audience.id}`}>
@@ -254,10 +251,7 @@ const {
         </div>
         {
           t.otherStories.length > 0 && (
-            <div
-              id="agitation"
-              class="mt-5 flex flex-wrap items-center justify-center gap-x-6 text-sm"
-            >
+            <div id="agitation" class="mt-5 flex flex-wrap items-center gap-x-6 text-sm">
               <span>{t.otherStoriesLabel}</span>
               {t.otherStories.map((story) => (
                 <a class="inline-flex min-h-11 items-center" href={story.href}>
@@ -272,7 +266,7 @@ const {
   </section>
 
   <section id="about" class="landing-container py-12">
-    <h2 class="text-center font-bold">{t.statusHeading}</h2>
+    <h2 class="font-bold">{t.statusHeading}</h2>
     <div id="service-message" class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="surface-card flex min-w-0 flex-col p-5">
         <p class="section-kicker">{t.statusNow}</p>
@@ -299,11 +293,11 @@ const {
         >
       </div>
     </div>
-    <dl class="mx-auto mt-5 max-w-[40em] text-center text-sm text-text-muted">
+    <dl class="mt-5 max-w-[40em] text-sm text-text-muted">
       <dt class="font-semibold text-text">{t.whoTerm}</dt>
       <dd set:html={keepPhrases(t.whoBody, [t.whoPhrase])} />
     </dl>
-    <p class="mx-auto mt-3 max-w-[40em] text-center text-sm text-text-muted">
+    <p class="mt-3 max-w-[40em] text-sm text-text-muted">
       {t.valueNote}
     </p>
   </section>
@@ -325,7 +319,7 @@ const {
   </section>
 
   <section id="flow" class="section-animate landing-container py-12">
-    <h2 class="text-center font-bold">{t.flowHeading}</h2>
+    <h2 class="font-bold">{t.flowHeading}</h2>
     <ol class="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-5">
       {
         flowSteps.map((step, i) => (
@@ -377,7 +371,7 @@ const {
 
   <section id="pricing" class="section-alt">
     <div class="landing-container py-12">
-      <h2 class="text-center font-bold">{t.pricingHeading}</h2>
+      <h2 class="font-bold">{t.pricingHeading}</h2>
       <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {
           pricingCards.map((item) => (
@@ -402,7 +396,7 @@ const {
           ))
         }
       </div>
-      <div class="mt-4 flex flex-wrap justify-center gap-x-5 text-sm">
+      <div class="mt-4 flex flex-wrap gap-x-5 text-sm">
         <a class="inline-flex min-h-11 items-center" href={l('/pricing/')}>{t.pricingLink}</a>
         <a class="inline-flex min-h-11 items-center" href={griftCli.pypi}>{t.pypiLink}</a>
       </div>

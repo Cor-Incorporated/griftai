@@ -25,29 +25,22 @@ interface Props {
   heading: string;
   lead?: string;
   ctas: Cta[];
-  /** 幅。既定は今のまま（max-w-5xl = 64rem）。reading で読み物の列（48rem）に揃える */
+  /** 幅。既定は rail（80rem）。reading で読み物の列（48rem）に揃える */
   width?: 'default' | 'reading';
-  /** card の中の揃え。既定は今のまま（中央）。left で左に揃える */
-  align?: 'center' | 'left';
 }
 
-const { heading, lead, ctas, width = 'default', align = 'center' } = Astro.props;
-const alignLeft = align === 'left';
+const { heading, lead, ctas, width = 'default' } = Astro.props;
 const t = commonCopy(getCurrentLocale(Astro.url));
 ---
 
 <section class="bg-background py-section">
   <div
     class:list={[
-      'mx-auto px-4 sm:px-6 lg:px-8',
-      width === 'reading' ? 'max-w-reading' : 'max-w-5xl',
+      width === 'reading' ? 'mx-auto max-w-reading px-4 sm:px-6 lg:px-8' : 'landing-container',
     ]}
   >
     <div
-      class:list={[
-        'flex flex-col gap-8 rounded-3xl border border-border bg-surface px-6 py-12 sm:px-12 sm:py-16',
-        alignLeft ? 'items-start text-left' : 'items-center text-center',
-      ]}
+      class="flex flex-col items-start gap-8 rounded-3xl border border-border bg-surface px-6 py-12 sm:px-12 sm:py-16"
     >
       <div class="flex w-full max-w-2xl flex-col gap-4">
         <p class="text-sm font-semibold text-primary">{t.nextStep}</p>
@@ -64,12 +57,7 @@ const t = commonCopy(getCurrentLocale(Astro.url));
           )
         }
       </div>
-      <div
-        class:list={[
-          'flex w-full flex-col gap-3 sm:w-auto sm:flex-row',
-          alignLeft ? 'items-start sm:justify-start' : 'items-center sm:justify-center',
-        ]}
-      >
+      <div class="flex w-full flex-col items-start gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
         {
           ctas.map((cta) => (
             <a

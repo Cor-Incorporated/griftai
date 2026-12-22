@@ -14,11 +14,13 @@ export const DOCUMENT_REQUEST_VERSION = '';
 export const DOCUMENT_REQUEST_ENTRY_PATHS: readonly string[] = [
   '/',
   '/contact/',
+  '/materials/',
   '/pricing/',
   '/faq/',
   '/tep/',
   '/en/',
   '/en/contact/',
+  '/en/materials/',
   '/en/pricing/',
   '/en/faq/',
   '/en/tep/',

@@ -16,6 +16,7 @@ export const LOCALIZED_PATHS: readonly string[] = [
   '/pricing/',
   '/faq/',
   '/contact/',
+  '/materials/',
   '/privacy/',
   '/terms/',
 ];

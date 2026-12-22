@@ -1385,7 +1385,9 @@ test.describe('/tep/ reading column and line breaks', () => {
         // 狭い画面で塊は inline になり、行の終わりの全角の閉じ括弧は親の箱の外へ数 px だけ
         // はみ出してよい（日本語の行末のぶら下げ。横 scroll が出ない事は上の別の検査で見る）。
         if (rect.left < box.left - 1 || rect.right > box.right + 4) {
-          failures.push(`塊が箱からはみ出す: ${(clause.textContent ?? '').slice(0, 30)}`);
+          failures.push(
+            `塊が箱からはみ出す（左 ${(rect.left - box.left).toFixed(1)}px、右 ${(rect.right - box.right).toFixed(1)}px）: ${(clause.textContent ?? '').slice(0, 30)}`
+          );
         }
       }
       // 狭い画面（幅 390）では、文の中の塊は通常の折り方に戻り、題の塊は inline-block のまま

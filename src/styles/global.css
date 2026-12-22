@@ -1,22 +1,21 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/noto-sans-jp/wght.css';
+@import './tokens.css';
 @plugin "@tailwindcss/typography";
 
 @theme {
-  /* Brand Colors */
-  --color-primary: #005785;
-  --color-primary-dark: #003f62;
+  /* Brand Colors。値は tokens.css（corsweb2024・cloudia と同じ中身）にある。 */
+  --color-primary: var(--color-action);
+  --color-primary-dark: var(--color-action-hover);
   --color-secondary: oklch(0.74 0.05 225);
 
-  /* Neutral page and panels. Use the stronger primary border for controls. */
-  --color-background: #fff;
-  --color-surface: #fff;
-  --color-text: #161c24;
-  --color-text-muted: #3c4757;
-  --color-border: #c8d2dc;
-  --font-sans:
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans JP',
-    'Noto Sans CJK JP', sans-serif;
+  /* Neutral page and panels. Use --color-control for form fields. */
+  --color-background: var(--color-page);
+  --color-surface: var(--color-page);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-muted);
+  --color-border: var(--color-line);
+  --font-sans: var(--font-base);
 
   /* Dashboard Status Colors - Light Mode */
   --color-success: oklch(0.45 0.15 145);
@@ -156,8 +155,8 @@ body {
 
 /* Accessibility - Enhanced focus states */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 /* Remove default focus outline for mouse users, keep for keyboard */
@@ -167,23 +166,23 @@ body {
 
 /* Ensure links have visible focus states */
 a:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   border-radius: var(--radius-sm);
 }
 
 /* Button focus states */
 button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 /* Form input focus states */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 /* ==========================================================================

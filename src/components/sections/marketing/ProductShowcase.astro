@@ -49,7 +49,7 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
 
 <style>
   .record {
-    background: #10344f;
+    background: var(--color-band);
     color: #fff;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     border-radius: 1.25rem;
@@ -70,7 +70,7 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
     width: var(--share);
     height: 0.5rem;
     border-radius: 2px;
-    background: #7dd3fc;
+    background: var(--color-on-band-link);
   }
   .record :focus-visible {
     outline-color: #fff;

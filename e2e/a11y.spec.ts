@@ -138,8 +138,8 @@ test.describe('Text resize', () => {
     { path: '/tep/', label: '使い方' },
     { path: '/pricing/', label: 'テスト導入を相談する', role: 'link' as const },
     { path: '/contact/', label: /電話.*で相談する/, role: 'link' as const },
-    { path: '/column/', label: '開発を相談する', role: 'link' as const },
-    { path: '/market-price-ai-develop/', label: '開発を相談する', role: 'link' as const },
+    { path: '/column/', label: '事前調査を相談する', role: 'link' as const },
+    { path: '/market-price-ai-develop/', label: '事前調査を相談する', role: 'link' as const },
     { path: '/faq/', label: /推薦や採用の業務で使えるか/ },
     ...stories,
   ]) {

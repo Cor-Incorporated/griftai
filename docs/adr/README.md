@@ -15,6 +15,7 @@
 | [ADR-0005](./ADR-0005-grift-cli-pivot.md) | Grift を CLI（OSS）＋紹介会社向けテスト導入として打ち出す | Accepted (2026-10-27)（Proposed 2026-10-20）。決定 2 のヒーローのボタンは ADR-0006 で改めた。2026-10-26 の改訂で、対象に自社開発企業の採用担当を加えた。2026-12-09 の改訂で、対象の説明に内製化を進める企業の推進担当を加えた |
 | [ADR-0006](./ADR-0006-lp-first-view-and-measurement.md) | LP の最初の画面と計測：離脱を減らし、問い合わせまでを数える | Accepted (2026-10-27)（Proposed 2026-10-26） |
 | [ADR-0007](./ADR-0007-cms-articles-news.md) | 記事とお知らせを Sveltia CMS（Git・別オリジン）で編集する | Accepted (2026-10-28) |
+| [ADR-0008](./ADR-0008-isolate-development-columns.md) | 受託開発の解説記事 10 本を Grift の導線から切り離す | Accepted (2026-12-22) |
 
 ## intent 正本（corsweb ADR-0014 が正本 / 本リポは参照）
 

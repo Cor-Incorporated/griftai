@@ -1,0 +1,15 @@
+---
+/**
+ * DevelopmentColumnNote — 受託開発の解説記事（config/columns.ts の 10 本）が、Grift の機能の説明ではないことの表示。
+ * 著者欄の下に常に出す（ADR-0008）。
+ */
+import { developmentColumns } from '@/config';
+import LbText from './LbText.astro';
+---
+
+<p
+  class="border-l-4 border-border pl-4 text-sm leading-7 text-text-muted"
+  data-testid="development-column-note"
+>
+  <LbText>{developmentColumns.note}</LbText>
+</p>

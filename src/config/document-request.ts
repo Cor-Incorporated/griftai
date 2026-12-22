@@ -17,16 +17,6 @@ export const DOCUMENT_REQUEST_ENTRY_PATHS: readonly string[] = [
   '/pricing/',
   '/faq/',
   '/tep/',
-  '/ai-estimate-automation/',
-  '/ai-tool-requirement-definition/',
-  '/automation-ai-develop-estimate/',
-  '/automation-tool-requirement/',
-  '/basis-estimate-automation/',
-  '/cost-ai-develop-estimate/',
-  '/create-estimate-automation/',
-  '/market-price-ai-develop/',
-  '/requirement-definition-ai/',
-  '/tool-upstream-process-ai/',
 ];
 
 /** 記事・コラムなど動的ルート（`/prefix/slug/`）。 */

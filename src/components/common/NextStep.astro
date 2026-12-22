@@ -1,6 +1,8 @@
 ---
 import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
 
 /**
  * NextStep — ページ末の誘導CTAカード（corsweb NextStep.astro 移植）
@@ -31,6 +33,7 @@ interface Props {
 
 const { heading, lead, ctas, width = 'default', align = 'center' } = Astro.props;
 const alignLeft = align === 'left';
+const t = commonCopy(getCurrentLocale(Astro.url));
 ---
 
 <section class="bg-background py-section">
@@ -47,7 +50,7 @@ const alignLeft = align === 'left';
       ]}
     >
       <div class="flex w-full max-w-2xl flex-col gap-4">
-        <p class="text-sm font-semibold text-primary">次の一歩</p>
+        <p class="text-sm font-semibold text-primary">{t.nextStep}</p>
         <LbHeading
           as="h2"
           class="text-balance text-2xl font-bold text-text sm:text-3xl"

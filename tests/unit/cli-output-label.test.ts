@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const count = (text: string, needle: string) => text.split(needle).length - 1;
 
-const index = read('src/pages/index.astro');
+const index = read('src/i18n/ja/home.ts');
 const output = read('tests/fixtures/grift-me-sample/me.md.txt');
 
 // レポートの節を呼ぶ言い方。CLI の節の題「確認観点」を添える。
@@ -44,7 +44,7 @@ describe('サイトの出力例と grift me の実物の出力', () => {
   it('表の項目名は、実物の表の見出しと、並びまで同じ', () => {
     const header = output.split('\n').find((line) => line.startsWith('| プロジェクト |')) ?? '';
     const block = index.slice(
-      index.indexOf('const outputExample = ['),
+      index.indexOf('const outputExample: OutputRow[] = ['),
       index.indexOf('const factSheets = [')
     );
     const labels = [...block.matchAll(/^\s*(?:\{ )?label: '([^']+)'/gm)].map((match) => match[1]);
@@ -70,12 +70,15 @@ describe('サイトの出力例と grift me の実物の出力', () => {
       '履歴が一直線',
     ]) {
       expect(cells, `実物の表に「${value}」がない`).toContain(value);
-      expect(index, `index.astro に「${value}」がない`).toContain(`'${value}'`);
+      expect(index, `home.ts に「${value}」がない`).toContain(`'${value}'`);
     }
   });
 
   it('観測の見本は、見出しと 4 項目が実物の行と一致する', () => {
-    const block = index.slice(index.indexOf('const factSheets = ['), index.indexOf('\n---', 10));
+    const block = index.slice(
+      index.indexOf('const factSheets = ['),
+      index.indexOf('export const home')
+    );
     const viewpoint = index.match(/const viewpoint = '([^']+)'/)?.[1];
     const titles = [...block.matchAll(/title: '([^']+)'/g)].map((match) => match[1]);
     expect(titles).toHaveLength(2);

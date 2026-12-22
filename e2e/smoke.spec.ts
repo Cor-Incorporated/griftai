@@ -907,7 +907,7 @@ test.describe('TEP page and plain words (2026-10)', () => {
     const sitemap = await (await request.get('/sitemap-0.xml')).text();
     const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/<]+(\/[^<]*)<\/loc>/g)]
       .map((match) => match[1])
-      .filter((path) => path !== '/tep/');
+      .filter((path) => path !== '/tep/' && path !== '/en/tep/');
     expect(paths).toContain('/');
     expect(paths).toContain('/faq/');
     for (const path of paths) {

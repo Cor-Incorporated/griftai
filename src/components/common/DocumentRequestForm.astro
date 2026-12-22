@@ -5,6 +5,7 @@ import {
   DOCUMENT_REQUEST_ID,
   DOCUMENT_REQUEST_PDF_HREF,
 } from '@/config/document-request';
+import { getLocalizedUrl } from '@/i18n';
 import { documentRequestCopy, type DocumentRequestLocale } from '@/config/document-request-copy';
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
 
 const { embedded = false, pdfHref = DOCUMENT_REQUEST_PDF_HREF, locale = 'ja' } = Astro.props;
 const copy = documentRequestCopy(locale);
-const privacyHref = '/privacy/';
+const privacyHref = getLocalizedUrl('/privacy/', locale);
 const sectionLead =
   locale === 'en'
     ? 'Enter your name and email. After submit, your browser starts downloading the PDF (no email wait).'

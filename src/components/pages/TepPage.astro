@@ -1,0 +1,634 @@
+---
+/**
+ * TEP（Technical Evidence Pipeline）の説明 — Grift が使う方法を、非エンジニアの読み手にも分かる順で書く。
+ *
+ * 読み手の中心は紹介会社・SES の営業と案件の担当、自社開発企業の採用担当、内製化を進める企業の推進担当、そしてエンジニア本人。
+ * 数えるものの説明と用語の対応表は config/tep.ts から読む（トップの「観測すること」と llms.txt も同じ）。
+ * 「作った理由」は代表の一人称で、note「AI時代のプロジェクトをどう評価するのか」（2026-08-24）の事実だけを使う。
+ * 数（20件、180日など）は config/tep.ts の tepFacts から、記事とストーリーの題は config と content から読む。
+ */
+import { getEntry } from 'astro:content';
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+import PageHeader from '@sections/content/PageHeader.astro';
+import PageToc from '@/components/common/PageToc.astro';
+import NextStep from '@/components/common/NextStep.astro';
+import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
+import DocumentDownload from '@/components/common/DocumentDownload.astro';
+import CliName from '@/components/common/CliName.astro';
+import LbHeading from '@/components/common/LbHeading.astro';
+import LbText from '@/components/common/LbText.astro';
+import { corCta } from '@/lib/cor-cta';
+import { nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
+import { tepCopy } from '@/i18n/copy';
+import { siteContent } from '@/i18n/content';
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+
+const locale = getCurrentLocale(Astro.url);
+const content = siteContent(locale);
+const l = (href: string): string => getLocalizedUrl(href, locale);
+const { company, founder, griftArticles, griftCli } = content;
+const {
+  comparisons: tepComparisons,
+  label: tepLabel,
+  observationGroups: tepObservationGroups,
+  terms: tepTerms,
+} = content.tep;
+const t = tepCopy(locale);
+const { tocItems, rules, compareRows, exampleRows, salesSteps, engineerSteps } = t;
+
+const salesCtaUrl = corCta.griftTrial('grift-tep', locale);
+const finalCtaUrl = corCta.griftTrial('grift-tep-final', locale);
+const noteArticle = griftArticles.find((article) => article.platform === 'note');
+
+// 次に読むストーリー。題は content から読み、見つからなければ build を止める（slug の変更で 404 にしない）
+const storyReads = await Promise.all(
+  t.stories.map(async ({ id, detail }) => {
+    const story = await getEntry('stories', id);
+    if (!story) throw new Error(`/tep/ links to a missing story: ${id}`);
+    return {
+      href: `/column/${story.id}/`,
+      label: story.data.title,
+      detail,
+      external: false,
+    };
+  })
+);
+const nextReads = [...t.nextReads, ...storyReads, ...t.articleReads].map((read) => ({
+  ...read,
+  href: l(read.href),
+}));
+---
+
+<MarketingLayout
+  title={t.title}
+  titleTag={t.titleTag}
+  ogTitle={t.ogTitle}
+  description={t.description}
+  type="article"
+  publishedDate={new Date('2026-10-26T00:00:00+09:00')}
+  tags={t.tags}
+>
+  <BreadcrumbNav items={[{ label: t.breadcrumb }]} width="reading" />
+
+  <PageHeader title={t.h1} width="reading" align="left" variant="landing">
+    <div class="mt-6 space-y-3 text-base leading-8 text-text-muted text-pretty sm:text-lg">
+      <p>
+        <LbText>{t.intro1}</LbText>
+      </p>
+      <p>
+        <LbText>{t.intro2}</LbText>
+      </p>
+    </div>
+  </PageHeader>
+
+  <PageToc items={tocItems} width="reading" />
+
+  <div class="mx-auto max-w-reading space-y-16 px-4 py-14 sm:px-6 md:space-y-20 md:py-20 lg:px-8">
+    <section id="why" class="scroll-mt-24" aria-labelledby="why-heading">
+      <h2 id="why-heading" class="text-2xl font-semibold text-balance text-text sm:text-3xl">
+        {t.whyHeading}
+      </h2>
+      <figure class="mt-6 rounded-2xl border border-border bg-surface p-3 sm:p-8">
+        <figcaption class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          {/* 隣に氏名を出しているので代替テキストは空にする（読み上げの重複を避ける） */}
+          <img
+            src={founder.avatar}
+            alt=""
+            width="56"
+            height="56"
+            loading="lazy"
+            decoding="async"
+            class="h-14 w-14 shrink-0 rounded-full object-cover"
+          />
+          <span>
+            <span class="block font-semibold text-text">{founder.name}</span>
+            <span class="block text-sm text-text-muted">{company.name} {founder.jobTitle}</span>
+          </span>
+        </figcaption>
+        <div class="mt-6 space-y-4 text-base leading-8 text-text-muted text-pretty sm:text-lg">
+          <p>
+            <LbText>{t.why1}</LbText>
+          </p>
+          <p>
+            <LbText>{t.why2}</LbText>
+          </p>
+          <p>
+            <LbText>{t.why3}</LbText>
+          </p>
+          <p>
+            <LbText>{t.why4}</LbText>
+          </p>
+          <p>
+            <LbText>{t.why5}</LbText>
+          </p>
+          <p>
+            <LbText>{t.why6}</LbText>
+          </p>
+        </div>
+        {
+          noteArticle && (
+            <p class="mt-6 text-sm">
+              <a
+                href={noteArticle.url}
+                target="_blank"
+                rel="noreferrer"
+                class="font-semibold wrap-anywhere text-primary hover:underline"
+              >
+                {t.noteLink(noteArticle.platform, noteArticle.title)}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </p>
+          )
+        }
+      </figure>
+    </section>
+
+    <section id="what" class="scroll-mt-24" aria-labelledby="what-heading">
+      <LbHeading
+        as="h2"
+        id="what-heading"
+        class="text-2xl font-semibold text-balance text-text sm:text-3xl"
+        text={t.whatHeading}
+      />
+      <div class="mt-4 space-y-3 text-base leading-8 text-text-muted text-pretty sm:text-lg">
+        <p>
+          <LbText>{t.what1}</LbText>
+        </p>
+        <p>
+          <LbText>{t.what2}</LbText>
+        </p>
+      </div>
+      <div class="mt-8 divide-y divide-border border-y border-border">
+        {
+          tepObservationGroups.map((group) => (
+            <details
+              id={`what-${group.id}`}
+              data-tep-guide
+              class="scroll-mt-24 open:pb-6 [&_p]:max-w-[40em]"
+            >
+              <summary class="cursor-pointer py-5 text-lg font-semibold text-text marker:text-primary">
+                <LbText>{group.question}</LbText>
+                <span class="mt-1 block text-sm font-normal leading-6 text-text-muted">
+                  {group.observations.map((item) => item.site ?? item.plain).join(t.listSeparator)}
+                </span>
+              </summary>
+              {group.note && <p class="mt-1 text-sm font-medium text-primary">{group.note}</p>}
+              <div class="mt-4 space-y-5">
+                {group.observations.map((item) => (
+                  <div>
+                    <p class="font-semibold text-text">
+                      <LbText>{tepLabel(item)}</LbText>
+                    </p>
+                    <p class="mt-2 text-xs font-semibold text-text">{t.canTell}</p>
+                    <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                      <LbText>
+                        <Fragment set:html={nowrapFacts(item.counts)} />
+                      </LbText>
+                    </p>
+                    {item.cannotTell && (
+                      <>
+                        <p class="mt-2 text-xs font-semibold text-text">
+                          <LbText>{t.cannotTell}</LbText>
+                        </p>
+                        <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                          <LbText>{item.cannotTell}</LbText>
+                        </p>
+                      </>
+                    )}
+                    <p class="mt-2 text-xs text-text-muted">
+                      <LbText>
+                        {t.cliName} <CliName cli={item.cli} note={item.cliNote} />
+                      </LbText>
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {group.limit && (
+                <div class="mt-5 border-t border-border pt-4">
+                  <p class="text-xs font-semibold text-text">
+                    <LbText>{t.cannotTell}</LbText>
+                  </p>
+                  <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
+                    <LbText>{group.limit}</LbText>
+                  </p>
+                </div>
+              )}
+            </details>
+          ))
+        }
+      </div>
+
+      <details
+        data-tep-guide
+        id="terms"
+        class="group mt-8 scroll-mt-24 rounded-2xl border border-border bg-background"
+      >
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-text [&::-webkit-details-marker]:hidden"
+        >
+          {t.termsSummary}
+          <span
+            class="shrink-0 text-text-muted transition-transform group-open:rotate-180"
+            aria-hidden="true">▾</span
+          >
+        </summary>
+        <div class="px-5 pb-5">
+          <p class="text-sm leading-7 text-text-muted text-pretty">
+            {t.termsIntro}
+          </p>
+          <div
+            class="mt-4 hidden overflow-x-auto md:block"
+            role="region"
+            aria-label={t.termsLabel}
+            tabindex="0"
+          >
+            <table class="w-full border-collapse text-left text-sm">
+              <caption class="sr-only">{t.termsCaption}</caption>
+              <thead>
+                <tr class="border-b-2 border-border">
+                  <th scope="col" class="py-3 pr-4 font-semibold text-text">{t.termPlain}</th>
+                  <th scope="col" class="py-3 pr-4 font-semibold text-text">{t.termSite}</th>
+                  <th scope="col" class="py-3 font-semibold text-text">{t.termCli}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  tepTerms.map((term) => (
+                    <tr class="border-b border-border align-top">
+                      <th scope="row" class="py-3 pr-4 font-normal text-text">
+                        {term.plain}
+                      </th>
+                      <td class="py-3 pr-4 text-text-muted">{term.site}</td>
+                      <td class="py-3 text-xs text-text-muted">
+                        <CliName cli={term.cli} note={term.cliNote} />
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <dl class="mt-4 divide-y divide-border md:hidden">
+            {
+              tepTerms.map((term) => (
+                <div class="py-3">
+                  <dt class="font-semibold text-text">{term.plain}</dt>
+                  <dd class="mt-1 text-sm text-text-muted">
+                    {t.termSitePrefix} {term.site}
+                  </dd>
+                  <dd class="mt-1 text-xs break-words text-text-muted">
+                    {t.cliName} <CliName cli={term.cli} note={term.cliNote} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </details>
+    </section>
+
+    <section id="how" class="scroll-mt-24" aria-labelledby="how-heading">
+      <LbHeading
+        as="h2"
+        id="how-heading"
+        class="text-2xl font-semibold text-balance text-text sm:text-3xl"
+        text={t.howHeading}
+      />
+      <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {
+          rules.map((rule) => (
+            <article class="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              <LbHeading as="h3" class="text-lg font-semibold text-text" text={rule.title} />
+              <p class="mt-3 text-sm leading-7 text-text-muted text-pretty">
+                <LbText>{rule.body}</LbText>
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="not" class="scroll-mt-24" aria-labelledby="not-heading">
+      <LbHeading
+        as="h2"
+        id="not-heading"
+        class="text-2xl font-semibold text-balance text-text sm:text-3xl"
+        text={t.notHeading}
+      />
+      <div class="mt-4 space-y-4 text-base leading-8 text-text-muted text-pretty sm:text-lg">
+        <p>
+          <LbText>{t.not1}</LbText>
+        </p>
+        <p>
+          <LbText>{t.not2}</LbText>
+        </p>
+      </div>
+      <p class="mt-4 text-sm">
+        <a
+          href={griftCli.norms}
+          target="_blank"
+          rel="noreferrer"
+          class="font-semibold text-primary hover:underline"
+          >{t.normsLink}<span aria-hidden="true"> ↗</span></a
+        >
+      </p>
+    </section>
+
+    <section id="compare" class="scroll-mt-24" aria-labelledby="compare-heading">
+      <LbHeading
+        as="h2"
+        id="compare-heading"
+        class="text-2xl font-semibold text-balance text-text sm:text-3xl"
+        text={t.compareHeading}
+      />
+      <p class="mt-4 text-base leading-8 text-text-muted text-pretty sm:text-lg">
+        <LbText>{t.compareIntro}</LbText>
+      </p>
+      <div
+        class="mt-6 hidden overflow-x-auto md:block"
+        role="region"
+        aria-label={t.compareLabel}
+        tabindex="0"
+      >
+        <table class="w-full border-collapse text-left">
+          <caption class="sr-only">{t.compareCaption}</caption>
+          <thead>
+            <tr class="border-b-2 border-border">
+              <th scope="col" class="w-36 py-4 pr-4 text-sm font-semibold text-text"
+                >{t.compareAspect}</th
+              >
+              <th scope="col" class="w-[34%] py-4 pr-4 text-sm font-semibold text-text-muted">
+                {t.compareSelf}
+              </th>
+              <th scope="col" class="py-4 text-sm font-semibold text-primary">TEP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              compareRows.map((row) => (
+                <tr class="border-b border-border align-top">
+                  <th
+                    scope="row"
+                    class="whitespace-nowrap py-4 pr-4 text-sm font-semibold text-text"
+                  >
+                    {row.aspect}
+                  </th>
+                  <td class="py-4 pr-4 text-sm leading-7 text-text-muted">{row.selfReport}</td>
+                  <td class="py-4 text-sm leading-7 text-text">{row.tep}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class="mt-6 space-y-3 md:hidden">
+        {
+          compareRows.map((row) => (
+            <li class="rounded-2xl border border-border bg-surface p-4">
+              <p class="font-semibold text-text">{row.aspect}</p>
+              <p class="mt-3 text-xs font-semibold text-text-muted">{t.compareSelf}</p>
+              <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">{row.selfReport}</p>
+              <p class="mt-3 text-xs font-semibold text-primary">TEP</p>
+              <p class="mt-1 text-sm leading-7 text-text text-pretty">{row.tep}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 text-base leading-8 text-text-muted text-pretty sm:text-lg">
+        <LbText>{t.compareNote}</LbText>
+      </p>
+    </section>
+
+    <section id="use" class="scroll-mt-24" aria-labelledby="use-heading">
+      <LbHeading
+        as="h2"
+        id="use-heading"
+        class="text-2xl font-semibold text-balance text-text sm:text-3xl"
+        text={t.useHeading}
+      />
+
+      <div
+        id="use-sales"
+        class="mt-8 scroll-mt-24 rounded-3xl border border-border bg-surface p-3 sm:p-8"
+      >
+        <LbHeading
+          as="h3"
+          class="text-xl font-semibold text-balance text-text"
+          text={t.useSalesHeading}
+        />
+        <details class="mt-4 scroll-mt-24" id="commands-sales" data-tep-guide>
+          <summary class="cursor-pointer py-3 font-semibold text-primary"
+            >{t.useSalesSummary}</summary
+          >
+          <ol class="mt-5 list-decimal space-y-4 pl-5 marker:font-semibold marker:text-primary">
+            {
+              salesSteps.map((step) => (
+                <li class="pl-1">
+                  <p class="font-semibold text-text">
+                    <LbText>{step.title}</LbText>
+                  </p>
+                  <p class="mt-1 text-base leading-7 text-text-muted text-pretty sm:text-lg">
+                    <LbText>{step.body}</LbText>
+                  </p>
+                </li>
+              ))
+            }
+          </ol>
+        </details>
+
+        <dl class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {
+            tepComparisons.map((item) => (
+              <div class="rounded-2xl border border-border bg-background p-4">
+                <dt class="font-semibold text-text">{item.site}</dt>
+                <dd class="mt-1 text-sm leading-7 text-text-muted text-pretty">{item.meaning}</dd>
+                <dd class="mt-1 text-xs text-text-muted">
+                  {t.cliName} <code class="font-mono wrap-anywhere">{item.cli}</code>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <figure class="mt-8 rounded-2xl border border-primary/30 bg-background p-2 sm:p-5">
+          <figcaption class="text-sm leading-7 text-text-muted">
+            <span class="font-semibold text-text">{t.exampleNote}</span>{t.exampleNoteBody}
+          </figcaption>
+          <div
+            class="mt-4 hidden overflow-x-auto md:block"
+            role="region"
+            aria-label={t.exampleLabel}
+            tabindex="0"
+          >
+            <table class="w-full border-collapse text-left text-sm">
+              <caption class="sr-only">{t.exampleCaption}</caption>
+              <thead>
+                <tr class="border-b-2 border-border">
+                  <th scope="col" class="py-3 pr-4 font-semibold text-text">{t.exampleItem}</th>
+                  <th scope="col" class="py-3 pr-4 font-semibold text-text">{t.exampleRequired}</th>
+                  <th scope="col" class="py-3 pr-4 font-semibold text-text">{t.exampleObserved}</th>
+                  <th scope="col" class="py-3 font-semibold text-primary">{t.exampleComparison}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  exampleRows.map((row) => (
+                    <tr class="border-b border-border align-top">
+                      <th scope="row" class="py-3 pr-4 font-medium text-text">
+                        {row.item}
+                      </th>
+                      <td class="py-3 pr-4 text-text-muted">{row.required}</td>
+                      <td class="py-3 pr-4 text-text-muted">{row.observed}</td>
+                      <td class="py-3 font-semibold text-text">{row.comparison}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <ul class="mt-4 space-y-3 md:hidden">
+            {
+              exampleRows.map((row) => (
+                <li class="rounded-xl border border-border p-2 sm:p-4">
+                  <p class="font-medium text-text">{row.item}</p>
+                  <dl class="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 text-sm min-[420px]:grid-cols-2">
+                    <dt class="text-text-muted">{t.exampleRequired}</dt>
+                    <dd class="text-text">{row.required}</dd>
+                    <dt class="text-text-muted">{t.exampleObserved}</dt>
+                    <dd class="text-text">{row.observed}</dd>
+                    <dt class="text-text-muted">{t.exampleComparison}</dt>
+                    <dd class="font-semibold text-text">{row.comparison}</dd>
+                  </dl>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-4 text-sm leading-7 text-text-muted text-pretty">
+            {t.exampleReading}
+          </p>
+        </figure>
+
+        <p class="mt-6 text-base leading-7 text-text-muted text-pretty sm:text-lg">
+          <LbText>{t.useSalesNow}</LbText>
+        </p>
+        <div class="mt-5">
+          <a
+            href={salesCtaUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="cta-primary w-full sm:w-auto"
+          >
+            {t.trialCta}
+          </a>
+        </div>
+      </div>
+
+      <div
+        id="use-engineers"
+        class="mt-6 scroll-mt-24 rounded-3xl border border-border bg-surface p-3 sm:p-8"
+      >
+        <LbHeading
+          as="h3"
+          class="text-xl font-semibold text-balance text-text"
+          text={t.useEngineersHeading}
+        />
+        <details class="mt-4 scroll-mt-24" id="commands-engineers" data-tep-guide>
+          <summary class="cursor-pointer py-3 font-semibold text-primary"
+            >{t.useEngineersSummary}</summary
+          >
+          <ol
+            class="mt-5 list-decimal space-y-3 pl-5 text-base leading-7 text-text-muted marker:font-semibold marker:text-primary sm:text-lg"
+          >
+            {
+              engineerSteps.map((step) => (
+                <li class="pl-1 text-pretty">
+                  <LbText>
+                    <Fragment set:html={nowrapPins(step)} />
+                  </LbText>
+                </li>
+              ))
+            }
+          </ol>
+        </details>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={griftCli.github}
+            target="_blank"
+            rel="noreferrer"
+            class="cta-secondary w-full sm:w-auto"
+          >
+            {t.githubCta}
+          </a>
+          <a
+            href={`${griftCli.github}/issues`}
+            target="_blank"
+            rel="noreferrer"
+            class="cta-secondary w-full sm:w-auto"
+          >
+            {t.issuesCta}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="next" class="scroll-mt-24" aria-labelledby="next-heading">
+      <LbHeading
+        as="h2"
+        id="next-heading"
+        class="text-2xl font-semibold text-balance text-text sm:text-3xl"
+        text={t.nextHeading}
+      />
+      <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {
+          nextReads.map((read) => (
+            <li>
+              <a
+                href={read.href}
+                target={read.external ? '_blank' : undefined}
+                rel={read.external ? 'noreferrer' : undefined}
+                class="flex h-full flex-col gap-1 rounded-2xl border border-border bg-surface p-4 wrap-anywhere no-underline transition sm:p-5 hover:border-primary/45"
+              >
+                <span class="font-semibold text-text">
+                  {read.label}
+                  {read.external && <span aria-hidden="true"> ↗</span>}
+                </span>
+                <span class="text-sm leading-7 text-text-muted text-pretty">{read.detail}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <ArticleAuthor heading={t.authorHeading} />
+
+    <DocumentDownload />
+  </div>
+
+  <NextStep
+    heading={t.ctaHeading}
+    lead={t.ctaLead}
+    ctas={[
+      { label: t.trialCta, href: finalCtaUrl, primary: true, isExternal: true },
+      { label: t.githubCta, href: griftCli.github, isExternal: true },
+      { label: t.faqCta, href: l('/faq/') },
+    ]}
+    width="reading"
+    align="left"
+  />
+</MarketingLayout>
+
+<script>
+  import { onPageReady } from '@/lib/page-ready';
+
+  // 他ページからの直リンクと、同じページでの移動の両方で該当箇所を開く。
+  const openGuide = (): void => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement && target.hasAttribute('data-tep-guide')) {
+      target.open = true;
+    }
+  };
+  onPageReady(openGuide);
+  window.addEventListener('hashchange', openGuide);
+</script>

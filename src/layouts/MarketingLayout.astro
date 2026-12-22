@@ -2,10 +2,12 @@
 import BaseLayout from './BaseLayout.astro';
 import Header from '@layout/Header.astro';
 import Footer from '@layout/Footer.astro';
+import EnglishNotice from '@layout/EnglishNotice.astro';
 import AnnouncementBar from '@layout/AnnouncementBar.astro';
 import StructuredData from '@components/common/StructuredData.astro';
 import ScrollChrome from '@components/common/ScrollChrome.astro';
 import { siteConfig } from '@/config';
+import { basePath } from '@/i18n';
 
 interface Props {
   title: string;
@@ -39,7 +41,7 @@ const {
 } = Astro.props;
 
 const { announcement } = siteConfig;
-const isHome = Astro.url.pathname === '/';
+const isHome = basePath(Astro.url.pathname) === '/';
 ---
 
 <BaseLayout
@@ -74,6 +76,7 @@ const isHome = Astro.url.pathname === '/';
         />
       )
     }
+    <EnglishNotice />
     <Header />
     <main id="main-content" tabindex="-1" class="flex-1 scroll-mt-14 lg:scroll-mt-16">
       <slot />

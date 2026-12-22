@@ -17,6 +17,8 @@ import {
   tepTerms,
   validationText,
 } from '@/config';
+import { getLocalizedUrl } from '@/i18n';
+import { siteContent } from '@/i18n/content';
 
 /**
  * llms.txt — AI クローラ・LLM 向けサイト要約（https://llmstxt.org/ 準拠）
@@ -45,6 +47,8 @@ export const GET: APIRoute = async () => {
     .flatMap((group) => group.observations)
     .map((item) => tepLabel(item))
     .join('、');
+  const en = siteContent('en');
+  const enUrl = (path: string): string => `${siteConfig.url}${getLocalizedUrl(path, 'en')}`;
   const body = `# Grift
 
 > ${siteConfig.description}
@@ -85,6 +89,21 @@ ${validationText.llms}
 - [お問い合わせ](${siteConfig.url}/contact/): Cor.株式会社のAI受付・電話窓口
 - [プライバシーポリシー](${siteConfig.url}/privacy/)
 - [利用規約](${siteConfig.url}/terms/)
+
+## English
+
+${en.description}
+
+- Measurement: ${en.griftCli.measurement.trim()}
+- Verification: ${en.griftCli.verification.trim()}
+- Data handling: ${en.griftCli.dataHandling.trim()}
+- Version: ${en.griftCli.alphaNote.trim()}
+- [Home](${enUrl('/')}): sample output, uses by role, what is available now, validation, pricing
+- [What is TEP?](${enUrl('/tep/')}): what is counted, what the numbers cannot tell you, rules for counting, glossary
+- [Pricing and availability](${enUrl('/pricing/')}): the CLI is free; test deployments (PoC) are quoted individually; the full version is planned for 2027
+- [FAQ](${enUrl('/faq/')}): how it measures, data and consent, pricing and getting started
+- [Contact](${enUrl('/contact/')}): Cor.Inc.'s AI reception and phone
+- [Privacy Policy](${enUrl('/privacy/')}) and [Terms of Use](${enUrl('/terms/')}): English translations; the Japanese versions are authoritative
 
 ## 記事
 

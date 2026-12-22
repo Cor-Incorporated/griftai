@@ -24,3 +24,24 @@ export const griftCliDeck = {
     'テスト導入（PoC）の進め方とお問い合わせ',
   ],
 } as const;
+
+/**
+ * 英語の資料（Grift Product Guide）。英語のページのフォームと直リンクが渡す。
+ * 本体は cor-jp.com の公開 PDF（/assets/grift-product-guide-en.pdf）で、_redirects（302）で転送する。
+ * 実測値は pdfinfo で確かめた（13 ページ・6,284,762 byte。2026-12-22 の版）。
+ */
+export const griftCliDeckEn = {
+  href: '/downloads/grift-product-guide-en.pdf',
+  title: 'Grift Product Guide',
+  format: 'PDF',
+  pages: 13,
+  sizeLabel: 'about 6 MB',
+  preparedOn: '2026-12-22',
+  note: 'The PDF is the latest edition for companies considering Grift, as of December 22, 2026.',
+  contents: [
+    'What Grift extracts from git history, and what it does not',
+    'Where it is used, with examples of a referral note and interview questions',
+    'What is available now, and what is in preparation',
+    'How a test deployment (PoC) works, and how to contact us',
+  ],
+} as const;

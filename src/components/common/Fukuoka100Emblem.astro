@@ -9,6 +9,8 @@
 //
 // 期限判定は「ビルド時」に評価される。本番は main への push でしか再ビルドされないため、
 // 期限が来ても自動では消えない（lib/fukuoka100.ts の FUKUOKA100_EMBLEM_ENABLED も参照）。
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
 import { FUKUOKA100_PAGE_URL, isFukuoka100EmblemVisible } from '@/lib/fukuoka100';
 
 interface Props {
@@ -24,6 +26,7 @@ const { variant = 'wide', imgClass = 'h-16 w-auto', class: className = '' } = As
 
 // 条件③: 掲載期間外なら何も描画しない。
 const visible = isFukuoka100EmblemVisible();
+const t = commonCopy(getCurrentLocale(Astro.url));
 
 const src =
   variant === 'portrait'
@@ -41,7 +44,7 @@ const src =
     >
       <img
         src={src.path}
-        alt="福岡を代表する企業100選 2026-2027（Made In Local 選出）"
+        alt={t.emblemAlt}
         width={src.w}
         height={src.h}
         loading="lazy"

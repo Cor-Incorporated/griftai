@@ -1,5 +1,8 @@
 ---
-import { columnArticles, company, founder, siteConfig } from '@/config';
+import { columnArticles, siteConfig } from '@/config';
+import { getAlternates, getCurrentLocale, LOCALES } from '@/i18n';
+import { siteContent } from '@/i18n/content';
+import { commonCopy } from '@/i18n/copy';
 import { getRobotsMetaContent } from '@/lib/site-env';
 
 interface Props {
@@ -30,6 +33,13 @@ const {
   tags = [],
 } = Astro.props;
 
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const { author: siteAuthor, company, description: siteDescription, founder } = siteContent(locale);
+const inLanguage = locale === 'en' ? 'en' : 'ja-JP';
+// 両方の言語があるページだけ hreflang を出す（片方だけのページに出すと、無いページを指す）
+const alternates = getAlternates(Astro.url.pathname);
+
 const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
 const fullTitle = `${title} | ${siteConfig.name}`;
 const documentTitle = titleTag || fullTitle;
@@ -54,9 +64,9 @@ const websiteSchema = {
   '@type': 'WebSite',
   '@id': WEBSITE_ID,
   name: siteConfig.name,
-  description: siteConfig.description,
+  description: siteDescription,
   url: siteConfig.url,
-  inLanguage: 'ja-JP',
+  inLanguage: ['ja-JP', 'en'],
   publisher: { '@id': ORG_ID },
 };
 
@@ -64,20 +74,23 @@ const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': ORG_ID,
-  name: siteConfig.author,
+  name: siteAuthor,
   legalName: company.name,
   url: 'https://cor-jp.com',
   logo: new URL('/grift-wordmark.jpg', siteConfig.url).href,
   description: company.lead,
   foundingDate: '2023-12',
-  award: '福岡を代表する企業100選 2026-2027',
+  award: t.award,
   email: 'company@cor-jp.com',
   telephone: '+81-50-1792-9351',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: `${contactAddress.city}${contactAddress.street}`,
-    addressLocality: '福岡市',
-    addressRegion: contactAddress.state,
+    streetAddress:
+      locale === 'en'
+        ? 'Tenjin Pine Crest 719, 2-3-10 Tenjin, Chuo-ku'
+        : `${contactAddress.city}${contactAddress.street}`,
+    addressLocality: locale === 'en' ? 'Fukuoka' : '福岡市',
+    addressRegion: locale === 'en' ? 'Fukuoka' : contactAddress.state,
     postalCode: contactAddress.zip,
     addressCountry: 'JP',
   },
@@ -86,7 +99,7 @@ const organizationSchema = {
     contactType: 'customer service',
     telephone: '+81-50-1792-9351',
     email: 'company@cor-jp.com',
-    availableLanguage: ['Japanese'],
+    availableLanguage: ['Japanese', 'English'],
   },
   sameAs: ['https://cor-jp.com', siteConfig.social.github, siteConfig.social.twitter].filter(
     Boolean
@@ -112,9 +125,7 @@ const pathname = canonicalURL.pathname.replace(/\/?$/, '/');
 const column = columnArticles.find(({ href }) => href === pathname);
 const isColumnIndex = pathname === '/column/';
 const topic = column ? { '@type': 'Thing', name: column.category } : { '@id': SOFTWARE_ID };
-const defaultKeywords =
-  'Grift,Grift CLI,grift-cli,TEP,git履歴,エンジニア 経歴書,推薦根拠,人材紹介,SES営業,OSS';
-const keywords = tags.length ? tags.join(', ') : (column?.category ?? defaultKeywords);
+const keywords = tags.length ? tags.join(', ') : (column?.category ?? t.keywords);
 
 const webPageSchema = {
   '@context': 'https://schema.org',
@@ -125,7 +136,7 @@ const webPageSchema = {
   description,
   isPartOf: { '@id': WEBSITE_ID },
   ...(!isColumnIndex && { about: topic }),
-  inLanguage: 'ja-JP',
+  inLanguage,
   ...(!column && { breadcrumb: { '@id': `${canonicalURL.href}#breadcrumb` } }),
   ...(ogImage && { primaryImageOfPage: ogImage }),
 };
@@ -166,10 +177,10 @@ const breadcrumbSchema = {
     {
       '@type': 'ListItem',
       position: 1,
-      name: 'ホーム',
-      item: siteConfig.url,
+      name: t.breadcrumbSchemaHome,
+      item: locale === 'en' ? `${siteConfig.url}/en/` : siteConfig.url,
     },
-    ...(Astro.url.pathname !== '/'
+    ...(alternates?.ja !== '/'
       ? [
           {
             '@type': 'ListItem',
@@ -186,11 +197,22 @@ const breadcrumbSchema = {
 <title>{documentTitle}</title>
 <meta name="title" content={documentTitle} />
 <meta name="description" content={description} />
-<meta name="author" content={siteConfig.author} />
+<meta name="author" content={siteAuthor} />
 <meta name="robots" content={getRobotsMetaContent()} />
 {!isColumnIndex && <meta name="keywords" content={keywords} />}
 
 <link rel="canonical" href={canonicalURL} />
+{
+  alternates &&
+    LOCALES.map((lang) => (
+      <link rel="alternate" hreflang={lang} href={new URL(alternates[lang], siteConfig.url).href} />
+    ))
+}
+{
+  alternates && (
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates.ja, siteConfig.url).href} />
+  )
+}
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <meta property="og:type" content={type} />
@@ -198,7 +220,12 @@ const breadcrumbSchema = {
 <meta property="og:title" content={socialTitle} />
 <meta property="og:description" content={socialDescription} />
 <meta property="og:site_name" content={siteConfig.name} />
-<meta property="og:locale" content="ja_JP" />
+<meta property="og:locale" content={locale === 'en' ? 'en_US' : 'ja_JP'} />
+{
+  alternates && (
+    <meta property="og:locale:alternate" content={locale === 'en' ? 'ja_JP' : 'en_US'} />
+  )
+}
 {ogImage && <meta property="og:image" content={ogImage} />}
 {ogImage && <meta property="og:image:secure_url" content={ogImage} />}
 {ogImage && <meta property="og:image:alt" content={ogImageAlt} />}

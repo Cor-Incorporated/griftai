@@ -1,9 +1,16 @@
 ---
-import { siteConfig, siteLinkFor } from '@/config';
+import { siteConfig, siteLinksFor } from '@/config';
+import LanguageSwitch from './LanguageSwitch.astro';
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+import { siteContent } from '@/i18n/content';
+import { commonCopy } from '@/i18n/copy';
 import { Icon } from 'astro-icon/components';
 import type { FeatureFlags } from '@/lib/types';
 
-const { features, navigation } = siteConfig;
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const { features } = siteConfig;
+const { navigation } = siteContent(locale);
 const { header: headerNav } = navigation;
 
 const mainNavItems = headerNav.main.filter(
@@ -14,7 +21,7 @@ const ghostCTAs = headerNav.cta.filter((cta) => cta.variant === 'ghost');
 const primaryCTA = headerNav.cta.find((cta) => cta.variant === 'primary');
 const hasMobileMenu = mainNavItems.length > 0 || ghostCTAs.length > 0;
 // 戻る link の URL は site-chrome.json の sites（id: "cor"）が持ち主。
-const corHomeUrl = siteLinkFor('cor').href;
+const corHomeUrl = siteLinksFor(locale).find((site) => site.id === 'cor')?.href;
 ---
 
 <header
@@ -23,11 +30,11 @@ const corHomeUrl = siteLinkFor('cor').href;
 >
   <nav
     class="landing-container flex h-[calc(3.5rem-1px)] items-center lg:h-[calc(4rem-1px)] gap-2 lg:gap-4 xl:gap-6"
-    aria-label="Main navigation"
+    aria-label={t.mainNavLabel}
   >
     <a
-      href="/"
-      aria-label={`${siteConfig.name} トップ`}
+      href={getLocalizedUrl('/', locale)}
+      aria-label={t.homeLabel(siteConfig.name)}
       class="flex shrink-0 items-center text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <img
@@ -58,6 +65,7 @@ const corHomeUrl = siteLinkFor('cor').href;
     }
 
     <div class="ml-auto hidden shrink-0 items-center gap-3 lg:flex">
+      <LanguageSwitch />
       {
         ghostCTAs.map((cta) => (
           <a
@@ -76,7 +84,7 @@ const corHomeUrl = siteLinkFor('cor').href;
         class="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-primary bg-transparent px-3.5 text-sm font-semibold text-primary no-underline transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <span aria-hidden="true">←</span>
-        <span>Cor. のサイトへ</span>
+        <span>{t.corSite}</span>
       </a>
       {
         primaryCTA && (
@@ -88,14 +96,15 @@ const corHomeUrl = siteLinkFor('cor').href;
           >
             <span class="block leading-tight">
               {primaryCTA.label}
-              <span class="block text-xs font-normal">Cor.のAI受付</span>
+              <span class="block text-xs font-normal">{t.receptionLabel}</span>
             </span>
           </a>
         )
       }
     </div>
 
-    <div class="ml-auto flex items-center gap-3 lg:hidden">
+    <div class="ml-auto flex items-center gap-1 lg:hidden">
+      <LanguageSwitch />
       {
         !hasMobileMenu && primaryCTA && (
           <a
@@ -106,7 +115,7 @@ const corHomeUrl = siteLinkFor('cor').href;
           >
             <span class="block leading-tight">
               {primaryCTA.label}
-              <span class="block text-xs font-normal">Cor.のAI受付</span>
+              <span class="block text-xs font-normal">{t.receptionLabel}</span>
             </span>
           </a>
         )
@@ -116,7 +125,7 @@ const corHomeUrl = siteLinkFor('cor').href;
           <button
             id="mobile-menu-button"
             type="button"
-            aria-label="モバイルメニューを開く"
+            aria-label={t.menuOpen}
             aria-expanded="false"
             aria-controls="mobile-menu"
             class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -134,13 +143,13 @@ const corHomeUrl = siteLinkFor('cor').href;
     <dialog
       id="mobile-menu"
       class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-transparent lg:hidden"
-      aria-label="モバイルナビゲーション"
+      aria-label={t.mobileNavLabel}
     >
       <div id="mobile-menu-backdrop" class="absolute inset-x-0 top-14 bottom-0 bg-background/90" />
       <button
         id="mobile-menu-close"
         type="button"
-        aria-label="モバイルメニューを閉じる"
+        aria-label={t.menuClose}
         class="absolute top-1.5 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-background text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <Icon name="lucide:x" class="h-6 w-6" aria-hidden="true" />
@@ -148,7 +157,7 @@ const corHomeUrl = siteLinkFor('cor').href;
       <nav
         id="mobile-menu-panel"
         class="absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-background bg-surface shadow-lg"
-        aria-label="モバイルナビゲーション"
+        aria-label={t.mobileNavLabel}
       >
         <div class="space-y-1 px-4 py-4">
           <a
@@ -157,8 +166,11 @@ const corHomeUrl = siteLinkFor('cor').href;
             class="mb-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-primary px-3.5 text-sm font-semibold text-primary no-underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span aria-hidden="true">←</span>
-            <span>Cor. のサイトへ</span>
+            <span>{t.corSite}</span>
           </a>
+          <div class="menu-language">
+            <LanguageSwitch />
+          </div>
           {mainNavItems.map((item) => (
             <a
               href={item.href}
@@ -191,7 +203,7 @@ const corHomeUrl = siteLinkFor('cor').href;
             >
               <span class="block leading-tight">
                 {primaryCTA.label}
-                <span class="block text-xs font-normal">Cor.のAI受付</span>
+                <span class="block text-xs font-normal">{t.receptionLabel}</span>
               </span>
             </a>
           )}
@@ -219,6 +231,31 @@ const corHomeUrl = siteLinkFor('cor').href;
       flex-basis: 100%;
       flex-wrap: wrap;
     }
+  }
+  /* 横の余白が足りない幅（1024px 前後）では、いまの言語の名前を省き、移る先だけを出す。 */
+  @container site-header (width >= 60rem) and (width < 72rem) {
+    #site-header :global([data-language-current]) {
+      display: none;
+    }
+  }
+  /* 320px で文字を 200% にしたときは帯に収まらないので、言語の切り替えをメニューの中に出す。 */
+  .menu-language {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    @container site-header (width < 14rem) {
+      #site-header :global([data-language-switch]) {
+        display: none;
+      }
+    }
+    @container menu-panel (width < 14rem) {
+      .menu-language {
+        display: block;
+      }
+    }
+  }
+  #mobile-menu-panel {
+    container: menu-panel / inline-size;
   }
   #site-header .header-cta {
     min-height: 40px;

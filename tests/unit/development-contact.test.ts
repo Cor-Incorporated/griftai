@@ -1,10 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import DevelopmentColumnNote from '../../src/components/common/DevelopmentColumnNote.astro';
 import DevelopmentContact from '../../src/components/common/DevelopmentContact.astro';
 import DocumentDownload from '../../src/components/common/DocumentDownload.astro';
 import KeyPoints from '../../src/components/common/KeyPoints.astro';
-import { columnArticles, griftCliDeck, navigation } from '../../src/config';
+import { columnArticles, developmentColumns, griftCliDeck, navigation } from '../../src/config';
+import { DOCUMENT_REQUEST_ENTRY_PATHS } from '../../src/config/document-request';
 import { describeTrackedClick } from '../../src/lib/analytics-events';
 
 const readPage = (slug: string) =>
@@ -38,8 +40,10 @@ describe('開発コラムと製品相談の行き先', () => {
     const source = 'grift-column-ai-estimate-automation';
     const container = await AstroContainer.create();
     const html = await container.renderToString(DevelopmentContact, { props: { source } });
-    const service = `${corOrigin}/services/ai-development/`;
+    const service = `${corOrigin}/services/confidential-ai-assessment/`;
     expect(html).toContain(service);
+    expect(html).toContain(`${corOrigin}/contact/materials/`);
+    expect(html).toContain('内製化支援の事前調査を相談する');
     const href = html
       .match(/href="([^"]*\/contact\/chat\/\?[^"]*)"/)?.[1]
       ?.replaceAll('&amp;', '&');
@@ -58,6 +62,51 @@ describe('開発コラムと製品相談の行き先', () => {
       name: 'cta_click',
       params: { cta_source: source, cta_intent: 'contract-dev', cta_method: 'chat' },
     });
+  });
+
+  // ADR-0008: Grift のサイトにある受託開発の解説記事を、Grift の導線から切り離す
+  it('解説記事の各ページは Grift の機能でないことを示し、Grift の資料を配らない', async () => {
+    const container = await AstroContainer.create();
+    const note = await container.renderToString(DevelopmentColumnNote);
+    expect(note.replace(/<[^>]+>/g, '').trim()).toBe(developmentColumns.note);
+    for (const { href } of columnArticles) {
+      const page = readPage(href.slice(1, -1));
+      expect(page, href).toMatch(/<ArticleAuthor \/>\s*<DevelopmentColumnNote \/>/);
+      expect(page, href).not.toContain('DocumentDownload');
+      expect(DOCUMENT_REQUEST_ENTRY_PATHS, href).not.toContain(href);
+    }
+  });
+
+  it('トップ・料金・TEP などの Grift のページと共通部品から、解説記事へリンクしない', () => {
+    const allowed = new Set([
+      'pages/column.astro',
+      'pages/llms.txt.ts',
+      'config/columns.ts',
+      ...columnArticles.map(({ href }) => `pages/${href.slice(1, -1)}.astro`),
+    ]);
+    const src = new URL('../../src/', import.meta.url);
+    const files = (readdirSync(src, { recursive: true }) as string[])
+      .map((file) => file.replaceAll('\\', '/'))
+      .filter((file) => /\.(astro|ts|tsx|md|mdx)$/.test(file) && !allowed.has(file));
+    expect(files.length).toBeGreaterThan(50);
+    for (const file of files) {
+      const source = readFileSync(new URL(file, src), 'utf8');
+      for (const { href } of columnArticles) {
+        expect(
+          source.includes(`"${href}"`) || source.includes(`'${href}'`),
+          `${file} ${href}`
+        ).toBe(false);
+      }
+    }
+  });
+
+  it('コラム一覧は物語のあとに別の枠で解説記事を並べ、サイトマップにも残す', () => {
+    const list = readPage('column');
+    expect(developmentColumns.heading).toBe('受託開発の見積・要件定義（運営会社Cor.の解説記事）');
+    expect(list.indexOf('story-heading')).toBeLessThan(list.indexOf('developmentColumns.heading'));
+    expect(list).toContain('columnArticles.map');
+    const sitemap = readFileSync(new URL('../../astro.config.mjs', import.meta.url), 'utf8');
+    for (const { href } of columnArticles) expect(sitemap).toContain(`'${href}'`);
   });
 
   it('製品の問い合わせは事前案内を経てGriftの相談先を開く', () => {

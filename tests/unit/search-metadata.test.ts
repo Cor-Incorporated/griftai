@@ -70,7 +70,7 @@ describe('Grift と受託開発の解説を検索向けにも分ける', () => {
       expect(llms).toContain(text);
     }
     expect(llms).not.toMatch(/誰が実行しても|手元のPCだけで動|毎回同じ結果/);
-    const columns = llms.split('## 受託開発の解説記事')[1];
+    const columns = llms.split('## 受託開発の見積・要件定義（運営会社Cor.の解説記事）')[1];
     for (const { title, href } of columnArticles) {
       expect(columns).toContain(`[${title}](${siteConfig.url}${href})`);
     }

@@ -775,7 +775,9 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
     }
   });
 
-  test('columns show key points, the author and the deck', async ({ page }) => {
+  test('columns show key points, the author and that they are not Grift features', async ({
+    page,
+  }) => {
     for (const path of columnPaths) {
       await page.goto(path);
       await expect(page.getByTestId('key-points')).toContainText('この記事でわかること');
@@ -783,9 +785,12 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
       await expect(author).toContainText('寺田 康佑');
       await expect(author).toContainText('Cor.株式会社');
       await expect(author.locator('a[href="https://note.com/cor_instrument"]')).toHaveCount(1);
-      await expect(
-        page.locator(`[data-testid="document-download"] a[href="${deckHref}"]`)
-      ).toHaveCount(1);
+      await expect(page.getByTestId('development-column-note')).toContainText(
+        'Griftの機能ではありません'
+      );
+      // 受託開発の解説記事では Grift の資料を配らない（ADR-0008）
+      await expect(page.getByTestId('document-download')).toHaveCount(0);
+      await expect(page.locator('#document-request')).toHaveCount(0);
     }
   });
 

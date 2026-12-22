@@ -9,6 +9,15 @@ export interface ColumnArticle {
   landingSummary?: string;
 }
 
+/**
+ * 下の 10 本は、運営会社 Cor. の受託開発の解説記事。Grift の機能の説明ではない（ADR-0008）。
+ * 一覧（/column/）では Grift の物語と枠を分ける。トップ・料金・TEP からはリンクしない。
+ */
+export const developmentColumns = {
+  heading: '受託開発の見積・要件定義（運営会社Cor.の解説記事）',
+  note: 'この記事はCor.株式会社の受託開発の解説です。Griftの機能ではありません。',
+} as const;
+
 export const columnArticles: ColumnArticle[] = [
   {
     title: 'AIを活用した要件定義ツールで属人化を防ぐ',

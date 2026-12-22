@@ -135,7 +135,9 @@ ${griftArticles.map((article) => `- Griftの思想（${article.platform}・代�
 - 福岡を代表する企業100選 2026-2027 に選出
 - 相談窓口: ${siteConfig.url}/contact/ 経由のAI受付
 
-## 受託開発の解説記事
+## 受託開発の見積・要件定義（運営会社Cor.の解説記事）
+
+Cor.株式会社の受託開発の解説で、Griftの機能の説明ではない。
 
 ${columnArticles.map(({ title, href }) => `- [${title}](${siteConfig.url}${href})`).join('\n')}
 `;

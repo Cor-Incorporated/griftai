@@ -431,27 +431,30 @@ test.describe('Grift CLI positioning (2026-10)', () => {
   });
 
   // 2026-12-09: 幅 375 で「出力の例」の表が横に切れて読めなかった。
-  // 幅ごとに、7 項目がどの並びで出るか（縦に積む・左右に並べる・表になる）と、割れてはいけない塊を確かめる。
-  // 項目名と値の組（source の順）。xl で値と列が入れ替わる変異や、組が崩れる変更を見つける。
+  // 幅ごとに、9 項目がどの並びで出るか（縦に積む・左右に並べる）と、割れてはいけない塊を確かめる。
+  // 項目名と値の組（source の順）。組が崩れる変更を見つける。
+  // 2026-12-22: v1.0.2a1 の表は 9 列で、広い画面でも 1 行に並べると切れるため、表の並びはやめた。
   const OUTPUT_EXAMPLE_ROWS = [
     ['プロジェクト', 'my-app'],
     ['主な言語', 'py'],
-    ['あなたの変更 / 全体', '58 / 81'],
-    ['担った領域（あなた / 全体）', 'サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7'],
+    ['本人変更 / 全体', '58 / 81'],
+    ['担った領域（本人 / 全体）', 'サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7'],
     ['期間', '2024-01〜2025-11'],
-    ['本番の変更にテストも添えた割合', '0%（28 件のうち 0 件）'],
-    ['取り込み方', '履歴が一直線'],
+    ['テスト併修（同一コミット）', '0%（0/28 件）'],
+    ['単独テスト変更', '23 件'],
+    ['変更粒度（行数/ファイル数 中央値）', '18.0 行（IQR 12.0） / 2.0 件'],
+    ['履歴構造（取り込み方）', '履歴が一直線'],
   ] as const;
 
-  // 並びは、画面の幅でなく、置かれた箱の幅（rem）で切り替わる。文字を 200% にしたときは、表にならずに切れない。
+  // 並びは、画面の幅でなく、置かれた箱の幅（rem）で切り替わる。文字を 200% にしても切れない。
   for (const { width, scale, mode } of [
     { width: 320, scale: 100, mode: 'stack' },
     { width: 375, scale: 100, mode: 'stack' },
     { width: 768, scale: 100, mode: 'side' },
     { width: 1200, scale: 100, mode: 'side' },
-    { width: 1260, scale: 100, mode: 'table' },
-    { width: 1280, scale: 100, mode: 'table' },
-    { width: 1440, scale: 100, mode: 'table' },
+    { width: 1260, scale: 100, mode: 'side' },
+    { width: 1280, scale: 100, mode: 'side' },
+    { width: 1440, scale: 100, mode: 'side' },
     { width: 1280, scale: 200, mode: 'side' },
     { width: 1440, scale: 200, mode: 'side' },
   ] as const) {
@@ -471,8 +474,8 @@ test.describe('Grift CLI positioning (2026-10)', () => {
       const demo = page.locator('#cli-output');
       const list = demo.locator('dl[aria-label="出力の例の表（架空の値）"]');
       await expect(list).toBeVisible();
-      await expect(list.locator('dt')).toHaveCount(7);
-      await expect(list.locator('dd')).toHaveCount(7);
+      await expect(list.locator('dt')).toHaveCount(OUTPUT_EXAMPLE_ROWS.length);
+      await expect(list.locator('dd')).toHaveCount(OUTPUT_EXAMPLE_ROWS.length);
       await expect(page.locator('#cli-output [role="region"][tabindex="0"]')).toHaveCount(0);
 
       const tokenSelector = `span.${keepTogetherClass.split(' ').join('.')}`;
@@ -487,10 +490,10 @@ test.describe('Grift CLI positioning (2026-10)', () => {
           const dts = [...dl.querySelectorAll('dt')];
           const dds = [...dl.querySelectorAll('dd')];
 
-          // 箱の幅（rem）で、縦に積む・左右に並べる・表にする、のどれかが決まる
+          // 箱の幅（rem）で、縦に積むか、左右に並べるかが決まる
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           const boxWidth = (dl.parentElement as HTMLElement).getBoundingClientRect().width;
-          const layout = boxWidth >= 70 * rem ? 'table' : boxWidth >= 32 * rem ? 'side' : 'stack';
+          const layout = boxWidth >= 32 * rem ? 'side' : 'stack';
 
           if (percent === 100 && document.documentElement.scrollWidth > viewport + 1)
             problems.push('横スクロールが出る');
@@ -521,30 +524,7 @@ test.describe('Grift CLI positioning (2026-10)', () => {
               problems.push(`${name}: 中くらいの箱では項目名の右に値を置く`);
             if (layout === 'side' && rect(dd).top >= rect(dt).bottom)
               problems.push(`${name}: 中くらいの箱では値は項目名と同じ行`);
-            if (layout === 'table') {
-              if (Math.abs(rect(dd).left - rect(dt).left) > 1)
-                problems.push(`${name}: 表では値が項目名と同じ列に来る`);
-              if (rect(dd).top < rect(dt).bottom)
-                problems.push(`${name}: 表では値は項目名の下の行`);
-            }
           });
-          if (layout === 'table') {
-            // 見出しの文字が、次の列の見出しの左端に食い込まない（折れない見出しが列からはみ出す）
-            const textRight = dts.map((dt) => {
-              const range = document.createRange();
-              range.selectNodeContents(dt);
-              return range.getBoundingClientRect().right;
-            });
-            dts.slice(0, -1).forEach((dt, index) => {
-              if (textRight[index] > rect(dts[index + 1]).left + 0.5)
-                problems.push(`${text(dt).slice(0, 16)}: 次の列の見出しに食い込む`);
-            });
-            const tops = (elements: Element[]) =>
-              new Set(elements.map((e) => Math.round(rect(e).top)));
-            if (tops(dts).size !== 1) problems.push('表では項目名が 1 行に並ぶ');
-            if (tops(dds).size !== 1) problems.push('表では値が 1 行に並ぶ');
-          }
-
           // 割れてはいけない塊（コマンドの引数・版・日付・数字と単位）が、行をまたいでいないこと。
           // 個数も見る（class を外した塊が黙って対象から落ちないように）。文字 200% では、箱より広い塊は中で割れてよい
           const spans = [...root.querySelectorAll(tokens)];

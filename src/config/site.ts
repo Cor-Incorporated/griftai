@@ -36,7 +36,7 @@ export const social: SocialLinks = {
   github: 'https://github.com/Cor-Incorporated',
 };
 
-const cliVersion = '1.0.0a1';
+const cliVersion = '1.0.2a1';
 const stableVersion = '0.9.6';
 const pypi = 'https://pypi.org/project/grift-cli/';
 
@@ -55,18 +55,24 @@ export const griftCli = {
   installCommand: `uv tool install grift-cli==${cliVersion}`,
   firstRunCommand: 'grift me',
   version: cliVersion,
-  releasedOn: '2026-12-07',
+  releasedOn: '2026-12-22',
   stage: 'alpha',
   stableVersion,
-  alphaNote: `v${cliVersion} は alpha（試験版）です。版を指定しない場合は、正式版の v${stableVersion} が入ります。`,
-  sampleNote:
-    'この見本は公開ソースに合わせて要約しています。配布中の試験版では、面談で確認したいことの見出しが異なります。',
+  alphaNote: `v${cliVersion} は alpha（試験版）です。版を指定しない場合は正式版の v${stableVersion} が入り、grift me は使えません。`,
+  sampleNote: `この見本の数値と言葉は、v${cliVersion} を架空のリポジトリで実行した出力から取りました。`,
   measurement:
     '計測にAI（LLM）は使いません。入力範囲とコミット、Grift CLIの版、計測の定義と設定をそろえると、同じ数値になります。',
   verification:
     'grift verify でレポートの数値を検算できます。面談用の文章や本人の能力は検算の対象に含みません。',
   dataHandling:
     '通常の計測は手元のPCで行い、Cor.株式会社にデータを自動送信しません。利用者が公開リポジトリの情報取得などを指定した場合は、外部との通信が発生します。',
+  // 次の 3 つは v1.0.2a1 を架空のリポジトリで実行して確かめた（2026-12-22）。
+  anonymize:
+    'grift me や grift repo に --anonymize を付けると、リポジトリ名、作者名、主要な公開パッケージの一覧にない依存パッケージの名前を、連番や件数に置き換えます。読むためのレポート（Markdown）と検算用のデータ（JSON）の両方に効き、置き換えたあとも grift verify で検算できます。',
+  disclosure:
+    '--disclosure-level で、出す項目の範囲を minimal・standard・full から選べます。指定しなければ full で、すべて出します。出さないと決めた項目は、JSONでも値を消し、開示の範囲外という理由を付けて「未観測」に置き換えます。',
+  contributeDryRun:
+    'grift contribute は、計測結果を検証用のデータとして提出するときのコマンドです。--dry-run を付けると、提出する内容の全文と、コードの本文、ファイルの場所、メールアドレス、リポジトリ名、作者名が入っていないかの確認結果を画面に出します。このとき、ファイルへの書き出しも送信もしません。',
   license: 'MIT',
   pythonRequires: '3.11以上',
 } as const;
@@ -91,7 +97,7 @@ export const griftArticles = [
  * LP に載せている情報の基準日。内容を更新したら合わせて更新する。
  * griftCli.releasedOn より前にしない（tests/unit/content-as-of.test.ts が検査する）。
  */
-export const contentAsOf = '2026-12-13';
+export const contentAsOf = '2026-12-22';
 
 /**
  * Legal configuration for privacy policy and terms pages.

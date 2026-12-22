@@ -26,8 +26,8 @@ const wrapNowrap = (text: string, core: RegExp): string =>
   );
 
 /**
- * パッケージ名==版（例: grift-cli==1.0.0a1）と、最初のコマンド（grift me）。
- * `grift-` と `cli==1.0.0a1` に割れると入れ方が別の物に読め、`grift` と `me` が行を分けると別の語に見える。
+ * パッケージ名==版（例: grift-cli==1.0.2a1）と、最初のコマンド（grift me）。
+ * `grift-` と `cli==1.0.2a1` に割れると入れ方が別の物に読め、`grift` と `me` が行を分けると別の語に見える。
  */
 const PIN = /[A-Za-z][\w.-]*==[\w.]+|(?<![\w.-])grift (?:me|verify)(?![\w-])/;
 

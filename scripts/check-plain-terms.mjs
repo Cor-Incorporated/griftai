@@ -21,6 +21,7 @@ const SCAN_ROOTS = [
   'src/components',
   'src/layouts',
   'src/config',
+  'src/i18n',
   'src/content/stories',
   'src/content/articles',
   'src/content/news',

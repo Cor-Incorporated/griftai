@@ -1,0 +1,463 @@
+---
+// 日本語のプライバシーポリシー（src/pages/privacy.astro）の英訳。正本は日本語で、項の番号と内容は日本語に合わせる。
+// 日本語を直したら、ここも同じ PR で直す。英文は公開の前に専門家の確認を受ける（ADR-0009）。
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+import { griftCli, siteConfig } from '@/config';
+import { corCta, getCorUrl } from '@/lib/cor-cta';
+
+const lastUpdated = siteConfig.legal.privacyLastUpdated;
+const previousRevision = siteConfig.legal.lastUpdated;
+const phone = siteConfig.contact.phone;
+const phoneUrl = `tel:${phone.replaceAll('-', '')}`;
+const contactUrl = corCta.griftTrial('grift-legal-privacy', 'en');
+const legalNoticeUrl = getCorUrl('/legal/tokushoho/', 'en');
+const corPrivacyUrl = getCorUrl('/privacy/', 'en');
+const normsUrl = griftCli.norms.replace('/docs/', '/docs/en/');
+
+const analyticsLinks = [
+  {
+    label: 'Google Analytics Opt-out Browser Add-on',
+    href: 'https://tools.google.com/dlpage/gaoptout?hl=en',
+  },
+  {
+    label: 'How Google uses information from sites or apps that use our services',
+    href: 'https://policies.google.com/technologies/partner-sites?hl=en',
+  },
+  {
+    label: 'Microsoft Privacy Statement',
+    href: 'https://privacy.microsoft.com/en-us/privacystatement',
+  },
+  {
+    label: 'About Global Privacy Control (GPC)',
+    href: 'https://globalprivacycontrol.org/',
+  },
+];
+---
+
+<MarketingLayout
+  title="Privacy Policy"
+  description="How griftai.org handles information: analytics tools, document requests, inquiries through the AI reception, the Grift CLI (open source) and test deployments for staffing firms."
+>
+  <BreadcrumbNav items={[{ label: 'Privacy Policy' }]} width="reading" />
+  <section class="py-section">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
+      <header class="mb-12">
+        <h1 class="text-4xl font-bold text-text text-balance">Privacy Policy</h1>
+        <p class="mt-4 text-text-muted text-pretty">Last updated: {lastUpdated}</p>
+        <p class="mt-4 rounded-xl border border-border bg-surface p-4 text-sm text-text-muted">
+          The <a href="/privacy/" hreflang="ja" class="text-primary underline">Japanese version</a> is
+          the authoritative text. This English translation is provided for convenience.
+        </p>
+      </header>
+
+      <div class="prose prose-lg max-w-none dark:prose-invert">
+        <p>
+          This Privacy Policy (the “Policy”) sets out how Cor.Inc. (the “Company,” “we” or “us”)
+          handles information relating to griftai.org, the website we operate (the “Site”), and to
+          Grift. “Grift” means the open-source command-line tool “Grift CLI” and the test
+          deployments (PoC) we offer to staffing firms and SES (contract engineering) firms.
+        </p>
+        <p>
+          Our handling of personal information in general is set out in our
+          <a href={corPrivacyUrl} target="_blank" rel="noopener noreferrer"
+            >company-wide privacy policy</a
+          >. This Policy covers matters specific to the Site and Grift. Matters not covered here are
+          governed by the company-wide policy. If the two differ, this Policy takes precedence for
+          matters relating to the Site and Grift.
+        </p>
+
+        <h2>1. Business information</h2>
+        <ul>
+          <li>Business name: Cor.Inc.</li>
+          <li>Representative: Kousuke Terada, Representative Director</li>
+          <li>Personal information protection manager: Nagisa Terada, ISMS Management Officer</li>
+          <li>Address: Tenjin Pine Crest 719, 2-3-10 Tenjin, Chuo-ku, Fukuoka 810-0001, Japan</li>
+          <li>Phone: <a href={phoneUrl}>{phone}</a></li>
+          <li>
+            Contact: <a href={contactUrl} target="_blank" rel="noopener noreferrer">{contactUrl}</a>
+          </li>
+        </ul>
+        <p>
+          This information is based on our corporate website and our notice under the Act on
+          Specified Commercial Transactions. Please also see the
+          <a href={legalNoticeUrl} target="_blank" rel="noopener noreferrer"
+            >notice under the Act on Specified Commercial Transactions</a
+          >.
+        </p>
+
+        <h2>2. Scope of this Policy</h2>
+        <p>This Policy applies to the following:</p>
+        <ul>
+          <li>Viewing the Site</li>
+          <li>Requesting documents through the form on the Site (“document requests”)</li>
+          <li>
+            Inquiries about Grift made through our AI reception (chat and phone), which you reach
+            from the Site
+          </li>
+          <li>Discussing and carrying out test deployments (PoC) with staffing and SES firms</li>
+        </ul>
+        <p>
+          The Grift CLI runs on the user's own device, and we do not obtain information through its
+          use (Section 7).
+        </p>
+        <p>
+          Information obtained through the Grift web application (beta), which we provided from
+          February to September 2026, was deleted when the service ended, except for information we
+          are required by law to keep.
+        </p>
+
+        <h2>3. Information we obtain</h2>
+        <p>We may obtain the following information in connection with the Site and Grift:</p>
+        <ul>
+          <li>
+            Information that comes with viewing the Site: IP address, browser type, device
+            information, pages viewed, referrer, and date and time of viewing
+          </li>
+          <li>
+            Identifiers such as cookies, and information about actions on a page (clicks, scrolling,
+            mouse movement and so on) (Section 5)
+          </li>
+          <li>
+            Information you provide when requesting a document: name, email address, company name
+            and so on (Section 6)
+          </li>
+          <li>
+            Information you provide when making an inquiry: company name, name, department and
+            position, contact details, and the content of your inquiry (Section 6)
+          </li>
+          <li>
+            Information you provide under an individual contract when considering or carrying out a
+            test deployment (Section 8)
+          </li>
+          <li>
+            Information that users provide to us themselves, for example in GitHub issues and pull
+            requests (Section 7)
+          </li>
+        </ul>
+
+        <h2>4. Purposes of use</h2>
+        <p>We use the information we obtain for the following purposes:</p>
+        <ul>
+          <li>
+            Operating the Site, improving its content and navigation, and understanding its use
+            statistically
+          </li>
+          <li>Investigating failures, preventing unauthorized access and ensuring security</li>
+          <li>Providing requested documents and contacting you about them</li>
+          <li>Answering inquiries, and giving information and proposals about test deployments</li>
+          <li>Concluding and performing contracts for test deployments</li>
+          <li>Investigating defects in the Grift CLI and considering improvements</li>
+          <li>Important notices about Grift</li>
+          <li>Acting in accordance with laws, regulations or contracts</li>
+        </ul>
+        <p>
+          We do not use information covered by this Policy to train AI models. The same applies to
+          information handled in test deployments, unless an individual contract provides for it and
+          the person concerned has consented.
+        </p>
+
+        <h2>5. Cookies and analytics tools</h2>
+        <p>
+          The Site uses the following analytics tools to understand how it is used and to improve
+          its content and navigation. These tools use cookies and similar technologies to send
+          information from the visitor's device to each provider.
+        </p>
+        <ul>
+          <li>
+            Google Analytics (provided by Google LLC, United States): pages viewed, referrer, time
+            spent, browser and device information, IP address, cookie identifiers and so on are
+            sent, and used to understand use of the Site statistically.
+          </li>
+          <li>
+            Microsoft Clarity (provided by Microsoft Corporation, United States): clicks, scrolling,
+            mouse movement and so on are recorded, and used to improve content and navigation
+            through heatmaps and session replay.
+          </li>
+        </ul>
+        <p>
+          We do not use information obtained through these tools to identify individuals, or match
+          it with other information we hold. The information sent is handled under each provider's
+          policy, and may be handled outside Japan, including in the United States (Section 11).
+        </p>
+        <p>
+          You can refuse or delete cookies in your browser settings. You can also stop each tool
+          from collecting information by the methods explained on the following pages. Disabling
+          cookies does not prevent you from viewing the Site.
+        </p>
+        <ul>
+          {
+            analyticsLinks.map((link) => (
+              <li>
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2>6. Inquiries (AI reception) and document requests</h2>
+        <h3>(1) Inquiries (AI reception)</h3>
+        <p>
+          The inquiry buttons on the Site take you to the AI reception on our corporate website
+          (cor-jp.com). When you move there, the type of inquiry, the position on the page you came
+          from, information showing how you arrived (intent, source and UTM parameters) and the
+          language of the page are passed on in the URL. They do not include your name or other
+          information that identifies an individual.
+        </p>
+        <p>
+          Information you provide to the AI reception (chat and phone) is handled under our
+          <a href={corPrivacyUrl} target="_blank" rel="noopener noreferrer"
+            >company-wide privacy policy</a
+          >. The AI reception uses generative AI services of external providers to respond to
+          inquiries.
+        </p>
+        <p>
+          Please do not enter candidates' names, work histories or other personal information, or
+          highly confidential information, into the AI reception. We receive the information needed
+          for a test deployment by an agreed method, after concluding an individual contract.
+        </p>
+
+        <h3>(2) Document requests</h3>
+        <p>
+          We take requests for documents introducing Grift through the form on the Site. The
+          information we may obtain in a document request is as follows:
+        </p>
+        <ul>
+          <li>
+            Information you enter in the form: name, email address, company name, your role, and
+            your purpose in viewing the document
+          </li>
+          <li>
+            Information recorded with the request: the type of document requested, the language of
+            the page, the page you came from, a reference number, the date and time of the request,
+            and the dates, times and number of downloads
+          </li>
+          <li>
+            Information obtained through communication to prevent misuse: IP address and similar
+          </li>
+        </ul>
+        <p>
+          We use this information to provide the document (including sending a download link by
+          email), to contact you about it, to notify our staff and manage our response, and to
+          prevent misuse. We may send a download link to the email address you entered.
+        </p>
+        <p>
+          We use the services of the following providers to receive and respond to requests
+          (Sections 10 and 11):
+        </p>
+        <ul>
+          <li>
+            Cloudflare (provided by Cloudflare, Inc., United States): used to receive requests,
+            store their content and manage the sending of notifications. It may also be used to
+            deliver documents.
+          </li>
+          <li>
+            Slack (provided by Slack Technologies Limited, Ireland): used to notify staff that a
+            request has arrived. We send the company name, role, purpose, name of the document,
+            language of the page, the page you came from, reference number, and date and time of the
+            request. We do not send your name or email address.
+          </li>
+          <li>
+            Resend (provided by Plus Five Five, Inc., United States): used to send notification
+            emails to staff (content of the request) and reply emails to the person who made the
+            request (email address and reference number).
+          </li>
+        </ul>
+        <p>
+          We encrypt and store the information entered in a document request, and automatically
+          delete it, together with the record of the request, after 90 days have passed from
+          receipt. Notification emails received by staff, Slack notifications and later
+          correspondence are not covered by this automatic deletion. We handle them within the
+          purposes above and dispose of them when they are no longer needed. The providers above may
+          also retain information in their services for a certain period under their own terms.
+        </p>
+
+        <h2>7. Information relating to the Grift CLI</h2>
+        <p>
+          The Grift CLI is open-source software ({griftCli.license} License) that we publish on
+          <a href={griftCli.github} target="_blank" rel="noopener noreferrer">GitHub</a> and
+          <a href={griftCli.pypi} target="_blank" rel="noopener noreferrer">PyPI</a>. It runs on the
+          user's own device.
+        </p>
+        <ul>
+          <li>
+            The Grift CLI has no function that automatically sends git history, repositories,
+            measurement results or other information to us. We do not obtain information about users
+            or the people measured through the use of the Grift CLI.
+          </li>
+          <li>
+            The Grift CLI connects to a network only for operations the user explicitly specifies,
+            such as fetching information from public repositories, checking for updates and
+            submitting measurement results. It connects to third-party services such as GitHub,
+            GitLab and PyPI, and the terms and policies of each provider apply.
+          </li>
+          <li>
+            Information that users provide to us themselves through issues, pull requests, inquiries
+            and so on (including measurement results) is handled within the purposes in Section 4.
+            Please note that issues and pull requests on GitHub are public.
+          </li>
+          <li>
+            If you use the Grift CLI to measure or share another person's git history, you are
+            responsible for handling it in accordance with the law, for example by obtaining that
+            person's consent. Our
+            <a href={normsUrl} target="_blank" rel="noopener noreferrer">usage norms</a> define analyzing
+            a third party without consent as non-compliant.
+          </li>
+        </ul>
+
+        <h2>8. Information in test deployments (PoC) for staffing firms</h2>
+        <p>
+          Test deployments are arranged individually with each staffing or SES firm and carried out
+          after concluding an individual contract. If we handle personal information or measurement
+          results of candidates or others in a test deployment, the individual contract sets out the
+          scope of the information, the purposes of use, the retention period, how it is returned or
+          deleted, how consent is obtained from the person concerned, and so on. Whether this
+          handling is an entrustment or a provision to a third party depends on the scope of our
+          handling set out in the individual contract. If it is a provision to a third party, we
+          obtain the consent of the person concerned.
+        </p>
+        <p>
+          Test deployments assume that candidates run the Grift CLI themselves and choose which
+          results to share. If an individual contract for a test deployment differs from this
+          Policy, the individual contract takes precedence.
+        </p>
+
+        <h2>9. Provision to third parties</h2>
+        <p>
+          We do not provide personal data to third parties without the prior consent of the person
+          concerned, except in the following cases:
+        </p>
+        <ul>
+          <li>Where required or permitted by laws and regulations</li>
+          <li>
+            Where necessary to protect a person's life, body or property, and it is difficult to
+            obtain the consent of the person concerned
+          </li>
+          <li>
+            Where especially necessary to improve public health or promote the sound upbringing of
+            children, and it is difficult to obtain the consent of the person concerned
+          </li>
+          <li>
+            Where it is necessary to cooperate with a national government organ or similar body in
+            performing duties prescribed by law, and obtaining consent is likely to impede those
+            duties
+          </li>
+        </ul>
+        <p>
+          Provision that accompanies the outsourcing described in Section 10 is not provision to a
+          third party.
+        </p>
+
+        <h2>10. Outsourcing</h2>
+        <p>
+          We may entrust all or part of the handling of personal information to external providers,
+          to the extent necessary to achieve the purposes of use. The main types of provider are:
+        </p>
+        <ul>
+          <li>The platform that delivers the Site (Cloudflare, Inc.)</li>
+          <li>
+            Services for receiving, storing and notifying us of document requests and for sending
+            email (the providers listed in Section 6 (2))
+          </li>
+          <li>
+            Platforms for handling inquiries (cloud services, generative AI services and email
+            delivery services)
+          </li>
+        </ul>
+        <p>
+          When outsourcing, we select providers appropriately and supervise them as necessary and
+          appropriate.
+        </p>
+
+        <h2>11. Provision to third parties in foreign countries, and handling abroad</h2>
+        <p>
+          The Site's analytics tools, delivery platform, and platforms for document requests and
+          inquiries include services of providers in the United States, and information may be
+          handled outside Japan, including in the United States. We handle this information
+          appropriately in accordance with Article 28 of the Act on the Protection of Personal
+          Information and other laws and regulations.
+        </p>
+        <p>
+          Where we provide personal data to a third party in a foreign country, the information
+          prescribed by law is as follows:
+        </p>
+        <ul>
+          <li>
+            Country where the recipient is located: United States (the facilities that process the
+            information may be in other countries)
+          </li>
+          <li>
+            Personal information protection system in the United States: please see the information
+            on the United States in the
+            <a
+              href="https://www.ppc.go.jp/personalinfo/legal/kaiseihogohou/#gaikoku"
+              target="_blank"
+              rel="noopener noreferrer"
+              >survey of personal information protection systems in foreign countries</a
+            > published by the Personal Information Protection Commission (in Japanese).
+          </li>
+          <li>
+            Measures taken by the recipient to protect personal information: the measures set out in
+            the privacy policy published by each provider and in its terms on data handling
+            (including the pages of each provider listed in Section 5)
+          </li>
+        </ul>
+        <p>
+          The handling abroad of information received through the AI reception is set out in our
+          company-wide privacy policy.
+        </p>
+
+        <h2>12. Security control measures</h2>
+        <p>
+          Based on our information security management system, we take security control measures to
+          prevent leakage, loss, damage, unauthorized access and other incidents involving the
+          information we obtain. The details of these measures, and our response if a leak or other
+          incident occurs, are set out in our company-wide privacy policy.
+        </p>
+
+        <h2>13. Requests for disclosure and other actions on retained personal data</h2>
+        <p>
+          The person concerned, or their agent, may ask us to notify them of the purposes of use, to
+          disclose, correct, add to or delete the content, to stop using or erase, or to stop
+          providing to third parties, the retained personal data that identifies that person. The
+          contact point, method of identity verification, fees and other procedures are as set out
+          in our
+          <a href={corPrivacyUrl} target="_blank" rel="noopener noreferrer"
+            >company-wide privacy policy</a
+          >.
+        </p>
+
+        <h2>14. Changes to this Policy</h2>
+        <p>
+          We may change this Policy in response to amendments to laws, changes in what Grift offers,
+          or other circumstances. The changed Policy takes effect when it is posted on the Site. We
+          announce important changes on the Site or by other appropriate means.
+        </p>
+
+        <h2>15. Contact</h2>
+        <p>
+          For questions about this Policy and the handling of information relating to Grift, please
+          contact us through the following. Requests for disclosure and other actions follow the
+          procedures in Section 13.
+        </p>
+        <ul>
+          <li>
+            Inquiries (AI reception):
+            <a href={contactUrl} target="_blank" rel="noopener noreferrer">{contactUrl}</a>
+          </li>
+          <li>Phone: <a href={phoneUrl}>{phone}</a></li>
+        </ul>
+
+        <p>
+          Established: 2026-03-12
+          <br />
+          Revised: {previousRevision} (full revision following the change in how Grift is provided)
+          <br />
+          Revised: {lastUpdated} (added the handling of information in document requests)
+        </p>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

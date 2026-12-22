@@ -18,6 +18,8 @@
  * ```
  */
 
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
 import { corCta } from '@/lib/cor-cta';
 
 interface Props {
@@ -26,7 +28,9 @@ interface Props {
 }
 
 const { heroSelector = '#hero' } = Astro.props;
-const contactUrl = corCta.griftTrial('grift-lp-floating');
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const contactUrl = corCta.griftTrial('grift-lp-floating', locale);
 ---
 
 <div
@@ -41,7 +45,7 @@ const contactUrl = corCta.griftTrial('grift-lp-floating');
   >
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-3">
       <p class="hidden text-sm text-text-muted sm:block">
-        Grift ・ テスト導入（PoC）の相談を受付中
+        {t.floatingNote}
       </p>
       <div class="flex flex-1 items-center gap-3 sm:flex-none">
         <a
@@ -51,14 +55,14 @@ const contactUrl = corCta.griftTrial('grift-lp-floating');
           tabindex="-1"
           class="cta-primary flex-1 px-5 py-2.5 text-sm sm:flex-none"
         >
-          テスト導入を相談する
+          {t.trialCta}
         </a>
         <button
           type="button"
           id="floating-cta-close"
           tabindex="-1"
           class="flex size-8 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text"
-          aria-label="閉じる"
+          aria-label={t.close}
         >
           <svg
             class="size-4"

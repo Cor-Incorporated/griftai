@@ -2,6 +2,8 @@
 import { ClientRouter } from 'astro:transitions';
 import SEO from '@components/common/SEO.astro';
 import { analytics } from '@/config';
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
 import '../styles/global.css';
 
 interface Props {
@@ -32,10 +34,12 @@ const {
   author,
   tags,
 } = Astro.props;
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -111,7 +115,7 @@ const {
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
     >
-      メインコンテンツへ移動
+      {t.skipLink}
     </a>
     <slot />
 

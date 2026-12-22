@@ -1,0 +1,47 @@
+---
+/**
+ * LanguageSwitch — 日本語と英語の切り替え（ADR-0009）。
+ * 反対の言語の同じページへ移す。英語の無いページ（コラムなど）では、英語のトップへ移す。
+ */
+import { getCurrentLocale, getSwitchUrl, LOCALES } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
+
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const names = { ja: '日本語', en: 'English' } as const;
+---
+
+<nav aria-label={t.languageNavLabel} class="shrink-0" data-language-switch>
+  <ul class="flex items-center text-sm">
+    {
+      LOCALES.map((target, index) => (
+        <li class="flex items-center">
+          {index > 0 && (
+            <span aria-hidden="true" data-language-current class="text-text-muted">
+              /
+            </span>
+          )}
+          {target === locale ? (
+            <span
+              aria-current="true"
+              data-language-current
+              lang={target}
+              class="px-1.5 font-semibold text-text"
+            >
+              {names[target]}
+            </span>
+          ) : (
+            <a
+              href={getSwitchUrl(Astro.url.pathname, target)}
+              lang={target}
+              hreflang={target}
+              class="inline-flex min-h-11 items-center px-1.5 text-text-muted underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {names[target]}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>

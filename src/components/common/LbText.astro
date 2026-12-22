@@ -8,11 +8,12 @@
  * slot の中に p・ul・table などの block が在る時は、何もせずそのまま出す。
  * 出力は escape 済みの slot の HTML を組み替えるだけなので、2 重に escape しない。
  * span の間に空白も改行も出さない（文は 1 字も変えない）。
- * このサイトは日本語だけ（lang="ja"）。
+ * 塊に分けるのは日本語だけで、英語は slot をそのまま出す。
  */
+import { getCurrentLocale } from '@/i18n';
 import { groupSentences, type InlinePart } from '@/lib/line-breaks';
 
-const locale = 'ja';
+const locale = getCurrentLocale(Astro.url);
 
 /** 割れない部品になる行の中の要素。CliName が出す code もここに含まれる。 */
 const ATOMIC_TAGS = new Set([
@@ -221,8 +222,8 @@ function parseSlot(html: string): Piece[] | null {
 }
 
 const slotHtml = (await Astro.slots.render('default')) ?? '';
-const pieces = parseSlot(slotHtml);
-let html = slotHtml; // block が在った時・slot が空の時は、何もせずそのまま出す
+const pieces = locale === 'ja' ? parseSlot(slotHtml) : null;
+let html = slotHtml; // 英語の時・block が在った時・slot が空の時は、何もせずそのまま出す
 if (pieces) {
   const parts: LbPart[] = pieces.map((piece) => ({
     // 割れない部品は link と同じ扱いで、塊の途中で切らない

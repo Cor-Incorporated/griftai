@@ -17,6 +17,11 @@ export const DOCUMENT_REQUEST_ENTRY_PATHS: readonly string[] = [
   '/pricing/',
   '/faq/',
   '/tep/',
+  '/en/',
+  '/en/contact/',
+  '/en/pricing/',
+  '/en/faq/',
+  '/en/tep/',
 ];
 
 /** 記事・コラムなど動的ルート（`/prefix/slug/`）。 */

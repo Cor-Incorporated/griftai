@@ -1,5 +1,8 @@
 ---
-import { griftCli, siteConfig, tepLabel, tepObservationGroups } from '@/config';
+import { siteConfig } from '@/config';
+import { getCurrentLocale } from '@/i18n';
+import { siteContent } from '@/i18n/content';
+import { commonCopy } from '@/i18n/copy';
 
 interface Props {
   type: 'software' | 'faq' | 'organization' | 'howto';
@@ -11,6 +14,10 @@ interface Props {
 }
 
 const { type, faqItems = [], howtoName, howtoDescription, howtoSteps = [] } = Astro.props;
+
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const { author, description, griftCli, tep } = siteContent(locale);
 
 const ORG_ID = `${siteConfig.url}/#organization`;
 const SOFTWARE_ID = `${siteConfig.url}/#software`;
@@ -30,18 +37,18 @@ const softwareApplicationSchema = {
   sameAs: [griftCli.github, griftCli.pypi],
   license: 'https://opensource.org/licenses/MIT',
   isAccessibleForFree: true,
-  description: siteConfig.description,
+  description,
   // 観測の名前は config/tep.ts から作る（/tep/・トップの「観測すること」・llms.txt と同じ言葉）
   featureList: [
-    ...tepObservationGroups.flatMap((group) => group.observations).map((item) => tepLabel(item)),
-    '数値ごとの「何件のうち何件か」と計測条件の併記',
+    ...tep.observationGroups.flatMap((group) => group.observations).map((item) => tep.label(item)),
+    t.featureDenominator,
     griftCli.measurement,
     griftCli.verification,
     griftCli.dataHandling,
   ],
   offers: {
     '@type': 'Offer',
-    name: 'Grift CLI（MITライセンス）',
+    name: t.offerName,
     price: '0',
     priceCurrency: 'JPY',
     url: griftCli.releaseUrl,
@@ -88,7 +95,7 @@ const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': ORG_ID,
-  name: 'Cor.株式会社',
+  name: author,
   url: 'https://cor-jp.com',
   logo: `${siteConfig.url}/grift-wordmark.jpg`,
   sameAs: [siteConfig.social.github, siteConfig.social.twitter].filter(Boolean),

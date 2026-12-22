@@ -1,4 +1,7 @@
 ---
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
+
 /**
  * BreadcrumbNav — 可視パンくずリスト
  *
@@ -19,10 +22,15 @@ interface Props {
 }
 
 const { items, width = 'default' } = Astro.props;
-const trail: BreadcrumbItem[] = [{ label: 'トップ', href: '/' }, ...items];
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const trail: BreadcrumbItem[] = [
+  { label: t.breadcrumbHome, href: getLocalizedUrl('/', locale) },
+  ...items,
+];
 ---
 
-<nav aria-label="パンくずリスト" class="bg-background">
+<nav aria-label={t.breadcrumbLabel} class="bg-background">
   <div
     class:list={[
       'mx-auto px-4 pt-6 sm:px-6 lg:px-8',

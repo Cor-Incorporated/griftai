@@ -1,0 +1,188 @@
+---
+/** 料金と提供状況（/pricing/ と /en/pricing/）。文は src/i18n/{ja,en}/pricing.ts。 */
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import PageHeader from '@sections/content/PageHeader.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+import NextStep from '@/components/common/NextStep.astro';
+import DocumentDownload from '@/components/common/DocumentDownload.astro';
+import { Icon } from 'astro-icon/components';
+import LbHeading from '@/components/common/LbHeading.astro';
+import LbText from '@/components/common/LbText.astro';
+import { corCta } from '@/lib/cor-cta';
+import { nowrapPins } from '@/lib/nowrap-pins';
+import { pricingCopy } from '@/i18n/copy';
+import { siteContent } from '@/i18n/content';
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+
+const locale = getCurrentLocale(Astro.url);
+const content = siteContent(locale);
+const l = (href: string): string => getLocalizedUrl(href, locale);
+const t = pricingCopy(locale);
+const { offerings, pricingFaqs, trialSteps } = t;
+const { griftCli } = content;
+const contactUrl = corCta.griftTrial('grift-pricing', locale);
+---
+
+<MarketingLayout
+  title={t.title}
+  titleTag={t.titleTag}
+  ogTitle={t.ogTitle}
+  description={t.description}
+  faqItems={pricingFaqs}
+>
+  <BreadcrumbNav items={[{ label: t.breadcrumb }]} />
+  <PageHeader title={t.h1} subtitle={t.subtitle} variant="landing" align="left" />
+
+  {/* AIO/回答エンジン向け: 料金の要点を自己完結の dl で先出しする */}
+  <section class="border-b border-border bg-background">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <LbHeading as="h2" class="text-xl font-bold text-text" text={t.summaryHeading} />
+      <dl class="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
+        {
+          offerings.map((item) => (
+            <div class="min-w-0 rounded-2xl border border-border bg-background p-4 sm:p-6">
+              <dt class="font-semibold text-text">{item.name}</dt>
+              <dd class="mt-2 text-2xl font-bold wrap-anywhere text-text">{item.price}</dd>
+              <dd class="mt-2 text-sm wrap-anywhere text-text-muted">{item.target}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-6 max-w-[40em] text-pretty text-sm leading-7 text-text-muted">
+        <LbText>{t.summaryNote}</LbText>
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-background py-section">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2">
+        {
+          offerings.map((item) => (
+            <article class="card-lift relative flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm">
+              <p class="text-lg font-semibold text-text">
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {item.name}
+                </a>
+              </p>
+              <p class="mt-2 text-sm font-semibold text-primary">{item.target}</p>
+              <p class="mt-5 text-pretty text-sm leading-7 text-text-muted">
+                <LbText>{item.description}</LbText>
+              </p>
+              <div class="mt-6 min-w-0">
+                <p class="text-3xl font-bold wrap-anywhere text-text">{item.price}</p>
+                <p class="mt-1 text-sm wrap-anywhere text-text-muted">{item.priceNote}</p>
+              </div>
+              <ul class="mt-7 min-w-0 flex-1 space-y-3 text-sm text-text-muted">
+                {item.features.map((feature) => (
+                  <li class="flex min-w-0 gap-3">
+                    <Icon name="lucide:check" class="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span class="min-w-0 wrap-anywhere">
+                      <Fragment set:html={nowrapPins(feature)} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div class="mt-8 flex min-w-0 flex-col gap-2">
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class:list={[
+                    item.primary ? 'cta-primary' : 'cta-secondary',
+                    'relative z-10 w-full min-w-0 wrap-anywhere text-sm whitespace-normal',
+                  ]}
+                >
+                  {item.cta}
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <p
+        class="mx-auto mt-6 max-w-[40em] text-center text-sm leading-7 text-text-muted text-pretty"
+      >
+        <LbText>{t.withdrawn}</LbText>
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-background py-section">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 text-center">
+        <LbHeading
+          as="h2"
+          class="text-2xl font-bold text-balance text-text sm:text-3xl"
+          text={t.faqHeading}
+        />
+      </div>
+      <div class="space-y-4">
+        {
+          pricingFaqs.map((faq) => (
+            <details class="group rounded-2xl border border-border bg-surface">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-5 transition-colors hover:bg-surface/80 [&::-webkit-details-marker]:hidden">
+                <span class="min-w-0 pr-4 font-medium wrap-anywhere text-text">{faq.question}</span>
+                <span class="shrink-0 text-text-muted transition-transform group-open:rotate-180">
+                  <Icon name="lucide:chevron-down" class="size-5" />
+                </span>
+              </summary>
+              <div class="px-5 pb-5 text-pretty leading-7 text-text-muted">
+                <p class="max-w-[40em]">
+                  <LbText>{faq.answer}</LbText>
+                </p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface py-section">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="min-w-0 rounded-3xl border border-border bg-background p-8 sm:p-10">
+        <p class="text-sm font-semibold text-primary">{t.stepsKicker}</p>
+        <LbHeading
+          as="h2"
+          class="mt-3 text-balance text-3xl font-bold text-text sm:text-4xl"
+          text={t.stepsHeading}
+        />
+        <ol class="mt-8 grid min-w-0 gap-4 lg:grid-cols-3">
+          {
+            trialSteps.map((step, index) => (
+              <li class="min-w-0 rounded-2xl border border-border bg-surface p-5">
+                <p class="text-sm font-semibold text-primary">STEP {index + 1}</p>
+                <LbHeading as="h3" class="mt-2 text-lg font-semibold text-text" text={step.title} />
+                <p class="mt-2 text-pretty text-sm leading-7 text-text-muted">
+                  <LbText>{step.body}</LbText>
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-background pb-section">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <DocumentDownload />
+    </div>
+  </section>
+
+  <NextStep
+    heading={t.ctaHeading}
+    lead={t.ctaLead}
+    ctas={[
+      { label: t.trialCta, href: contactUrl, primary: true, isExternal: true },
+      { label: t.githubCta, href: griftCli.github, isExternal: true },
+      { label: t.faqCta, href: l('/faq/') },
+    ]}
+  />
+</MarketingLayout>

@@ -1,0 +1,13 @@
+---
+/** 404（/404.html と /en/404.html）。文は src/i18n/{ja,en}/common.ts。 */
+import ErrorLayout from '@/layouts/ErrorLayout.astro';
+import ErrorPage from '@components/error/ErrorPage.astro';
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
+
+const t = commonCopy(getCurrentLocale(Astro.url));
+---
+
+<ErrorLayout title={t.notFoundTitle} description={t.notFoundDescription}>
+  <ErrorPage code={404} title={t.notFoundTitle} message={t.notFoundMessage} />
+</ErrorLayout>

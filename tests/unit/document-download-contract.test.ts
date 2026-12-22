@@ -22,7 +22,7 @@ describe('DocumentDownload 契約', () => {
   });
 
   it('ヒーローの主CTAは既存フォーム（#document-request）へ案内し、PDF に直行しない（#188 受入調査）', () => {
-    const index = readSource('src/pages/index.astro');
+    const index = readSource('src/components/pages/HomePage.astro');
     expect(index).toContain('href="#document-request"');
     // ヒーローには直接ダウンロード（download 属性・PDF href）のボタンを置かない
     expect(index).not.toMatch(/<a[^>]*download[^>]*href=/);

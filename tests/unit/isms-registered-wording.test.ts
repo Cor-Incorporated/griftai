@@ -9,10 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const factsPath = '.claude/skills/cor-voice/references/facts.json';
-const targets = [
-  'src/components/sections/marketing/SocialProofSection.astro',
-  'src/pages/llms.txt.ts',
-];
+const targets = ['src/i18n/ja/common.ts', 'src/i18n/en/common.ts', 'src/pages/llms.txt.ts'];
 const stalePattern = /登録見込み|認証登録を見込|第2段階|第 2 段階/;
 
 type FactsFile = { facts: Array<{ id: string; registration_number?: string }> };

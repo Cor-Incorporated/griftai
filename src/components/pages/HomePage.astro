@@ -1,0 +1,525 @@
+---
+/**
+ * トップ（/ と /en/）。文は src/i18n/{ja,en}/home.ts、版・日付・URL は config から読む。
+ */
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import ProductShowcase from '@/components/sections/marketing/ProductShowcase.astro';
+import SocialProofSection from '@/components/sections/marketing/SocialProofSection.astro';
+import FloatingCTA from '@/components/sections/marketing/FloatingCTA.astro';
+import ReadingSection from '@/components/sections/marketing/ReadingSection.astro';
+import LbHeading from '@/components/common/LbHeading.astro';
+import LbText from '@/components/common/LbText.astro';
+import StructuredData from '@/components/common/StructuredData.astro';
+import DocumentDownload from '@/components/common/DocumentDownload.astro';
+import { contentAsOf, validationFacts } from '@/config';
+import { corCta } from '@/lib/cor-cta';
+import { labelParts } from '@/lib/label-parts';
+import { keepPhrases, keepTogetherClass, nowrapFacts, nowrapPins } from '@/lib/nowrap-pins';
+import { homeCopy } from '@/i18n/copy';
+import { siteContent } from '@/i18n/content';
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+
+const locale = getCurrentLocale(Astro.url);
+const content = siteContent(locale);
+const l = (href: string): string => getLocalizedUrl(href, locale);
+const { description, griftCli, deck: griftCliDeck } = content;
+const { validationText } = content.tep;
+const t = homeCopy(locale);
+const {
+  audiences,
+  flowSteps,
+  faqPreview,
+  pricingCards,
+  areas,
+  total,
+  viewpoint,
+  outputExample,
+  factSheets,
+} = t;
+---
+
+<MarketingLayout
+  title={t.title}
+  titleTag={t.titleTag}
+  ogTitle={t.ogTitle}
+  description={description}
+  faqItems={faqPreview.map((item) => ({ question: item.q, answer: item.a }))}
+>
+  <div id="product" class="border-b border-border bg-background">
+    <div
+      class="landing-container grid grid-cols-1 gap-6 py-7 sm:py-12 lg:grid-cols-[1.08fr_1fr] lg:items-center lg:gap-x-12"
+    >
+      <section id="hero" class="min-w-0">
+        <p class="section-kicker">{t.kicker}</p>
+        <LbHeading as="h1" class="hero-title mt-3 font-bold text-text" text={t.h1} />
+        <p class="mt-4 max-w-[40em] text-text-muted">
+          <LbText>{t.lead}</LbText>
+          <a class="inline-flex min-h-11 items-center text-sm" href="#product-demo">{t.leadLink}</a>
+        </p>
+        <dl class="mt-5 flex flex-wrap gap-4 border-y border-border py-4">
+          <div class="min-w-0 flex-1 basis-24">
+            <dt class="text-sm">Grift CLI</dt><dd class="font-bold text-primary">
+              {t.cliPrice}
+            </dd><dd class="text-xs text-text-muted">
+              {t.cliPriceNote}
+            </dd>
+          </div>
+          <div class="min-w-0 flex-1 basis-36">
+            <dt class="text-sm">{t.trialName}</dt><dd class="font-bold text-primary">
+              {t.trialPrice}
+            </dd><dd class="text-xs text-text-muted">{t.trialPriceNote}</dd>
+          </div>
+        </dl>
+        <div class="mt-5 flex flex-wrap gap-3 max-sm:[&>a]:w-full">
+          <a
+            href={corCta.griftTrial('grift-lp-hero', locale)}
+            target="_blank"
+            rel="noreferrer"
+            class="cta-primary">{t.trialCta}</a
+          >
+          {
+            /* 資料の入口は既存の資料請求フォームへ案内する（#188 受入調査の修正）。
+              旧直接 PDF URL は DocumentDownload 内の明示的な直リンク（受付なし）と _redirects で維持 */
+          }
+          <a href="#document-request" aria-describedby="deck-note" class="cta-secondary"
+            >{t.deckCta(griftCliDeck.format, griftCliDeck.pages)}</a
+          >
+        </div>
+        <p class="mt-3 text-sm text-text-muted">{t.receptionNote}</p>
+        <p id="deck-note" class="text-sm text-balance text-text-muted">{griftCliDeck.note}</p>
+        <div class="mt-2 text-sm">
+          <a
+            class="inline-flex min-h-11 items-center"
+            href={griftCli.github}
+            target="_blank"
+            rel="noreferrer">{t.githubCta}</a
+          >
+        </div>
+      </section>
+      <ProductShowcase areas={areas} total={total} viewpoint={viewpoint}>
+        <p class="mt-4 text-sm">
+          {t.viewpointNote}
+        </p>
+      </ProductShowcase>
+      <details id="cli-detail" class="min-w-0 rounded-2xl border border-border lg:col-span-2">
+        <summary class="cursor-pointer px-4 py-4 font-semibold text-primary"
+          >{t.cliDetailSummary}</summary
+        >
+        <figure
+          id="cli-output"
+          class="surface-panel min-w-0 overflow-hidden p-0"
+          aria-label={t.cliFigureLabel}
+        >
+          <div class="bg-text p-4 sm:p-6">
+            <pre
+              class="text-[11px] leading-7 break-words whitespace-pre-wrap text-background min-[375px]:text-xs sm:text-sm"><code><span class="text-background/85">{t.cmdInstall}</span>
+<span class="text-secondary">$</span> <span class={keepTogetherClass}>{griftCli.installCommand}</span>
+
+<span class="text-background/85">{t.cmdFirst}</span>
+<span class="text-secondary">$</span> cd your-repo
+<span class="text-secondary">$</span> {griftCli.firstRunCommand}
+
+<span class="text-background/85">{t.cmdMulti}</span>
+<span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>~/src/app</span> <span class={keepTogetherClass}>~/src/lib</span>
+
+<span class="text-background/85">{t.cmdSave}</span>
+<span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--save-identity me-identity.toml</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me</span>
+
+<span class="text-background/85">{t.cmdAnon}</span>
+<span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--anonymize</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me-anon</span>
+
+<span class="text-background/85">{t.cmdVerify}</span>
+<span class="text-secondary">$</span> grift verify me/me.json --repo . <span class={keepTogetherClass}>--identity me-identity.toml</span></code></pre>
+          </div>
+          <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label={t.outputLabel}>
+            <LbHeading as="h3" class="text-lg font-semibold text-text" text={t.outputHeading} />
+            <p class="max-w-[40em] text-sm leading-7 text-text-muted">
+              <LbText>{griftCli.sampleNote}{t.outputIntro}</LbText>
+            </p>
+            <div class="@container">
+              <dl class="grid gap-3 text-sm leading-6 text-text" aria-label={t.outputTableLabel}>
+                {
+                  outputExample.map((row) => (
+                    <div class="rounded-lg border border-border bg-background px-4 py-3 @min-[32rem]:grid @min-[32rem]:grid-cols-[12rem_1fr] @min-[32rem]:items-baseline @min-[32rem]:gap-4 @min-[48rem]:grid-cols-[18rem_1fr]">
+                      <dt class="text-xs font-semibold text-text-muted">{row.label}</dt>
+                      <dd
+                        class:list={[
+                          'mt-1 @min-[32rem]:mt-0',
+                          'strong' in row && row.strong && 'font-semibold',
+                        ]}
+                      >
+                        {'nowrap' in row && row.nowrap ? (
+                          <span class={keepTogetherClass}>{row.value}</span>
+                        ) : (
+                          row.value
+                        )}
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+            <p class="max-w-[40em] text-sm leading-7 text-text-muted">
+              <LbText>{t.outputReading}</LbText>
+            </p>
+            <div class="space-y-3" data-testid="fact-sheets">
+              {
+                factSheets.map((sheet) => (
+                  <div class="rounded-lg border border-border bg-background px-4 py-3 text-sm leading-7">
+                    <p class="font-semibold text-text">{sheet.title}</p>
+                    <dl class="mt-2 space-y-2">
+                      {sheet.rows.map(([label, value]) => (
+                        <div class="sm:grid sm:grid-cols-[5rem_1fr] sm:gap-4">
+                          <dt class="text-xs leading-7 font-semibold text-text-muted">{label}</dt>
+                          <dd
+                            class="min-w-0 max-w-[40em] text-text"
+                            set:html={nowrapFacts(value)}
+                          />
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+          <figcaption
+            class="border-t border-border px-4 py-3 text-xs leading-6 text-text-muted sm:px-6"
+          >
+            <p class="max-w-[40em]">
+              <LbText
+                >{t.outputCaptionBefore}<a
+                  href={griftCli.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="text-primary underline underline-offset-2">GitHub</a
+                >{t.outputCaptionAfter}</LbText
+              >
+            </p>
+          </figcaption>
+        </figure>
+      </details>
+    </div>
+  </div>
+
+  <FloatingCTA />
+
+  <section id="scenarios" class="border-b border-border">
+    <div class="landing-container py-12">
+      <aside class="text-center">
+        <h2 class="font-bold">{t.scenariosHeading}</h2>
+        <p class="mx-auto mt-3 max-w-[40em] text-sm text-text-muted">
+          {t.scenariosWho1}<span class={locale === 'ja' ? keepTogetherClass : undefined}
+            >{t.scenariosWho2}</span
+          >{t.scenariosWho3}
+        </p>
+        <nav
+          aria-label={t.scenariosNavLabel}
+          class="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm"
+        >
+          {
+            audiences.map((audience) => (
+              <a class="inline-flex min-h-11 items-center" href={`#${audience.id}`}>
+                {labelParts(audience.label).map((part) => (
+                  <span class={keepTogetherClass}>{part}</span>
+                ))}
+              </a>
+            ))
+          }
+        </nav>
+      </aside>
+      <div id="problem" class="mt-6">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {
+            audiences.map((audience) => (
+              <article
+                id={audience.id}
+                class="relative flex min-w-0 scroll-mt-24 flex-col rounded-2xl border border-border bg-background p-5"
+              >
+                <span class="text-sm font-semibold text-primary">
+                  {labelParts(audience.label).map((part) => (
+                    <span class={keepTogetherClass}>{part}</span>
+                  ))}
+                </span>
+                <h3 class="mt-3 text-xl font-bold">{audience.title}</h3>
+                <p class="mt-3 flex-1 text-text-muted">
+                  <LbText>{audience.body}</LbText>
+                </p>
+                <a href={audience.story} class="mt-4 text-sm after:absolute after:inset-0">
+                  {audience.linkLabel}
+                </a>
+              </article>
+            ))
+          }
+        </div>
+        {
+          t.otherStories.length > 0 && (
+            <div
+              id="agitation"
+              class="mt-5 flex flex-wrap items-center justify-center gap-x-6 text-sm"
+            >
+              <span>{t.otherStoriesLabel}</span>
+              {t.otherStories.map((story) => (
+                <a class="inline-flex min-h-11 items-center" href={story.href}>
+                  {story.label}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="landing-container py-12">
+    <h2 class="text-center font-bold">{t.statusHeading}</h2>
+    <div id="service-message" class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="surface-card flex min-w-0 flex-col p-5">
+        <p class="section-kicker">{t.statusNow}</p>
+        <h3 class="mt-2 text-xl font-bold">Grift CLI</h3>
+        <p class="mt-3 flex-1">
+          <LbText>{t.statusNowBody}</LbText>
+        </p>
+        <a href={l('/tep/')} class="mt-4 inline-block">{t.statusNowLink}</a><a
+          class="mt-3 block"
+          href={griftCli.github}>{t.statusNowGithub}</a
+        >
+      </div>
+      <div class="surface-card flex min-w-0 flex-col p-5">
+        <p class="section-kicker">{t.statusNext}</p>
+        <h3 class="mt-2 text-xl font-bold">{t.statusNextName}</h3>
+        <p class="mt-3 flex-1">
+          <LbText>{t.statusNextBody}</LbText>
+        </p>
+        <a href="#pricing" class="mt-4 inline-block">{t.statusNextLink}</a><a
+          class="mt-3 block"
+          href={corCta.griftTrial('grift-lp-mid', locale)}
+          target="_blank"
+          rel="noreferrer">{t.statusNextContact}</a
+        >
+      </div>
+    </div>
+    <dl class="mx-auto mt-5 max-w-[40em] text-center text-sm text-text-muted">
+      <dt class="font-semibold text-text">{t.whoTerm}</dt>
+      <dd set:html={keepPhrases(t.whoBody, [t.whoPhrase])} />
+    </dl>
+    <p class="mx-auto mt-3 max-w-[40em] text-center text-sm text-text-muted">
+      {t.valueNote}
+    </p>
+  </section>
+
+  <section id="compare" class="section-alt">
+    <div class="landing-container grid grid-cols-1 gap-6 py-12 md:grid-cols-[2fr_3fr]">
+      <div>
+        <h2 class="font-bold">{t.compareHeading}</h2>
+        <p class="mt-4 max-w-[40em] text-text-muted">
+          <LbText>{t.compareBody}</LbText>
+        </p>
+      </div>
+      <dl class="divide-y divide-border border-y border-border">
+        <div><dt>{t.compareResume}</dt><dd>{t.compareResumeBody}</dd></div>
+        <div><dt>{t.compareTest}</dt><dd>{t.compareTestBody}</dd></div>
+        <div><dt>Grift</dt><dd>{t.compareGriftBody}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="flow" class="section-animate landing-container py-12">
+    <h2 class="text-center font-bold">{t.flowHeading}</h2>
+    <ol class="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-5">
+      {
+        flowSteps.map((step, i) => (
+          <li class="border-t-2 border-primary pt-3">
+            <span class="mr-2 text-sm font-bold text-primary" aria-hidden="true">
+              0{i + 1}
+            </span>
+            <strong>{step.title}</strong>
+            <p class="mt-2 text-sm text-text-muted">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div id="proof" class="mt-6 rounded-2xl border border-border p-5">
+      <h3 class="text-xl font-bold">
+        {t.proofHeadingBefore}{validationFacts.repoCount}{t.proofHeadingAfter}
+      </h3>
+      <p class="mt-2 max-w-[40em]">
+        {t.proofFailuresBefore}{validationFacts.failureCount}{t.proofFailuresAfter}
+      </p>
+      <p class="mt-2 max-w-[40em] text-sm text-text-muted">
+        {t.proofNote}
+      </p>
+      <details class="mt-3">
+        <summary class="cursor-pointer font-semibold text-primary">{t.proofSummary}</summary>
+        <p class="mt-3 max-w-[40em] text-sm"><LbText>{validationText.card}</LbText></p>
+        <a class="inline-block py-2" href={griftCli.validation}>{t.proofLink}</a>
+      </details>
+      <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="inline-flex min-h-11 items-center" href={griftCli.norms}>{t.normsLink}</a>
+        <a class="inline-flex min-h-11 items-center" href={griftCli.metricsGuide}>{t.metricsLink}</a
+        >
+      </div>
+    </div>
+    <div id="value" class="mt-7">
+      <h3 class="font-bold text-xl">{t.promisesHeading}</h3>
+      <ul class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <li><strong>{t.promise1}</strong>{t.promise1Body}</li>
+        <li>
+          <strong>{t.promise2}</strong>{t.promise2Body}
+        </li>
+        <li>
+          <strong>{t.promise3}</strong>{t.promise3Body}
+        </li>
+      </ul>
+      <ReadingSection />
+    </div>
+  </section>
+
+  <section id="pricing" class="section-alt">
+    <div class="landing-container py-12">
+      <h2 class="text-center font-bold">{t.pricingHeading}</h2>
+      <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {
+          pricingCards.map((item) => (
+            <article class="relative flex min-w-0 flex-col rounded-2xl border border-border bg-background p-5">
+              <h3 class="font-semibold">{item.name}</h3>
+              <p class="mt-2 text-xl font-bold text-primary">{item.price}</p>
+              <p
+                class="mt-2 flex-1 text-sm text-text-muted"
+                set:html={nowrapPins(item.description)}
+              />
+              {item.href && (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="mt-5 after:absolute after:inset-0"
+                >
+                  {item.cta}
+                </a>
+              )}
+            </article>
+          ))
+        }
+      </div>
+      <div class="mt-4 flex flex-wrap justify-center gap-x-5 text-sm">
+        <a class="inline-flex min-h-11 items-center" href={l('/pricing/')}>{t.pricingLink}</a>
+        <a class="inline-flex min-h-11 items-center" href={griftCli.pypi}>{t.pypiLink}</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="company-and-contact">
+    <div id="social-proof"><SocialProofSection /></div>
+    <section id="faq" class="landing-container grid grid-cols-1 gap-5 pb-12 md:grid-cols-[2fr_3fr]">
+      <div>
+        <h2 class="font-bold">{t.faqHeading}</h2><a href={l('/faq/')} class="mt-3 inline-block"
+          >{t.faqLink}</a
+        >
+      </div>
+      <div class="divide-y divide-border border-y border-border">
+        {
+          faqPreview.map((item) => (
+            <details class="py-4">
+              <summary class="cursor-pointer font-semibold">{item.q}</summary>
+              <p class="mt-2 max-w-[40em] text-text-muted">
+                <LbText>{item.a}</LbText>
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+    <section id="cta" class="border-t border-border">
+      <div class="landing-container grid grid-cols-1 items-center gap-6 py-12 lg:grid-cols-2">
+        <div class="min-w-0">
+          <h2 class="font-bold">{t.ctaHeading}</h2>
+          <p class="mt-4 max-w-[40em]">
+            <LbText>{t.ctaBody}</LbText>
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <a
+              href={corCta.griftTrial('grift-lp-final', locale)}
+              target="_blank"
+              rel="noreferrer"
+              class="cta-primary">{t.trialCta}</a
+            >
+            <a href={l('/contact/')}>{t.ctaContactLink}</a>
+          </div>
+          <p class="mt-5 text-xs text-text-muted">
+            {t.asOf}
+            <time datetime={contentAsOf}>{contentAsOf}</time>
+          </p>
+        </div>
+        <DocumentDownload headingLevel="h3" />
+      </div>
+    </section>
+  </div>
+  {/* 推薦までの流れを HowTo 構造化データとして出力（検索/AI 回答での手順理解用） */}
+  <StructuredData
+    type="howto"
+    howtoName={t.howtoName}
+    howtoDescription={t.howtoDescription}
+    howtoSteps={flowSteps.map((step) => ({ name: step.title, text: step.body }))}
+  />
+</MarketingLayout>
+
+<style>
+  #hero :global(.hero-title) {
+    font-size: clamp(1.55rem, 3.55vw, 2.9rem);
+    line-height: 1.3;
+  }
+  #hero dl dd:first-of-type {
+    font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+    line-height: 1.5;
+  }
+  #hero dl {
+    column-gap: clamp(0.5rem, 2vw, 1.5rem);
+  }
+  #hero :is(.cta-primary, .cta-secondary) {
+    padding-inline: 1rem;
+    font-size: 0.92rem;
+    text-wrap: balance;
+  }
+  @media (max-width: 359px) {
+    #hero :is(.cta-primary, .cta-secondary) {
+      padding-inline: 0.625rem;
+      font-size: 0.875rem;
+    }
+  }
+  #compare dl > div {
+    padding-block: 1rem;
+    display: flex;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+  }
+  #compare dt {
+    flex-basis: 8rem;
+    font-weight: 700;
+  }
+  #compare dd {
+    flex: 1 1 14rem;
+  }
+  a:not(.cta-primary, .cta-secondary) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    font-weight: 600;
+  }
+  #hero a,
+  #product a,
+  #scenarios a,
+  #cta a,
+  #pricing a,
+  #flow a {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  #cli-detail figcaption a {
+    color: var(--color-primary);
+  }
+  #hero :is(dl, dd, dt, p),
+  #scenarios nav {
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -10,3 +10,5 @@
 # 静的ファイルが _redirects より先に返される挙動でも転送が効くように、PDF は dist から外した。
 # 転送が不要になったら、下の 1 行を削除して 5eed271 の静的 PDF に戻せば元どおり。
 /downloads/grift-cli-overview.pdf https://cor-jp.com/assets/grift-cli-overview.pdf 302
+# 英語の資料（Grift Product Guide・13ページ・6,284,762 byte）も同じ形で cor-jp.com の公開 PDF へ転送する。
+/downloads/grift-product-guide-en.pdf https://cor-jp.com/assets/grift-product-guide-en.pdf 302

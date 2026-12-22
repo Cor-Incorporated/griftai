@@ -21,19 +21,19 @@ const MENU_LABEL = '自社開発企業の採用担当・内製化の推進担当
 // 対象を説明する場所。この語が出る回数（ちょうど）と、ADR の改訂がその場所に触れている語
 const AUDIENCE_PLACES: Array<{ file: string; times: number; adr: string; why: string }> = [
   {
-    file: 'src/pages/index.astro',
+    file: 'src/i18n/ja/home.ts',
     times: 4,
     adr: 'トップ',
     why: '読み手の文・「使う人ごとに」の札・「誰のためか」・「誰のためか」の塊にする語の指定',
   },
-  { file: 'src/pages/faq.astro', times: 1, adr: 'FAQ', why: '「誰のためのツールですか？」' },
+  { file: 'src/i18n/ja/faq.ts', times: 1, adr: 'FAQ', why: '「誰のためのツールですか？」' },
   { file: 'src/pages/llms.txt.ts', times: 1, adr: 'llms.txt', why: '「対象」の行' },
   { file: 'README.md', times: 1, adr: 'README', why: '概要' },
   // 対象を書き写した索引とコメント。ADR の「加える場所」に、ファイルの名前で挙げている
   { file: 'docs/adr/README.md', times: 1, adr: 'docs/adr/README.md', why: 'ADR の一覧' },
   { file: 'src/config/tep.ts', times: 1, adr: 'src/config/tep.ts', why: 'TEP の読み手のコメント' },
   {
-    file: 'src/pages/tep.astro',
+    file: 'src/components/pages/TepPage.astro',
     times: 1,
     adr: 'src/pages/tep.astro',
     why: 'TEP の読み手のコメント',
@@ -42,8 +42,9 @@ const AUDIENCE_PLACES: Array<{ file: string; times: number; adr: string; why: st
 
 // テスト導入（PoC）の受付先を並べる場所。受付先は広げていないので、この語は出さない
 const POC_PLACES = [
-  'src/pages/contact.astro',
-  'src/pages/pricing.astro',
+  'src/i18n/ja/contact.ts',
+  'src/i18n/ja/pricing.ts',
+  'src/i18n/ja/common.ts',
   'src/components/layout/Footer.astro',
   'src/pages/privacy.astro',
   'src/pages/terms.astro',
@@ -171,14 +172,12 @@ describe('対象の説明（内製化を進める企業の推進担当）', () =
         true
       );
     }
-    const index = read('src/pages/index.astro');
-    for (const marker of ['description=', 'next:']) {
+    const index = read('src/i18n/ja/home.ts');
+    for (const marker of ['description:', 'h1:', 'lead:', 'kicker:']) {
       for (const line of linesWith(index, marker)) {
-        expect(line, `index.astro の ${marker} の行に語がある`).not.toContain(PHRASE);
+        expect(line, `home.ts の ${marker} の行に語がある`).not.toContain(PHRASE);
       }
     }
-    const hero = index.slice(index.indexOf('id="hero"'), index.indexOf('id="hero"') + 3000);
-    expect(count(hero, PHRASE), 'hero に入っている').toBe(0);
     expect(count(read('src/config/site.ts'), PHRASE), 'site.ts の description に入っている').toBe(
       0
     );

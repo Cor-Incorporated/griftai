@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, renameSync, rmdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
@@ -7,6 +7,7 @@ import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 import { siteConfig } from './src/config';
+import { getAlternates, LOCALIZED_PATHS } from './src/i18n';
 import { rehypeLineBreaks } from './src/lib/rehype-line-breaks';
 import { publishedSlugs } from './scripts/lib/cms-publish.mjs';
 
@@ -19,6 +20,20 @@ const storyPaths = readdirSync(new URL('./src/content/stories/', import.meta.url
 
 const contentPaths = (dir, prefix) =>
   publishedSlugs(fileURLToPath(new URL(dir, import.meta.url))).map((slug) => `${prefix}${slug}/`);
+
+/**
+ * 英語の 404 を /en/404.html に置く。Astro が 404.html にするのはルートの 404 だけで、
+ * Cloudflare Pages は URL に一番近い 404.html を返すため、/en/ の下で無い URL を開いた人に英語で出す。
+ */
+const englishNotFound = {
+  name: 'english-not-found',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      renameSync(new URL('en/404/index.html', dir), new URL('en/404.html', dir));
+      rmdirSync(new URL('en/404/', dir));
+    },
+  },
+};
 
 export default defineConfig({
   site: siteUrl,
@@ -33,16 +48,13 @@ export default defineConfig({
   integrations: [
     mdx(),
     icon(),
+    englishNotFound,
     sitemap({
+      i18n: { defaultLocale: 'ja', locales: { ja: 'ja-JP', en: 'en' } },
       filter: (page) => {
         const allowedPaths = new Set([
-          '/',
-          '/tep/',
-          '/pricing/',
-          '/faq/',
-          '/privacy/',
-          '/terms/',
-          '/contact/',
+          // 日本語と英語の両方があるページ
+          ...LOCALIZED_PATHS.flatMap((path) => Object.values(getAlternates(path) ?? {})),
           // 納品された SEO コンテンツ（コラム）
           '/column/',
           '/ai-estimate-automation/',

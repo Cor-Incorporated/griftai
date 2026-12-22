@@ -1,0 +1,69 @@
+---
+/**
+ * EnglishNotice — 英語のブラウザで日本語のページを開いた人への 1 行の案内（ADR-0009）。
+ * 自動では移さない。閉じたら、同じブラウザでは出さない。英語のあるページにだけ置く。
+ */
+import { getAlternates, getCurrentLocale } from '@/i18n';
+
+const locale = getCurrentLocale(Astro.url);
+const english = locale === 'ja' ? getAlternates(Astro.url.pathname)?.en : undefined;
+---
+
+{
+  english && (
+    <div
+      id="english-notice"
+      lang="en"
+      role="region"
+      aria-label="Language"
+      hidden
+      class="border-b border-border bg-surface text-sm"
+    >
+      <div class="landing-container flex items-center justify-between gap-3">
+        <a
+          href={english}
+          hreflang="en"
+          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+        >
+          View this page in English
+        </a>
+        <button
+          type="button"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center text-text-muted hover:text-text"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { onPageReady } from '@/lib/page-ready';
+
+  const KEY = 'grift-english-notice-closed';
+
+  const initEnglishNotice = (): void => {
+    const notice = document.getElementById('english-notice');
+    if (!notice) return;
+    // 保存を止めているブラウザでも、案内の表示と「閉じる」は動かす
+    let closed = false;
+    try {
+      closed = window.localStorage.getItem(KEY) === '1';
+    } catch {
+      closed = false;
+    }
+    if (closed || !navigator.language.toLowerCase().startsWith('en')) return;
+    notice.hidden = false;
+    notice.querySelector('button')?.addEventListener('click', () => {
+      notice.hidden = true;
+      try {
+        window.localStorage.setItem(KEY, '1');
+      } catch {
+        // 保存できないときは、次に開いたときにもう一度出る
+      }
+    });
+  };
+
+  onPageReady(initEnglishNotice);
+</script>

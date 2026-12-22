@@ -112,7 +112,11 @@ describe('開発コラムと製品相談の行き先', () => {
   it('製品の問い合わせは事前案内を経てGriftの相談先を開く', () => {
     expect(navigation.footer.product).toContainEqual({ label: 'お問い合わせ', href: '/contact/' });
     expect(navigation.header.cta[0].href).toContain('intent=grift-team-beta');
-    expect(readPage('contact')).toContain("corCta.griftTrial('grift-contact')");
+    const contact = readFileSync(
+      new URL('../../src/components/pages/ContactPage.astro', import.meta.url),
+      'utf8'
+    );
+    expect(contact).toContain("corCta.griftTrial('grift-contact', locale)");
   });
 
   it('出力見本を先に案内し、PDFの対象日と版をダウンロードリンクに結び付ける', async () => {

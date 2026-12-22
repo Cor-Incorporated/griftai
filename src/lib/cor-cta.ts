@@ -21,6 +21,8 @@ export interface BuildCorContactUrlOptions {
   utmMedium?: string;
   /** Path under Cor site. Default `/contact/chat/` */
   path?: string;
+  /** English pages pass `en`, so that the AI reception opens in English. */
+  locale?: 'ja' | 'en';
 }
 
 const DEFAULT_COR_BASE_URL = 'https://cor-jp.com';
@@ -40,10 +42,11 @@ export function getCorBaseUrl(): string {
   return raw.replace(/\/$/, '');
 }
 
-/** Build an absolute Cor URL for a path (company home, about, legal, etc.). */
-export function getCorUrl(path = '/'): string {
+/** Build an absolute Cor URL for a path (company home, about, legal, etc.). English lives under `/en/`. */
+export function getCorUrl(path = '/', locale: 'ja' | 'en' = 'ja'): string {
   const base = getCorBaseUrl();
-  const normalized = path.startsWith('/') ? path : `/${path}`;
+  const absolute = path.startsWith('/') ? path : `/${path}`;
+  const normalized = locale === 'en' ? `/en${absolute}` : absolute;
   return new URL(normalized, `${base}/`).href;
 }
 
@@ -62,11 +65,14 @@ export function buildCorContactUrl(options: BuildCorContactUrlOptions): string {
   url.searchParams.set('source', options.source);
   url.searchParams.set('utm_source', options.utmSource ?? 'grift');
   url.searchParams.set('utm_medium', options.utmMedium ?? 'cta');
+  // 日本語の URL は変えない（受付側の既定が日本語）。英語のときだけ locale を付ける。
+  if (options.locale === 'en') url.searchParams.set('locale', 'en');
 
   return url.toString();
 }
 
 /** Grift の相談（CLI・テスト導入）へ送る CTA。intent キーは契約どおり `grift-team-beta`。 */
 export const corCta = {
-  griftTrial: (source: string) => buildCorContactUrl({ intent: 'grift-team-beta', source }),
+  griftTrial: (source: string, locale: 'ja' | 'en' = 'ja') =>
+    buildCorContactUrl({ intent: 'grift-team-beta', source, locale }),
 } as const;

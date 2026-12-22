@@ -49,6 +49,18 @@ export function commonLinksFor(
   }));
 }
 
+/**
+ * 今の lang のサイト切替。JSON の URL は日本語の入口なので、英語ではそれぞれの英語の入口にする
+ * （Cor. と Grift は /en/、Cloudia は locale=en）。
+ */
+export function siteLinksFor(locale: 'ja' | 'en'): SiteLink[] {
+  if (locale === 'ja') return SITE_CHROME.sites;
+  return SITE_CHROME.sites.map((site) => ({
+    ...site,
+    href: site.id === 'cloudia' ? `${site.href}?locale=en` : `${site.href}en/`,
+  }));
+}
+
 /** サイト切替の 1 本。URL の持ち主は JSON だけ。 */
 export function siteLinkFor(id: SiteChromeSiteId): SiteLink {
   const site = SITE_CHROME.sites.find((candidate) => candidate.id === id);

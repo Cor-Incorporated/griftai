@@ -17,60 +17,58 @@ import { keepTogetherClass, nowrapFacts } from '@/lib/nowrap-pins';
  * <SocialProofSection />
  * ```
  */
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
 import { getCorUrl } from '@/lib/cor-cta';
 import { FUKUOKA100_PAGE_URL } from '@/lib/fukuoka100';
 
-const engineerCafeCaseUrl = getCorUrl('/works/engineer-cafe-navigator/');
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale).proof;
+const engineerCafeCaseUrl = getCorUrl('/works/engineer-cafe-navigator/', locale);
 ---
 
 <section class="landing-container py-12">
   <div class="grid grid-cols-1 gap-5 lg:grid-cols-[2fr_3fr]">
     <div class="min-w-0">
-      <p class="section-kicker">開発の背景</p>
-      <h2 class="mt-2 font-bold">Griftをつくった理由</h2>
+      <p class="section-kicker">{t.kicker}</p>
+      <h2 class="mt-2 font-bold">{t.heading}</h2>
       <p class="mt-4 max-w-[40em]">
-        <LbText
-          >経歴書を読んでも、どんな変更を重ねてきたかは見えにくいものです。内製化支援の開発ファーム、Cor.株式会社では、本人が仕事を説明する材料をgit履歴から取り出せるようにしました。</LbText
-        >
+        <LbText>{t.body}</LbText>
       </p>
       <a
         class="mt-4 inline-block font-semibold text-primary underline underline-offset-4"
-        href={getCorUrl('/about/')}>Cor.株式会社の考え方を読む →</a
+        href={getCorUrl('/about/', locale)}>{t.aboutLink}</a
       >
       <div class="mt-5"><Fukuoka100Emblem imgClass="h-auto w-48 max-w-full" /></div>
     </div>
     <ul class="min-w-0 space-y-3">
       <li class="rounded-xl border border-border bg-surface p-4">
-        <p class="text-sm font-semibold text-text">ミッション</p>
+        <p class="text-sm font-semibold text-text">{t.missionLabel}</p>
         <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-          <LbText
-            >立場を持たないAIやデータを間に置き、人と組織が自分の意思で舵を切れる世界をつくる。</LbText
-          >
+          <LbText>{t.mission}</LbText>
         </p>
       </li>
       <li class="rounded-xl border border-border bg-surface p-4">
-        <p class="text-sm font-semibold text-text">情報セキュリティ</p>
+        <p class="text-sm font-semibold text-text">{t.securityLabel}</p>
         <p
           class="mt-1 text-sm leading-7 text-text-muted text-pretty"
-          set:html={nowrapFacts(
-            'Cor.株式会社は、2026年11月にISO/IEC 27001:2022（ISMS）の認証を取得しました。対象範囲は「ソフトウエアの受託開発および運用」です。認証機関はSGSジャパン（SGS）、登録番号はJP26/00000364です。有効期間は2026年11月7日から2029年11月7日までです。有効期間中の維持審査にて登録の継続が認められる限り有効です。'
-          )}
+          set:html={nowrapFacts(t.security)}
         />
       </li>
       <li
         class="relative rounded-xl border border-border bg-surface p-4 transition hover:border-primary/45"
       >
-        <p class="text-sm font-semibold text-text">福岡を代表する企業100選</p>
+        <p class="text-sm font-semibold text-text">{t.awardLabel}</p>
         <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-          「福岡を代表する<span class={keepTogetherClass}>企業100選 2026-2027」</span>（Made In
-          Local）に選ばれ、
-          <a
+          {t.awardBefore}<span class={locale === 'ja' ? keepTogetherClass : undefined}
+            >{t.awardKeep}</span
+          >{t.awardMiddle}<a
             href={FUKUOKA100_PAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
             class="text-primary underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl"
-            >特設ページ</a
-          >で紹介されています。
+            >{t.awardLink}</a
+          >{t.awardAfter}
         </p>
       </li>
       <li
@@ -80,7 +78,7 @@ const engineerCafeCaseUrl = getCorUrl('/works/engineer-cafe-navigator/');
         <span class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white p-1">
           <img
             src="/images/partners/engineer-cafe-logo.png"
-            alt="Engineer Cafe（エンジニアカフェ）"
+            alt={t.ossLogoAlt}
             width="182"
             height="162"
             class="h-auto w-full"
@@ -89,16 +87,14 @@ const engineerCafeCaseUrl = getCorUrl('/works/engineer-cafe-navigator/');
           />
         </span>
         <div class="min-w-0">
-          <p class="text-sm font-semibold text-text">OSSの開発・運用実績</p>
+          <p class="text-sm font-semibold text-text">{t.ossLabel}</p>
           <p class="mt-1 text-sm leading-7 text-text-muted text-pretty">
-            福岡市のエンジニアカフェ向けに、多言語音声AI受付「Engineer Cafe
-            Navigator」を開発し、OSSとして公開しています（実運用中）。
-            <a
+            {t.oss}<a
               href={engineerCafeCaseUrl}
               target="_blank"
               rel="noreferrer"
               class="text-primary underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl"
-              >事例を読む</a
+              >{t.ossLink}</a
             >
           </p>
         </div>

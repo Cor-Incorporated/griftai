@@ -26,6 +26,8 @@ export default defineConfig({
 
   use: {
     baseURL,
+    // 日本語の読み手として開く（英語のブラウザには、日本語のページで英語への案内が 1 行出る）
+    locale: 'ja-JP',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

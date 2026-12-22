@@ -1,0 +1,255 @@
+---
+// 日本語の利用規約（src/pages/terms.astro）の英訳。正本は日本語で、項の番号と内容は日本語に合わせる。
+// 日本語を直したら、ここも同じ PR で直す。英文は公開の前に専門家の確認を受ける（ADR-0009）。
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+import { griftCli, siteConfig } from '@/config';
+import { corCta } from '@/lib/cor-cta';
+
+const lastUpdated = siteConfig.legal.lastUpdated;
+const contactUrl = corCta.griftTrial('grift-legal-terms', 'en');
+const normsUrl = griftCli.norms.replace('/docs/', '/docs/en/');
+---
+
+<MarketingLayout
+  title="Terms of Use"
+  description="Terms for using griftai.org: how the Grift CLI (MIT License) and test deployments (individual contracts) are positioned, prohibited acts, disclaimers, governing law and contact."
+>
+  <BreadcrumbNav items={[{ label: 'Terms of Use' }]} width="reading" />
+  <section class="py-section">
+    <div class="max-w-reading mx-auto px-4 sm:px-6 lg:px-8">
+      <header class="mb-12">
+        <h1 class="text-4xl font-bold text-text text-balance">Terms of Use</h1>
+        <p class="mt-4 text-text-muted text-pretty">Last updated: {lastUpdated}</p>
+        <p class="mt-4 rounded-xl border border-border bg-surface p-4 text-sm text-text-muted">
+          The <a href="/terms/" hreflang="ja" class="text-primary underline">Japanese version</a> is the
+          authoritative text. This English translation is provided for convenience.
+        </p>
+      </header>
+
+      <div class="prose prose-lg max-w-none dark:prose-invert">
+        <p>
+          These Terms of Use (the “Terms”) set out the conditions for using griftai.org, the website
+          operated by Cor.Inc. (the “Company,” “we” or “us”) (the “Site”), and the framework of the
+          conditions under which we provide Grift. Anyone who uses the Site (a “User”) agrees to
+          these Terms in doing so.
+        </p>
+
+        <h2>1. Definitions</h2>
+        <ul>
+          <li>“Site”: the website we operate at griftai.org</li>
+          <li>
+            “Grift CLI”: the command-line tool we publish on GitHub and PyPI (package name {
+              griftCli.packageName
+            })
+          </li>
+          <li>
+            “Test Deployment”: a test deployment (PoC) of Grift that we offer individually to
+            staffing firms and SES (contract engineering) firms
+          </li>
+          <li>
+            “Individual Contract”: a contract concluded individually between us and the other party
+            for a Test Deployment or other matters
+          </li>
+        </ul>
+
+        <h2>2. Application</h2>
+        <p>
+          These Terms apply to all relations between Users and us concerning use of the Site. The
+          conditions for the Grift CLI and Test Deployments are set out in Sections 3 to 5.
+        </p>
+
+        <h2>3. How Grift is provided</h2>
+        <p>Grift is currently provided in the following forms:</p>
+        <ul>
+          <li>Grift CLI: published free of charge as open-source software (Section 4).</li>
+          <li>
+            Test Deployments: arranged individually with each staffing or SES firm and carried out
+            under an Individual Contract (Section 5).
+          </li>
+        </ul>
+        <p>
+          We are preparing a full version, which we aim to release in 2027. Its content, price and
+          release date have not been decided, and it may be changed or cancelled. The conditions for
+          using the full version will be set separately before it is released.
+        </p>
+
+        <h2>4. Grift CLI</h2>
+        <ul>
+          <li>
+            Use, copying, modification and redistribution of the Grift CLI are governed by the
+            <a href={griftCli.github} target="_blank" rel="noopener noreferrer"
+              >{griftCli.license} License</a
+            > that comes with the software. These Terms do not limit the rights granted under the {
+              griftCli.license
+            } License.
+          </li>
+          <li>
+            As stated in the {griftCli.license} License, the Grift CLI is provided “as is,” without warranty
+            of any kind, express or implied.
+          </li>
+          <li>
+            The measurement results of the Grift CLI show facts that can be verified from git
+            history. They do not judge a person's ability or aptitude. If you use the results in
+            hiring, referrals or other decisions, you are responsible for those decisions. Our
+            <a href={normsUrl} target="_blank" rel="noopener noreferrer">usage norms</a> define uses such
+            as treating the results as the sole criterion for pass or fail as non-compliant.
+          </li>
+          <li>
+            If you measure or share another person's git history, handle it in accordance with the
+            law, for example by obtaining that person's consent.
+          </li>
+          <li>
+            For the latest information on the versions, functions and specifications of the Grift
+            CLI, refer to what is published on GitHub and PyPI.
+          </li>
+          <li>
+            Our support for the Grift CLI is voluntary, except where an Individual Contract provides
+            otherwise.
+          </li>
+        </ul>
+
+        <h2>5. Test Deployments (PoC)</h2>
+        <ul>
+          <li>
+            The scope, period, cost, deliverables, confidentiality, handling of personal
+            information, extent of liability and other conditions of a Test Deployment are set out
+            in the Individual Contract between us and the other party.
+          </li>
+          <li>
+            The descriptions of Test Deployments and pricing on the Site are for information, and
+            are neither an offer nor an acceptance of a contract.
+          </li>
+          <li>
+            If an Individual Contract for a Test Deployment differs from these Terms, the Individual
+            Contract takes precedence.
+          </li>
+        </ul>
+
+        <h2>6. Information on the Site</h2>
+        <p>
+          We take care over the accuracy of the information on the Site, but do not guarantee that
+          it is complete, accurate, up to date or useful. The validation results on the Site are
+          based on our own measurements and have not been audited by a third party.
+        </p>
+        <p>
+          Columns and other articles are intended to provide general information, and are not advice
+          on individual cases.
+        </p>
+
+        <h2>7. Prohibited acts</h2>
+        <p>In using the Site, Users must not:</p>
+        <ul>
+          <li>Violate laws, regulations or public order and morals</li>
+          <li>Engage in acts related to criminal activity</li>
+          <li>
+            Infringe the intellectual property rights, privacy, reputation or other rights or
+            interests of the Company or a third party
+          </li>
+          <li>
+            Access the Site without authorization, place an excessive load on it, probe it for
+            vulnerabilities without permission, or otherwise interfere with its operation
+          </li>
+          <li>
+            Use the Company's name, or the Grift name or logo, in a way that misleads others into
+            believing that we are involved in, recommend or guarantee something
+          </li>
+          <li>Engage in other acts that we judge to be inappropriate on reasonable grounds</li>
+        </ul>
+
+        <h2>8. Intellectual property rights</h2>
+        <p>
+          Intellectual property rights in the text, images, logos, design and other content on the
+          Site belong to us or to their rightful owners. Except where permitted by law, the content
+          may not be copied, reproduced, modified or otherwise used without our permission.
+        </p>
+        <p>
+          Copyright in the source code of the Grift CLI belongs to the respective copyright holders,
+          and its use is licensed under the {griftCli.license} License. The {griftCli.license} License
+          does not grant permission to use our trade name or the Grift name or logo.
+        </p>
+
+        <h2>9. External services</h2>
+        <p>
+          The Site contains links to services provided by other businesses, such as GitHub and PyPI.
+          Use of these services is governed by the terms and policies of each provider. We are not
+          responsible for the content of services provided by other businesses, or for changes,
+          suspension or failures of those services.
+        </p>
+
+        <h2>10. Changes to, interruption of and termination of the Site</h2>
+        <p>
+          We may change the content of the Site, or interrupt or terminate it. In the event of
+          maintenance, failure, disaster or other unavoidable circumstances, we may do so without
+          prior notice.
+        </p>
+
+        <h2>11. Disclaimer</h2>
+        <p>
+          We are not liable for damage incurred by Users in connection with use of the Site, except
+          in cases of our willful misconduct or gross negligence.
+        </p>
+        <p>
+          However, where the contract between a User and us concerning use of the Site is a consumer
+          contract as defined in the Consumer Contract Act of Japan, the preceding paragraph does
+          not apply. Even in that case, for damage caused by our negligence (excluding gross
+          negligence), we compensate the User within the scope of ordinary and direct damage
+          actually incurred.
+        </p>
+        <p>
+          Liability concerning use of the Grift CLI is governed by the {griftCli.license} License, and
+          liability concerning Test Deployments is governed by the Individual Contract.
+        </p>
+
+        <h2>12. Handling of personal information</h2>
+        <p>
+          Our handling of personal information is governed by the separate
+          <a href="/en/privacy/">Privacy Policy</a>.
+        </p>
+
+        <h2>13. Changes to these Terms</h2>
+        <p>
+          We may change these Terms in response to amendments to laws, changes in what Grift offers,
+          or other circumstances. When we do, we post the changed content and the effective date on
+          the Site by the effective date.
+        </p>
+
+        <h2>14. Governing law and jurisdiction</h2>
+        <p>
+          These Terms are governed by the laws of Japan. If a dispute arises concerning the Site or
+          these Terms, the court with jurisdiction over the location of our head office has
+          exclusive agreed jurisdiction as the court of first instance.
+        </p>
+
+        <h2>15. Contact</h2>
+        <p>For questions about these Terms, please contact us through the following:</p>
+        <ul>
+          <li>
+            Inquiries:
+            <a href={contactUrl} target="_blank" rel="noopener noreferrer">{contactUrl}</a>
+          </li>
+        </ul>
+
+        <h2>Supplementary provisions</h2>
+        <ol>
+          <li>These Terms apply from {lastUpdated}.</li>
+          <li>
+            Matters that arose before these Terms applied, concerning use of the Grift web
+            application (beta) that we provided under the previous terms (established 2026-03-12),
+            are governed by those previous terms.
+          </li>
+          <li>
+            If an Individual Contract was concluded with us before these Terms applied, matters
+            covered by it are governed by that Individual Contract.
+          </li>
+        </ol>
+
+        <p>
+          Established: 2026-03-12
+          <br />
+          Revised: {lastUpdated} (full revision following the change in how Grift is provided)
+        </p>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

@@ -16,6 +16,7 @@
 | [ADR-0006](./ADR-0006-lp-first-view-and-measurement.md) | LP の最初の画面と計測：離脱を減らし、問い合わせまでを数える | Accepted (2026-10-27)（Proposed 2026-10-26） |
 | [ADR-0007](./ADR-0007-cms-articles-news.md) | 記事とお知らせを Sveltia CMS（Git・別オリジン）で編集する | Accepted (2026-10-28) |
 | [ADR-0008](./ADR-0008-isolate-development-columns.md) | 受託開発の解説記事 10 本を Grift の導線から切り離す | Accepted (2026-12-22) |
+| [ADR-0009](./ADR-0009-bilingual-site.md) | サイトを日本語と英語の 2 言語にする | Proposed (2026-12-23) |
 
 ## intent 正本（corsweb ADR-0014 が正本 / 本リポは参照）
 

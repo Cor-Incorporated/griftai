@@ -1,4 +1,7 @@
 ---
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
+
 /**
  * PageToc — ページ内目次ナビゲーション
  *
@@ -19,10 +22,11 @@ interface Props {
   width?: 'default' | 'reading';
 }
 
-const { items, heading = 'このページの内容', width = 'default' } = Astro.props;
+const t = commonCopy(getCurrentLocale(Astro.url));
+const { items, heading = t.tocHeading, width = 'default' } = Astro.props;
 ---
 
-<nav aria-label="ページ内目次" class="border-y border-border bg-surface">
+<nav aria-label={t.tocLabel} class="border-y border-border bg-surface">
   <div
     class:list={[
       'mx-auto px-4 py-6 sm:px-6 lg:px-8',

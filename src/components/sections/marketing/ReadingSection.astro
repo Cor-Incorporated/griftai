@@ -1,12 +1,19 @@
 ---
-import { griftArticles } from '@/config';
+import { getCurrentLocale } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
+import { siteContent } from '@/i18n/content';
+
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
+const { reading } = t;
+const { griftArticles } = siteContent(locale);
 ---
 
 <div id="reading" class="@container mt-5">
   <div
     class="fade-in-section flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 @min-[60rem]:flex-row @min-[60rem]:items-center @min-[60rem]:justify-between"
   >
-    <p class="font-semibold">なぜ点数にしないのか</p>
+    <p class="font-semibold">{reading.heading}</p>
     <ul class="flex flex-wrap gap-4 text-sm">
       {
         griftArticles.map((article) => (
@@ -17,21 +24,20 @@ import { griftArticles } from '@/config';
               rel="noreferrer"
               class="font-semibold text-primary underline underline-offset-4"
             >
-              Griftの思想を{article.platform}で読む
+              {reading.article(article.platform)}
             </a>
           </li>
         ))
       }
-      <li>
-        <a href="/column/" class="font-semibold text-primary underline underline-offset-4"
-          >推薦・採用の困りごとから読む</a
-        >
-      </li>
-      <li>
-        <a href="/articles/" class="font-semibold text-primary underline underline-offset-4"
-          >技術記事を読む</a
-        >
-      </li>
+      {
+        reading.links.map((link) => (
+          <li>
+            <a href={link.href} class="font-semibold text-primary underline underline-offset-4">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </div>
 </div>

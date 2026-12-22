@@ -1,0 +1,49 @@
+---
+/** お問い合わせ（/contact/ と /en/contact/）。文は src/i18n/{ja,en}/contact.ts。 */
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import PageHeader from '@sections/content/PageHeader.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+import DocumentDownload from '@/components/common/DocumentDownload.astro';
+import { siteConfig } from '@/config';
+import { corCta, getCorUrl } from '@/lib/cor-cta';
+import LbHeading from '@/components/common/LbHeading.astro';
+import LbText from '@/components/common/LbText.astro';
+import { contactCopy } from '@/i18n/copy';
+import { getCurrentLocale } from '@/i18n';
+
+const locale = getCurrentLocale(Astro.url);
+const t = contactCopy(locale);
+const contactUrl = corCta.griftTrial('grift-contact', locale);
+const phone = siteConfig.contact.phone;
+const phoneUrl = `tel:${phone.replaceAll('-', '')}`;
+---
+
+<MarketingLayout title={t.title} titleTag={t.titleTag} description={t.description}>
+  <BreadcrumbNav items={[{ label: t.breadcrumb }]} width="reading" />
+  <PageHeader title={t.h1} subtitle={t.subtitle} variant="landing" align="left" width="reading">
+    <p class="mt-5 text-sm leading-6 text-text-muted">
+      <LbText>{t.receptionNote}</LbText>
+    </p>
+    <div class="mt-4 flex flex-wrap gap-3 max-sm:[&>a]:w-full">
+      <a href={contactUrl} class="cta-primary max-w-full wrap-anywhere">{t.receptionCta}</a>
+      <a href={phoneUrl} class="cta-secondary max-w-full wrap-anywhere">{t.phoneCta(phone)}</a>
+    </div>
+  </PageHeader>
+  <div class="mx-auto max-w-reading space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+    <section>
+      <LbHeading class="text-2xl font-semibold text-text" text={t.tellHeading} />
+      <ul class="mt-4 list-disc space-y-2 pl-5 leading-8 text-text-muted sm:text-lg">
+        <li>{t.tell1}</li>
+        <li>{t.tell2}</li>
+        <li>{t.tell3}</li>
+        <li>{t.tell4}</li>
+      </ul>
+      <a
+        href={getCorUrl('/company/', locale)}
+        class="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+        >{t.companyLink}</a
+      >
+    </section>
+    <DocumentDownload />
+  </div>
+</MarketingLayout>

@@ -28,6 +28,8 @@
  * ```
  */
 import { siteConfig } from '@/config';
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+import { commonCopy } from '@/i18n/copy';
 
 interface Props {
   /** HTTP error code displayed prominently */
@@ -43,6 +45,8 @@ interface Props {
 }
 
 const { code, title, message, showHomeButton = true, showContactButton = true } = Astro.props;
+const locale = getCurrentLocale(Astro.url);
+const t = commonCopy(locale);
 ---
 
 <div class="container mx-auto px-6 text-center">
@@ -77,18 +81,18 @@ const { code, title, message, showHomeButton = true, showContactButton = true } 
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
           {showHomeButton && (
             <a
-              href="/"
+              href={getLocalizedUrl('/', locale)}
               class="inline-flex items-center justify-center px-6 py-3 bg-primary text-white font-medium rounded-md hover:bg-primary-dark transition-colors"
             >
-              トップへ戻る
+              {t.errorHome}
             </a>
           )}
           {showContactButton && (
             <a
-              href="/contact"
+              href={locale === 'en' ? getLocalizedUrl('/contact/', locale) : '/contact'}
               class="inline-flex items-center justify-center px-6 py-3 border border-border text-text font-medium rounded-md hover:bg-surface transition-colors"
             >
-              お問い合わせ
+              {t.errorContact}
             </a>
           )}
         </div>

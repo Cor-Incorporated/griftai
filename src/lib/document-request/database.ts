@@ -8,8 +8,8 @@
  * tests/helpers/documentRequestSqlite.ts に隔離し、ここは D1 binding を包む
  * ランタイムパスだけを置く。
  *
- * このリリース（#188 フォーム単体）では通知は常に無効。受付行の保存と
- * 同じ申込の重複確認だけを扱う（通知キューの列・テーブルは持たない）。
+ * 受付行の保存・同じ申込の重複確認・90 日を過ぎた行の削除を扱う。通知の控え
+ * （document_notice）の読み書きは notice.ts にある。
  */
 
 export interface IntakeRow {
@@ -41,6 +41,28 @@ export type D1DatabaseLike = {
 };
 
 type RunResult = { meta?: { changes?: number } };
+
+/** プライバシーポリシーに書いた保存期間（受付から 90 日）。 */
+export const RETENTION_DAYS = 90;
+
+/**
+ * 保存期間を過ぎた受付と控えを消す。受付のたびに呼び、受付が無い日は送り役の毎朝の処理が消す。
+ * 失敗しても受付は止めない。
+ */
+export async function purgeExpired(d1: D1DatabaseLike, nowSeconds: number): Promise<void> {
+  const cutoff = nowSeconds - RETENTION_DAYS * 24 * 60 * 60;
+  for (const sql of [
+    "DELETE FROM document_request_intake WHERE created_at < datetime(?, 'unixepoch')",
+    'DELETE FROM document_notice WHERE created_at < ?',
+  ]) {
+    try {
+      await d1.prepare(sql).bind(cutoff).run();
+    } catch (error) {
+      // migration 0002 の適用前は控えの表が無い。消すものも無い。
+      if (!/no such table/i.test(String(error))) console.error('document-request:purge_failed');
+    }
+  }
+}
 
 export function wrapD1Database(d1: D1DatabaseLike): DocumentRequestDatabase {
   return createExecutor({

@@ -1,6 +1,6 @@
 # 配備は行わない。D1 スキーマと Pages Functions の binding 名の参照用。
-# このリリース（#188 フォーム単体）では通知は常に無効。通知の URL・シークレット・
-# service binding・cron（triggers）はこのファイルにもコードにも存在しない。
+# 値は Cloudflare の Pages の設定（Settings → Bindings / Variables and Secrets）で入れる。
+# 手順と順番は docs/document-request-form-release.md。
 name = "griftai-document-request"
 compatibility_date = "2024-09-23"
 
@@ -9,3 +9,16 @@ binding = "DOCUMENT_REQUEST_DB"
 database_name = "grift-document-request"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations/document-request"
+
+# 社内への通知。無い間は受付だけをする。Slack の送り役は corsweb2024 の workers/notice-slack-relay。
+[[services]]
+binding = "NOTICE_RELAY"
+service = "cor-notice-slack-relay"
+
+# シークレット（値はここに書かない）
+#   SLACK_RELAY_SECRET  送り役と同じ値（openssl rand -base64 48 で作る）
+#   RESEND_API_KEY      通知メールの送信
+#   PII_ENCRYPTION_KEY  保存する内容の暗号化。なくすと、それまでの受付を読めなくなる
+# 変数
+#   NOTICE_TO_EMAILS    通知メールの宛先（カンマ区切り）
+#   NOTICE_FROM_EMAIL   通知メールの差出人（Resend で確認済みのドメイン）

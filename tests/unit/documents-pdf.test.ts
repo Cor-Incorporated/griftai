@@ -4,12 +4,12 @@ import { griftCliDeck } from '../../src/config/documents';
 // 資料の本体（PDF）は 2026-12-14 から public/downloads に置かず、Cloudflare Pages の
 // _redirects（302）で cor-jp.com（Firebase Hosting）の公開 PDF へ転送する。
 // このテストは、説明（documents.ts）が承認済み PDF の実測値からずれたら落ちるようにする。
-// 実測値は 2026-12-14 に、転送先の元ファイル（cor-grift-host の public/assets/grift-cli-overview.pdf、
-// 36,214,468 byte・SHA-256 96c6f851…）へ pdfinfo を実行して確かめた。
+// 実測値は 2026-12-22 に、転送先の元ファイル（corsweb2024 の public/assets/grift-cli-overview.pdf、
+// 7,230,151 byte・SHA-256 68ed9f15…）へ pdfinfo を実行して確かめた。
 const approvedPdf = {
-  bytes: 36214468,
-  pages: 12,
-  preparedOn: '2026-12-14',
+  bytes: 7230151,
+  pages: 13,
+  preparedOn: '2026-12-22',
 } as const;
 
 describe('griftCliDeck と、承認済み PDF', () => {

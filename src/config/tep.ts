@@ -9,7 +9,7 @@
  * ほかの場所にキー名を書くと `npm run check:terms`（scripts/check-plain-terms.mjs）と e2e が落ちる。
  * 英語の指標名（test co-change など）とコマンド名は、元の語として括弧や脚注に出してよい。
  *
- * 事実の出典は Cor-Incorporated/grift-cli（v1.0.0a1。tag v1.0.0a1 = commit 0b5ac05a のコードで 2026-12-09 に確かめた。数は v0.9.6 でも同じ）。
+ * 事実の出典は Cor-Incorporated/grift-cli（v1.0.2a1。PyPI の配布物のコードで 2026-12-22 に確かめた。数は v1.0.0a1・v0.9.6 と同じ）。
  * どの版で確かめたかは tepFactsConfirmedWith に書き、site.ts の griftCli.version と一致することを
  * tests/unit/tep-facts.test.ts が検査する。数は tepFacts にまとめた:
  * - 変えた部分: src/tep_core/v2_constants.py の SURFACES と path_surface.py（ファイルの場所と拡張子で分ける）
@@ -31,7 +31,7 @@
  * 版を上げるときは、公開リポジトリでの検証の数（validationFacts）も確かめ直す。
  * 2 つがずれると tests/unit/tep-facts.test.ts が両方の値を挙げて落ちる。
  */
-export const tepFactsConfirmedWith = '1.0.0a1';
+export const tepFactsConfirmedWith = '1.0.2a1';
 
 /** grift-cli のコードで決まっている数（確かめた版は tepFactsConfirmedWith）。本文に出す数はここから読む */
 export const tepFacts = {
@@ -81,8 +81,8 @@ export const patternFacts = {
 
 /**
  * 出典: grift-cli の `corpus/DISCRIMINANT-v2026.09.md`・`corpus/pins-v2026.11.toml`・
- * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6 と v1.0.0a1 で同じ file
- * 傾向の目安の検証は `docs/adr/ADR-0007-work-patterns.md:54,56`（v1.0.0a1 だけ）
+ * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6・v1.0.0a1・v1.0.2a1 で同じ値
+ * 傾向の目安の検証は `docs/adr/ADR-0007-work-patterns.md:54,56`（v1.0.0a1 から）
  */
 export const validationFacts = {
   repoCount: 117,
@@ -172,7 +172,7 @@ export const tepCliText = (item: { cli: string; cliNote?: string }): string =>
   item.cliNote ? `${item.cli}（${item.cliNote}）` : item.cli;
 
 const patternLimit =
-  '傾向であって、能力や役割の評価ではありません。どの傾向も、使った数字・確からしさ・目安と、面談で確認したいことが付き、1人に複数出ることも、1つも出ないこともあります。';
+  '能力や役割の評価ではありません。どの傾向にも、根拠・統計確度・判定条件・確認観点が付きます。統計確度は、数えた件数が100件に満たないと「低」、100件以上なら「中」です。1人に複数出ることも、1つも出ないこともあります。';
 
 export const tepObservationGroups: readonly TepObservationGroup[] = [
   {
@@ -191,7 +191,7 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
   },
   {
     id: 'work',
-    question: 'どの部分を変えたか',
+    question: 'どの部分を、どれくらいの大きさで変えたか',
     observations: [
       {
         plain: '変えた部分の区分',
@@ -200,6 +200,14 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
         cannotTell:
           'ファイルの名前から機械的に分けるので、職種や得意分野を決めるものではありません。',
         cli: 'surface_profile',
+      },
+      {
+        plain: '変更1件の大きさ',
+        site: '変更粒度',
+        counts: `コミット1件で変えた行数とファイル数を数え、それぞれの真ん中の値（中央値）を出します。行数には、真ん中の半分がどれくらい散らばっているか（IQR、四分位範囲）も添えます。数えたコミットが${tepFacts.minCount}件に満たないときは、中央値を出しません。`,
+        cannotTell:
+          '仕事の難しさや質は分かりません。変更を細かく分けるか、1件にまとめるかという、チームの進め方でも変わります。',
+        cli: 'change_granularity',
       },
     ],
   },
@@ -229,6 +237,14 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
         cannotTell:
           'テストが通ったか、テストやコードの質は分かりません。文書や設計が中心の仕事のように、テストが前提でない仕事では低く出るのが自然です。',
         cli: 'test co-change',
+      },
+      {
+        plain: 'テストだけを変えた変更',
+        site: '単独テスト変更',
+        counts:
+          '本番のコードを変えずに、テストのファイルを変えたコミットの件数です。機能とテストを別のコミットに分ける人は、テスト併修率が0%でも、ここに件数が出ます。',
+        cannotTell: 'どの機能のためのテストかは分かりません。面談で本人に聞いてください。',
+        cli: 'test_only',
       },
       {
         plain: 'テストの付け方',
@@ -301,37 +317,37 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
   {
     id: 'patterns',
     question: 'どんな進め方の傾向が見られるか',
-    note: '1.0.0 alpha の grift me で出ます。合否には使いません。',
+    note: '試験版の grift me で出ます。合否には使いません。',
     limit: patternLimit,
     observations: [
       {
         plain: '領域をテストと一緒に変えること',
-        counts: `ある領域（画面・サーバー側など）の変更が${patternFacts.areaMin}件以上で、本人の変更の${patternFacts.areaShare}%以上を占め、そのうちテストも一緒に変えた割合が${patternFacts.areaTestShare}%以上のとき、「その領域を、テストと一緒に変えてきた傾向が見られます」と書きます。`,
+        counts: `ある領域（画面・サーバー側など）の変更が${patternFacts.areaMin}件以上で、本人の変更の${patternFacts.areaShare}%以上を占め、そのうちテストも一緒に変えた割合が${patternFacts.areaTestShare}%以上のとき、「[複合観測] サーバー側の処理における同一コミットでのテスト併修」のように、領域の名前を入れて出します。`,
         cannotTell: '',
         cli: 'area_with_tests',
       },
       {
         plain: '文書の手入れ',
-        counts: `文書だけの変更が${patternFacts.docsMin}件以上で、本人の変更の${patternFacts.docsShare}%以上を占め、文書を直した月が${patternFacts.docsMonths}か月以上のとき、「文書を、こまめに整えてきたように見えます」と書きます。`,
+        counts: `文書だけの変更が${patternFacts.docsMin}件以上で、本人の変更の${patternFacts.docsShare}%以上を占め、文書を直した月が${patternFacts.docsMonths}か月以上のとき、「[複合観測] 継続的な文書整備」と出します。`,
         cannotTell: '',
         cli: 'docs_steward',
       },
       {
         plain: '期間を区切った実装',
-        counts: `本番のコードの変更が${patternFacts.sprintMin}件以上で、その${patternFacts.sprintShare}%以上がいちばん密な${patternFacts.sprintWindowDays}日に集まっているとき、「期間を区切って、一気に実装まで持っていく傾向が見られます」と書きます。`,
+        counts: `本番のコードの変更が${patternFacts.sprintMin}件以上で、その${patternFacts.sprintShare}%以上がいちばん密な${patternFacts.sprintWindowDays}日に集まっているとき、「[複合観測] 短期集中の本番変更」と出します。`,
         cannotTell: '',
         cli: 'sprint',
       },
       {
         plain: '定期的な手入れ',
-        counts: `変更が${patternFacts.steadyMin}件以上、最初と最後が${patternFacts.steadySpanMonths}か月以上離れ、その間の月の${patternFacts.steadyActiveShare}%以上で変更しているとき、「間を空けずに、定期的に手入れを続けてきたように見えます」と書きます。`,
+        counts: `変更が${patternFacts.steadyMin}件以上、最初と最後が${patternFacts.steadySpanMonths}か月以上離れ、その間の月の${patternFacts.steadyActiveShare}%以上で変更しているとき、「[複合観測] 長期・定期的な継続保守」と出します。`,
         cannotTell: '',
         cli: 'steady_maintenance',
       },
       {
         plain: '変更の統合',
-        counts: `取り込み（マージ）が${patternFacts.mergeMin}回以上で、本人のコミットの3分の1以上のとき、「変更を統合して、リリースに向けて進める役割を担っていたように見えます」と書きます。`,
-        cannotTell: 'レビューの中身はgitに残らないので、レビューの仕方は問いで聞きます。',
+        counts: `取り込み（マージ）が${patternFacts.mergeMin}回以上で、本人のコミットの3分の1以上のとき、「[複合観測] 変更統合（merge）中心の関与」と出します。取り込みがgitに残らない進め方のリポジトリでは、「未判定」と出します。`,
+        cannotTell: 'レビューの中身はgitに残らないので、レビューの仕方は面談で聞きます。',
         cli: 'integrator',
       },
     ],
@@ -377,28 +393,28 @@ export const tepComparisons: readonly TepComparison[] = [
 export const tepComparisonSummary = `${tepComparisons.map((item) => item.site).join('・')}の${tepComparisons.length}通り`;
 
 /**
- * レポートの先頭に出る文と問い（grift-cli 0.9.0 から）。/tep/ の数え方の決まり、FAQ、
+ * レポートに出る文と確認観点（文は grift-cli 0.9.0 から。確認観点は 1.0.2a1 で、問いの文から名詞の形に変わった）。/tep/ の数え方の決まり、FAQ、
  * 案件側の道具（tepAlignmentTools の align）が読む。llms.txt は常体で同じ中身を書いているので、ここを直したら
- * src/pages/llms.txt.ts の「レポートの先頭の文と問い」の行も直す。
- * 出典: grift-cli v0.9.0 の docs/trait-profile.md（文と問いの決定表）、README、src/tep_core/trait_sections.py・
- * trait_alignment.py。
- * - 4 つの観点の文・見えないこと・面談の問いがそろうのは grift actor だけ。grift project は案件のリポジトリの
- *   進め方の文と見えないことを書き、人ごとの数字・関わり方・問いは出さない（person=False）。grift align は
- *   並びの表に問いを添え、進め方の文は出さない
- * - 文と問いは Markdown にだけ出て、JSON には入らない。Markdown は検算の対象外（LIMIT_NOTES の verify）
- * - 人についての文と問いは、本人が名乗った identity（attribution_state = claimed）に同意の記録
+ * src/pages/llms.txt.ts の「レポートの文と確認観点」の行も直す。
+ * 出典: grift-cli v1.0.2a1 の docs/trait-profile.md（決定表）、README、src/tep_core/trait_sections.py・
+ * trait_alignment.py・patterns.py・self_view.py と、架空のリポジトリで実行した出力。
+ * - 4 つの観点の文・見えないこと・確認観点がそろうのは grift me と grift actor だけ。grift project は案件のリポジトリの
+ *   進め方の文と見えないことを書き、人ごとの数字・関わり方・確認観点は出さない（person=False）。grift align は
+ *   並びの表に確認観点を添え、進め方の文は出さない
+ * - 文と確認観点は Markdown にだけ出て、JSON には入らない。Markdown は検算の対象外（LIMIT_NOTES の verify）
+ * - 人についての文と確認観点は、本人が名乗った identity（attribution_state = claimed）に同意の記録
  *   （consent = recorded-explicit-consent）があるときだけ出る。それ以外は出していない理由を 1 文で書く。
  *   CLI が確かめるのは記録で、同意そのものではない（上の「関わり方」と同じ）
  * - --all・--top の一覧には文も理由も出ない
- * - grift align の面談の問いも同じ条件（subject.actor_consent）。並びの表はふつう出るが、actor の記録が
- *   浅い clone のときは表も問いも出さない
+ * - grift align の確認観点も同じ条件（subject.actor_consent）。並びの表はふつう出るが、actor の記録が
+ *   浅い clone のときは表も確認観点も出さない
  */
 export const tepReportOpening = {
-  body: 'grift actor のレポートの先頭には、記録から見える仕事の進め方を短い文で書きます。変えた部分の区分、変更のペース、テストの付け方、関わり方について、件数と期間を添えて書き、続けて、この記録では見えないことを書き、面談で確認したいことを問いの形で並べます。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出しません。grift align は要求と記録の並びに、面談で確認したいことを問いの形で添えます。文と問いは公開した決定表で数字から選び、AIは使いません。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは、文の元になった数字のほうです。',
+  body: 'grift me と grift actor のレポートには、記録から見える仕事の進め方を短い文で書きます。変えた部分の区分、変更のペース、テストの付け方、関わり方について、件数と期間を添えて書き、続けて、この記録では見えないことを書き、面談で確認したいことを「確認観点」として並べます。見られる傾向と特性の仮説は文章にせず、根拠・統計確度・判定条件・確認観点で示します。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出しません。grift align は要求と記録の並びに、面談で確認したいことを確認観点として添えます。文と確認観点は公開した決定表で数字から選び、AIは使いません。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは、文の元になった数字のほうです。',
   consent:
-    '人についての文と問いは、本人が名乗ったIDに同意の記録があるときだけ出します。それ以外は、出していない理由を1文で書きます。複数の人をまとめて出す一覧には、文を出しません。',
+    '人についての文と確認観点は、本人が名乗ったIDに同意の記録があるときだけ出します。それ以外は、出していない理由を1文で書きます。複数の人をまとめて出す一覧には、文を出しません。',
   alignQuestions:
-    '本人が名乗ったIDに同意の記録があるときだけ、面談で確認したいことを問いの形で添えます。',
+    '本人が名乗ったIDに同意の記録があるときだけ、面談で確認したいことを確認観点として添えます。',
 } as const;
 
 /** 案件の要求と記録を並べるときの道具 */

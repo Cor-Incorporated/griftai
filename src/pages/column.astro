@@ -6,7 +6,7 @@ import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
 import DevelopmentContact from '@/components/common/DevelopmentContact.astro';
 import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
-import { columnArticles, siteConfig } from '@/config';
+import { columnArticles, developmentColumns, siteConfig } from '@/config';
 
 const stories: CollectionEntry<'stories'>[] = await getCollection('stories');
 stories.sort((a, b) => a.data.order - b.data.order);
@@ -40,7 +40,7 @@ const collection = {
         <a
           href="#development-columns"
           class="inline-flex min-h-11 items-center underline underline-offset-4"
-          >要件定義・見積もりの解説</a
+          >受託開発の解説記事</a
         >
       </nav>
     </header>
@@ -70,15 +70,19 @@ const collection = {
         }
       </ul>
     </section>
-    <section aria-labelledby="development-columns">
+    <section
+      class="rounded-2xl border border-border bg-surface p-4 sm:p-8"
+      aria-labelledby="development-columns"
+      data-testid="development-columns"
+    >
       <LbHeading
         id="development-columns"
         class="scroll-mt-24 text-2xl font-semibold text-text"
-        text="要件定義・自動化ツールとAI開発のコラム"
+        text={developmentColumns.heading}
       />
       <p class="mt-3 max-w-[40em] leading-8 text-text-muted sm:text-lg">
         <LbText
-          >ここからは、Cor.株式会社がシステム開発の上流工程を解説します。要件の整理や見積もりの自動化は、Griftの機能には含まれません。</LbText
+          >Griftを運営するCor.株式会社が、受託開発の要件の整理と見積もりを解説した記事です。Griftの機能ではありません。</LbText
         >
       </p>
       <ul class="mt-5 divide-y divide-border border-y border-border">

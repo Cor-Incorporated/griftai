@@ -10,7 +10,7 @@
  * db は本番と同じ wrapD1Database 経由で作る（メモリ SQLite を D1 binding と
  * 同じ API 形状で包み、本番アダプタのパスをそのまま検証する）。
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import type {
@@ -20,13 +20,15 @@ import type {
 import { wrapD1Database } from '../../src/lib/document-request/database';
 import { setDocumentRequestTestDatabase } from '../../src/lib/document-request/intake';
 
-const migrationSql = readFileSync(
-  fileURLToPath(new URL('../../migrations/document-request/0001_init.sql', import.meta.url)),
-  'utf8'
-);
+const MIGRATIONS_DIR = new URL('../../migrations/document-request/', import.meta.url);
 
-export function applyMigrationsSqlite(db: DatabaseSync): void {
-  db.exec(migrationSql);
+/** 本番と同じ順で当てる。upTo は「そこまでしか適用していない」本番を試すため。 */
+export function applyMigrationsSqlite(db: DatabaseSync, upTo = '9999'): void {
+  for (const name of readdirSync(MIGRATIONS_DIR).sort()) {
+    if (name.slice(0, 4) <= upTo) {
+      db.exec(readFileSync(fileURLToPath(new URL(name, MIGRATIONS_DIR)), 'utf8'));
+    }
+  }
 }
 
 /** node:sqlite を Pages の D1 binding と同じ API 形状で包む。 */
@@ -55,14 +57,15 @@ function sqliteBinding(sqlite: DatabaseSync): D1DatabaseLike {
   };
 }
 
-export function createMemoryD1Binding(): {
+export function createMemoryD1Binding(upTo?: string): {
   binding: D1DatabaseLike;
   db: DocumentRequestDatabase;
+  sqlite: DatabaseSync;
 } {
   const sqlite = new DatabaseSync(':memory:');
-  applyMigrationsSqlite(sqlite);
+  applyMigrationsSqlite(sqlite, upTo);
   const binding = sqliteBinding(sqlite);
-  return { binding, db: wrapD1Database(binding) };
+  return { binding, db: wrapD1Database(binding), sqlite };
 }
 
 export function createMemoryDocumentRequestDatabase(): DocumentRequestDatabase {

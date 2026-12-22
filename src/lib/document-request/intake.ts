@@ -1,9 +1,8 @@
 /**
- * 資料請求の受付（#188 フォーム単体のリリース候補）。
+ * 資料請求の受付。
  *
- * このリリースでは通知は常に無効。legacy の通知 URL・シークレット・relay
- * binding・cron はこのモジュールから呼ばない（呼ぶ口が存在しない）。
- * 受付の検査 → 同じ申込の重複確認 → D1 への保存 → 受付IDの返却まで。
+ * 受付の検査 → 同じ申込の重複確認 → D1 への保存 → 受付IDの返却まで。外へは送らない。
+ * 社内への通知は、新しい受付を保存したあとに notice.ts が行う（この結果の accepted を渡す）。
  * PDF はサーバから送らない。クライアントが受付成功のあと自ら取得を始める
  * （F 取得契約: src/lib/document-request/documentRequestPdfFetch.ts）。
  */
@@ -34,15 +33,19 @@ export interface DocumentRequestResult {
   delivered: false;
   duplicate: boolean;
   receiptId: string;
+  /** 新しく保存した受付だけに付く。通知に使い、応答には含めない。 */
+  accepted?: NormalizedSubmission;
 }
 
 export interface DocumentRequestDeps {
   db: DocumentRequestDatabase;
+  /** 保存する前の変換（暗号化）。未指定はそのまま保存する。 */
+  seal?: (submissionJson: string) => Promise<string>;
   /** テスト用の現在時刻（ms）。未指定は Date.now() */
   now?: () => number;
 }
 
-type NormalizedSubmission = {
+export type NormalizedSubmission = {
   name: string;
   email: string;
   company: string;
@@ -50,6 +53,9 @@ type NormalizedSubmission = {
   formToken: string;
   entryPath: string;
 };
+
+/** フォームの maxlength と同じ上限。フォームを通らない送信にも当てる。 */
+const MAX_LENGTH = { name: 100, email: 254, company: 200 } as const;
 
 let testDatabase: DocumentRequestDatabase | null = null;
 
@@ -71,6 +77,7 @@ function resolveDeps(deps?: Partial<DocumentRequestDeps>): Required<DocumentRequ
   return {
     db,
     now: deps?.now ?? (() => Date.now()),
+    seal: deps?.seal ?? ((submissionJson) => Promise.resolve(submissionJson)),
   };
 }
 
@@ -125,9 +132,12 @@ function normalizePayload(payload: DocumentRequestPayload):
   // 型が合わない入力（直接 API 呼び出しの JSON）でも 500 にしない。String に揃えて検査へ流す。
   const name = String(payload.name || '').trim();
   const email = String(payload.email || '').trim();
-  if (!name) return { ok: false, code: 'name' };
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, code: 'email' };
+  if (!name || name.length > MAX_LENGTH.name) return { ok: false, code: 'name' };
+  if (!email || email.length > MAX_LENGTH.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { ok: false, code: 'email' };
   if (payload.consent !== 'yes' && payload.consent !== true) return { ok: false, code: 'consent' };
+  const company = String(payload.company || '').trim();
+  if (company.length > MAX_LENGTH.company) return { ok: false, code: 'invalid' };
   const formToken = String(payload.formToken || '').trim();
   if (!/^[0-9a-f]{32}$/.test(formToken)) return { ok: false, code: 'invalid' };
   if ((payload.documentId || DOCUMENT_REQUEST_ID) !== DOCUMENT_REQUEST_ID)
@@ -143,8 +153,8 @@ function normalizePayload(payload: DocumentRequestPayload):
     value: {
       name,
       email,
-      company: String(payload.company || '').trim(),
-      locale: String(payload.locale || 'ja').trim() || 'ja',
+      company,
+      locale: String(payload.locale || '').trim() === 'en' ? 'en' : 'ja',
       formToken,
       entryPath,
     },
@@ -155,7 +165,7 @@ export async function acceptDocumentRequest(
   payload: DocumentRequestPayload,
   deps?: Partial<DocumentRequestDeps>
 ): Promise<DocumentRequestResult | { ok: false; error: string }> {
-  const { db } = resolveDeps(deps);
+  const { db, seal } = resolveDeps(deps);
   const norm = normalizePayload(payload);
   if (!norm.ok) {
     if (norm.honeypot) {
@@ -184,7 +194,7 @@ export async function acceptDocumentRequest(
     };
   }
 
-  const submissionJson = JSON.stringify(norm.value);
+  const submissionJson = await seal(JSON.stringify(norm.value));
   let receiptId = newReceiptId();
   let receiptAttempts = 0;
   for (;;) {
@@ -217,5 +227,6 @@ export async function acceptDocumentRequest(
     delivered: false,
     duplicate: false,
     receiptId,
+    accepted: norm.value,
   };
 }

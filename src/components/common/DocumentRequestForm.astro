@@ -11,11 +11,18 @@ import { documentRequestCopy, type DocumentRequestLocale } from '@/config/docume
 interface Props {
   /** DocumentDownload 内では見出しを親に任せる */
   embedded?: boolean;
+  /** 専用のページで、見出しのすぐ下に置くとき。上の余白を付けない */
+  flush?: boolean;
   pdfHref?: string;
   locale?: DocumentRequestLocale;
 }
 
-const { embedded = false, pdfHref = DOCUMENT_REQUEST_PDF_HREF, locale = 'ja' } = Astro.props;
+const {
+  embedded = false,
+  flush = false,
+  pdfHref = DOCUMENT_REQUEST_PDF_HREF,
+  locale = 'ja',
+} = Astro.props;
 const copy = documentRequestCopy(locale);
 const privacyHref = getLocalizedUrl('/privacy/', locale);
 const sectionLead =
@@ -29,7 +36,11 @@ const sectionLead =
 // このリリースでは通知は常に無効。受付後の案内に「通知の再送」の文言は出さない。
 ---
 
-<section id="document-request" tabindex="-1" class={`scroll-mt-24 ${embedded ? 'mt-6' : 'py-10'}`}>
+<section
+  id="document-request"
+  tabindex="-1"
+  class={`scroll-mt-24 ${flush ? '' : embedded ? 'mt-6' : 'py-10'}`}
+>
   {
     !embedded && (
       <>
@@ -224,6 +235,8 @@ const sectionLead =
       anchor.href = url;
       anchor.download = '';
       anchor.rel = 'noopener';
+      // 受付のあとの取得。フォームを通さない直接のダウンロード（deck_download）と分けて数える
+      anchor.dataset.requestedDocument = form.elements.documentId.value;
       document.body.appendChild(anchor);
       anchor.click();
       if (typeof anchor.remove === 'function') anchor.remove();
@@ -233,6 +246,13 @@ const sectionLead =
       if (data.duplicate === true) return;
       if (!data.receiptId || sentReceipts[data.receiptId]) return;
       sentReceipts[data.receiptId] = true;
+      // 請求の完了。受付番号・氏名・会社名・メールアドレスは送らない
+      if (window.gtag)
+        window.gtag('event', 'generate_lead', {
+          lead_source: 'document',
+          document_slug: form.elements.documentId.value,
+        });
+      if (window.clarity) window.clarity('event', 'generate_lead');
     }
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -256,6 +276,20 @@ const sectionLead =
         result.setAttribute('role', alert ? 'alert' : 'status');
         result.focus();
       }
+      function markInvalid(name) {
+        ['name', 'email', 'consent'].forEach(function (key) {
+          var field = form.elements[key];
+          if (!field) return;
+          if (key === name) {
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', 'grift-document-request-result');
+          } else {
+            field.removeAttribute('aria-invalid');
+            field.removeAttribute('aria-describedby');
+          }
+        });
+      }
+      markInvalid('');
       fetch(form.action, {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
@@ -290,6 +324,7 @@ const sectionLead =
                   email: form.dataset.msgErrorEmail,
                   consent: form.dataset.msgErrorConsent,
                 };
+                markInvalid(code);
                 show(errors[code] || form.dataset.msgErrorInvalid || '', true);
                 return;
               }

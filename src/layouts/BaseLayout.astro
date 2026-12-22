@@ -143,6 +143,7 @@ const t = commonCopy(locale);
           placement: placementOf(link),
           siteOrigin: window.location.origin,
           corOrigin: getCorBaseUrl(),
+          requestedDocument: link.dataset.requestedDocument,
         });
         if (!tracked) return;
         window.gtag?.('event', tracked.name, tracked.params);

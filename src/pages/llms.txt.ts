@@ -87,6 +87,7 @@ ${validationText.llms}
 - [記事](${siteConfig.url}/articles/): Griftについての記事。下書きは出していない
 - [お知らせ](${siteConfig.url}/news/): GriftとCor.株式会社からのお知らせ。下書きは出していない
 - [お問い合わせ](${siteConfig.url}/contact/): Cor.株式会社のAI受付・電話窓口
+- [導入検討資料](${siteConfig.url}/materials/): 導入検討企業向けのPDFの請求フォームと、資料の内容
 - [プライバシーポリシー](${siteConfig.url}/privacy/)
 - [利用規約](${siteConfig.url}/terms/)
 
@@ -103,6 +104,7 @@ ${en.description}
 - [Pricing and availability](${enUrl('/pricing/')}): the CLI is free; test deployments (PoC) are quoted individually; the full version is planned for 2027
 - [FAQ](${enUrl('/faq/')}): how it measures, data and consent, pricing and getting started
 - [Contact](${enUrl('/contact/')}): Cor.Inc.'s AI reception and phone
+- [Product guide](${enUrl('/materials/')}): request form and contents of the PDF for companies considering Grift
 - [Privacy Policy](${enUrl('/privacy/')}) and [Terms of Use](${enUrl('/terms/')}): English translations; the Japanese versions are authoritative
 
 ## 記事

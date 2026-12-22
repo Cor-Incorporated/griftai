@@ -104,5 +104,5 @@ export const legal: LegalConfig = {
   legalEmail: corCta.griftTrial('grift-legal-terms'),
   lastUpdated: '2026-11-07',
   // 資料請求の追加（2026-12 の改定）。公開がずれたら、本番に出す日に合わせて直す。
-  privacyLastUpdated: '2026-12-22',
+  privacyLastUpdated: '2026-12-23',
 };

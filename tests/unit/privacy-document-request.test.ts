@@ -20,6 +20,7 @@ describe('プライバシーポリシーの資料請求の記載', () => {
       '氏名、メールアドレス、会社名、立場、資料を見る目的',
       '氏名とメールアドレスは送信しません',
       'Cloudflare（提供:Cloudflare,Inc.／米国）',
+      'Slack（提供:SlackTechnologiesLimited／アイルランド）',
       'Resend（提供:PlusFiveFive,Inc.／米国）',
       '受付から90日を過ぎた後に自動で削除します',
       'この自動削除の対象外です',

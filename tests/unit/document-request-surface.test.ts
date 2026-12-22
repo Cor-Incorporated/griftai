@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { acceptDocumentRequest } from '../../src/lib/document-request/intake';
 import { resetDocumentRequestIntakeForTests } from '../helpers/documentRequestSqlite';
 
-// このリリース（#188 フォーム単体）では通知は常に無効。legacy の通知 URL・シークレット、
-// relay の binding、cron の名前は、候補の表面のどこにも現れないことを静的に検査する。
-// 受付の経路（Pages Function と intake）は外への fetch を 1 本も持たない。
+// 受付の経路の形を静的に検査する。外へ送るのは notice.ts だけで、宛先は送り役の binding と Resend の 2 つ。
+// 以前の案（#188）の通知 URL・シークレット・cron の名前は、どこにも現れない。
 // 検査は固定のファイル名でなく、src/lib/document-request・functions・
 // migrations/document-request の全体を走査する（あとから足したファイルも漏らさない）。
 
@@ -44,8 +43,8 @@ const UI_AND_CONFIG = [
 
 const readCandidate = (absolutePath: string): string => readFileSync(absolutePath, 'utf8');
 
-describe('資料請求: 通知はこのリリースでは常に無効', () => {
-  it('受付の表面に通知・cron の名前が 1 つも無い', () => {
+describe('資料請求: 受付の経路の形', () => {
+  it('以前の案の通知・cron の名前が 1 つも無い', () => {
     for (const path of [...INTAKE_TREES, ...UI_AND_CONFIG.map((p) => join(ROOT, p))]) {
       const source = readCandidate(path);
       for (const name of NOTIFY_NAMES) {
@@ -54,9 +53,27 @@ describe('資料請求: 通知はこのリリースでは常に無効', () => {
     }
   });
 
-  it('受付の経路（src/lib/document-request と functions の全体）は外へ fetch しない', () => {
+  it('外へ送るのは notice.ts だけで、宛先は送り役と Resend に限る', () => {
     for (const path of INTAKE_TREES) {
-      expect(readCandidate(path).includes('fetch('), `${path} に fetch( がある`).toBe(false);
+      const source = readCandidate(path);
+      const urls = source.match(/https?:\/\/[^\s'"`)]+/g) ?? [];
+      if (path.endsWith('/notice.ts')) {
+        expect([...new Set(urls)].sort()).toEqual([
+          'https://api.resend.com/emails',
+          'https://cor-notice-slack-relay.internal/notify',
+        ]);
+      } else {
+        expect(source.includes('fetch('), `${path} に fetch( がある`).toBe(false);
+        expect(urls, path).toEqual([]);
+      }
+    }
+  });
+
+  it('公開リポジトリに、Slack の Webhook と社内の宛先を書かない', () => {
+    for (const path of [...INTAKE_TREES, join(ROOT, 'wrangler.toml.example')]) {
+      const source = readCandidate(path);
+      expect(source, path).not.toContain('hooks.slack.com');
+      expect(source, path).not.toMatch(/[a-z0-9._-]+@(?:cor-jp\.com|griftai\.org)/i);
     }
   });
 
@@ -71,9 +88,10 @@ describe('資料請求: 通知はこのリリースでは常に無効', () => {
     }
   });
 
-  it('設定例には D1 のみを記載し、service binding と cron を含めない', () => {
+  it('設定例は D1 と送り役の binding だけで、cron と実際の値を含めない', () => {
     const source = readCandidate(join(ROOT, 'wrangler.toml.example'));
-    expect(source).not.toMatch(/\[\[services\]\]/);
+    expect(source).toMatch(/binding = "NOTICE_RELAY"\nservice = "cor-notice-slack-relay"/);
+    expect(source).toContain('00000000-0000-0000-0000-000000000000');
     expect(source).not.toMatch(/\bcrons\b/);
     expect(source).not.toMatch(/\[triggers\]/);
     expect(source).not.toMatch(/pages_build_output_dir/);
@@ -82,17 +100,25 @@ describe('資料請求: 通知はこのリリースでは常に無効', () => {
     expect(source.indexOf('配備は行わない')).toBeGreaterThanOrEqual(0);
   });
 
-  it('migration に通知キューのテーブルは無い（今後足された migration も走査する）', () => {
-    for (const path of INTAKE_TREES.filter((p) => p.includes('migrations'))) {
-      const source = readCandidate(path);
-      expect(source, `${path} に通知キューのテーブルがある`).not.toContain(
-        'document_request_notification'
-      );
-      expect(source).toContain('document_request_intake');
-    }
+  it('通知の控えの表に、会社名・氏名・メールアドレスの列を作らない', () => {
+    const source = readCandidate(join(ROOT, 'migrations/document-request/0002_notice.sql'));
+    const columns = [...source.matchAll(/^ {2}([a-z_]+) (?:TEXT|INTEGER)/gm)].map((m) => m[1]);
+    expect(columns).toEqual([
+      'receipt_id',
+      'state',
+      'attempts',
+      'next_attempt_at',
+      'sent_at',
+      'last_error',
+      'meta_json',
+      'created_at',
+      'email_state',
+      'email_attempts',
+      'email_next_attempt_at',
+    ]);
   });
 
-  it('notify を渡す口が API に無い（db だけで受付できる）', async () => {
+  it('受付は db だけで動き、通知の設定を要らない', async () => {
     resetDocumentRequestIntakeForTests();
     const res = await acceptDocumentRequest({
       name: 'PDF太郎',

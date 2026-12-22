@@ -1,8 +1,7 @@
 # 資料請求フォーム単体のリリース候補（#188）
 
 #188 の検証済み導線（47578e8、ブラウザの受入調査と CI 49719530136 の選択子更新）から、
-フォーム単体の候補を origin/develop（9021287）に作り直したもの。名前を付けた receiver、
-cron、relay worker は配備されたことがなく、この候補にも含めない。
+フォーム単体の候補を origin/develop（9021287）に作り直したもの。社内への通知は、そのあとに足した（下の「社内への通知」）。
 
 ## 範囲
 
@@ -21,27 +20,60 @@ cron、relay worker は配備されたことがなく、この候補にも含め
   受付 API も同じ許可列表を検査し、一致しない `pagePath` は空として記録する
   （クライアントだけの約束にしない）。
 
-## 通知は常に無効
+## 社内への通知
 
-- このリリースに通知の URL・環境変数・service binding・cron エンドポイント・
-  relay worker は存在しない。受付の経路（Pages Function と intake）は外への fetch を
-  1 本も持たない。migration に通知キューのテーブルは無い。
-- 検査: `tests/unit/document-request-intake-without-notify.test.ts`（名前の不在・
-  fetch の不在・cron/relay の不在を静的に検査する）。
-- 通知（relay・cron・再送窓）は別 lane（`feat/grift-document-request-d1-retry` 系）で
-  改めて受入する。この候補には部分的にも入れない。ブランチ全体の merge はしない。
+受付を保存したあとに、Slack とメールへ 1 回ずつ送る。設定がそろったものだけ動き、1 つも無ければ受付だけをする。
+通知に失敗しても、受付と PDF のダウンロードは止めない。
+
+| 送り先 | 送る内容 | 失敗したとき |
+|---|---|---|
+| Slack（送り役の Worker `cor-notice-slack-relay` を service binding で呼ぶ） | 会社名、資料、言語、来たページ、受付番号。氏名とメールアドレスは送らない | 送り役の定期実行が、控えの表を読んで送り直す |
+| 担当へのメール（Resend） | 返信に要る連絡先を含む全部。返信先は請求した方 | 送り役が 15 分ごとに `/api/contact/document-notice` を呼び、このサイトが送り直す |
+
+- 送り直しは 15 分・30 分・1 時間・3 時間の後で、5 回目の失敗で打ち切る。送り役が毎朝、受付の数と届いた数を突き合わせて知らせる。
+- 控えは `document_notice`（`migrations/document-request/0002_notice.sql`）。会社名・氏名・メールアドレスは置かない。
+- 送り役のコード・Slack に出る項目・毎朝の点検は、corsweb2024 の `workers/notice-slack-relay` にある。
+- 受付の内容は `PII_ENCRYPTION_KEY` があれば暗号化して保存する。鍵を入れる前の行は、そのまま読める。
+- 受付から 90 日を過ぎた行は、次の受付のときと、送り役の毎朝の処理で消す。
+- 検査: `tests/unit/document-request-notice.test.ts`（送り先は代わりのもの）と `tests/unit/document-request-surface.test.ts`（外へ送るのは `notice.ts` だけ）。
+
+### 有効にする順番
+
+どれも担当者が行う。マージだけでは通知は動かない。
+この変更を公開する前に、1〜4 をすべて済ませる。設定より先に公開すると、その間の受付は誰にも知らされず、
+あとから設定しても送り直されない（控えが `off` になるか、残らない）。鍵だけを先に入れて公開すると、内容は暗号化されて D1 の画面でも読めない。
+
+1. 本番の D1 にたまっている受付を確かめ、まだ返信していない人に対応する。鍵を入れる前の行は暗号化されていないので、このときに読む。
+2. migration `0002_notice.sql` を本番の D1 に当てる。先に当てても、今の受付には影響しない。
+   名前は管理画面の値に合わせる。
+
+   ```bash
+   npx wrangler d1 execute grift-document-request --remote --file=migrations/document-request/0002_notice.sql
+   ```
+
+3. 送り役を配備し、秘密の値を入れる。手順は corsweb2024 の `workers/notice-slack-relay/RUNBOOK.md`。
+   配備の前に、送り役の `GRIFT_DB` へこの D1 をつなぐ。つながないと、このサイトの再送・毎朝の点検・90 日の削除が動かない。
+4. Pages の設定（Production）に、次をまとめて入れる。設定は次の配備から効く。
+   - `PII_ENCRYPTION_KEY`（`openssl rand -base64 48`）。控えを安全な場所に残す。なくすと、それまでの受付を読めない。
+   - `wrangler.toml.example` の残りの binding・シークレット・変数。`SLACK_RELAY_SECRET` は送り役と同じ値にする。
+     英大文字・英小文字・数字・記号のうち 3 種類以上で 32 文字以上が条件（`openssl rand -hex` で作った値は送り役が断る）。
+5. プライバシーポリシーの改定（資料請求・Slack・メール送信・90 日）と、この変更を同じリリースで公開する。
+   ポリシーに「暗号化して保存」「90 日で削除」と書くので、片方だけを先に出さない。
+6. フォームから、会社名「テスト」で 1 件試し、Slack とメールに同じ受付番号が届くことを確かめる。試した行は消す。
+
+止めるときは、Pages の設定から `NOTICE_RELAY` と `RESEND_API_KEY` を外して配備し直す。受付は続く。
 
 ## 配備しないもの
 
 - `wrangler.toml.example` は D1 の binding 名と migration を確認するための設定例です。
   `database_id` は仮の値です。配備に使わず、`pages_build_output_dir` も追加しません。
 - Pages の既存の binding を維持するため、ルートに `wrangler.toml`、`wrangler.json`、
-  `wrangler.jsonc` を置きません。`tests/unit/document-request-intake-without-notify.test.ts` で確認します。
+  `wrangler.jsonc` を置きません。`tests/unit/document-request-surface.test.ts` で確認します。
 - 配備前に担当者が既存の `DOCUMENT_REQUEST_DB` の接続先とスキーマを確認します。
   binding がない場合、受付 API は 503（`db_unconfigured`）を返します。
   配備、リモート D1 の操作、シークレットの登録には別途承認が必要です。
-- 受付 API の spam 対策はハニーポットだけ。CSRF や大量送信の扱いは、
-  配備ゲートで運用として決める（この候補のコードには含めない）。
+- 受付 API は、別のサイトからの送信（403）、8KB を超える本文（400）、同じ接続元から 10 分に 5 回を超える送信（429）を断る。
+  回数は実行環境ごとのメモリで数えるため、正確な上限ではない。大量の送信が続くときは Cloudflare の側で止める。
 
 ## 検証
 

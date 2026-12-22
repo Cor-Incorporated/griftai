@@ -2482,3 +2482,52 @@ test.describe('Value band: the links to the philosophy articles stay inside the 
     });
   }
 });
+
+// フォームのあるページから、サイト内のリンクで別のフォームのページへ移って送っても、請求が届くこと。
+// ClientRouter は同じ中身の inline script を移った先で実行しないため、送信の処理が付かず、請求が保存されなかった。
+test.describe('資料請求: サイト内を移動してから送る', () => {
+  const routes = [
+    { from: '/', to: '/tep/' },
+    { from: '/', to: '/pricing/' },
+    { from: '/faq/', to: '/contact/' },
+  ];
+
+  for (const { from, to } of routes) {
+    test(`${from} から ${to} へ移って、資料請求を送れる`, async ({ page }) => {
+      const bodies: Record<string, unknown>[] = [];
+      await page.route('**/api/contact/document-request', async (route) => {
+        expect(route.request().headers()['content-type']).toContain('application/json');
+        bodies.push(route.request().postDataJSON());
+        await route.fulfill({
+          json: {
+            ok: true,
+            status: 'stored',
+            receiptId: 'GRT-TEST-1',
+            delivered: false,
+            duplicate: false,
+          },
+        });
+      });
+      await page.route('**/downloads/*.pdf', (route) =>
+        route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4' })
+      );
+
+      await page.goto(from);
+      // 再読み込みでなく ClientRouter の遷移であることを、window に残した印で確かめる
+      await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+      const path = to.replace(/\/$/, '');
+      await page.locator(`footer a[href="${path}"], footer a[href="${to}"]`).first().click();
+      await expect(page).toHaveURL(new RegExp(`${path}/?$`));
+      await expect(page.locator('input[name="formToken"]')).toHaveValue(/^[0-9a-f]{32}$/);
+      expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
+
+      await page.locator('#grift-document-request-name').fill('テスト');
+      await page.locator('#grift-document-request-email').fill('test@example.com');
+      await page.locator('#grift-document-request-consent').check();
+      await page.locator('[data-document-request] button[type="submit"]').click();
+      await expect(page.locator('#grift-document-request-result')).toContainText('GRT-TEST-1');
+      expect(bodies).toHaveLength(1);
+      expect(bodies[0]?.pagePath).toBe(to);
+    });
+  }
+});

@@ -230,7 +230,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(page.locator('#hero #product-demo')).toHaveCount(0);
     const sample = page.locator('#product #product-demo');
     await expect(sample).toBeVisible();
-    await expect(sample).toContainText('架空の出力例を要約');
+    await expect(sample).toContainText('サンプルリポジトリの実行結果');
     await expect(sample).toContainText(griftCli.sampleNote);
     await expect(sample).toContainText('本人が名乗ったIDに同意の記録がある場合に限ります');
     await expect(sample).toContainText(/本人の変更\s*58\s*件\s*／\s*全81件/);
@@ -427,7 +427,7 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('alpha');
     await expect(pricing).toContainText(`v${griftCli.stableVersion}`);
-    await expect(page.locator('#product-demo')).toContainText('架空');
+    await expect(page.locator('#product-demo')).toContainText('サンプルリポジトリで実行した結果');
   });
 
   // 2026-12-09: 幅 375 で「出力の例」の表が横に切れて読めなかった。
@@ -472,7 +472,7 @@ test.describe('Grift CLI positioning (2026-10)', () => {
 
       await page.locator('#cli-detail summary').click();
       const demo = page.locator('#cli-output');
-      const list = demo.locator('dl[aria-label="出力の例の表（架空の値）"]');
+      const list = demo.locator('dl[aria-label="grift me の実行結果の表"]');
       await expect(list).toBeVisible();
       await expect(list.locator('dt')).toHaveCount(OUTPUT_EXAMPLE_ROWS.length);
       await expect(list.locator('dd')).toHaveCount(OUTPUT_EXAMPLE_ROWS.length);
@@ -693,9 +693,7 @@ test.describe('Grift stories (fictional) and card links', () => {
     for (const path of storyPaths) {
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(
-        page.getByText('この記事は、よくある場面をもとにした架空の物語です。')
-      ).toBeVisible();
+      await expect(page.getByText('登場する会社・人物・数値は架空です。')).toBeVisible();
       await expect(page.locator('article a[href="/column/"]').first()).toBeVisible();
     }
   });
@@ -834,8 +832,10 @@ test.describe('TEP page and plain words (2026-10)', () => {
       .locator('main section[id][aria-labelledby]')
       .evaluateAll((sections) => sections.map((section) => section.id));
     expect(ids).toEqual(['why', 'what', 'how', 'not', 'compare', 'use', 'next']);
-    // 架空の例は、架空であることを先に書く
-    await expect(page.locator('#use figure figcaption')).toContainText('架空の例です。');
+    // サンプルであることを先に書く
+    await expect(page.locator('#use figure figcaption')).toContainText(
+      'サンプルデータで照合すると'
+    );
   });
 
   test('the TEP page keeps the document-request form anchor outside the outline', async ({

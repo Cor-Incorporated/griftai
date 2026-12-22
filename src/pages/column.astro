@@ -10,9 +10,9 @@ import { columnArticles, developmentColumns, siteConfig } from '@/config';
 
 const stories: CollectionEntry<'stories'>[] = await getCollection('stories');
 stories.sort((a, b) => a.data.order - b.data.order);
-const title = 'Griftの物語と、要件定義・自動化ツール・AI開発のコラム一覧';
+const title = '推薦・採用の困りごとと、要件定義・自動化ツール・AI開発のコラム一覧';
 const description =
-  'Griftの架空の物語では、推薦や採用の面談でgitの変更履歴をどう使うかを紹介します。Cor.株式会社の開発コラムでは、要件定義や見積もりの自動化、AI開発の費用を解説します。';
+  '推薦や採用の現場で起きる困りごとと、面談でのgitの変更履歴の使い方を紹介します。Cor.株式会社の開発コラムでは、要件定義や見積もりの自動化、AI開発の費用を解説します。';
 const collection = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -30,12 +30,12 @@ const collection = {
       <LbHeading
         as="h1"
         class="text-3xl font-bold text-text sm:text-4xl"
-        text="Griftの物語と開発コラム"
+        text="推薦・採用の困りごとと、開発のコラム"
       />
       <nav aria-label="コラムの種類" class="mt-4 flex flex-wrap gap-x-6 font-medium text-primary">
         <a
           href="#story-heading"
-          class="inline-flex min-h-11 items-center underline underline-offset-4">推薦・採用の物語</a
+          class="inline-flex min-h-11 items-center underline underline-offset-4">推薦・採用の困りごと</a
         >
         <a
           href="#development-columns"
@@ -48,11 +48,11 @@ const collection = {
       <LbHeading
         id="story-heading"
         class="scroll-mt-24 text-2xl font-semibold text-text"
-        text="Griftのストーリー（架空の物語）"
+        text="推薦・採用の現場で起きる困りごと"
       />
       <p class="mt-3 max-w-[40em] leading-8 text-text-muted sm:text-lg">
         <LbText
-          >本人が共有したgitの変更履歴をもとに、面談で何を聞くか。推薦する人とエンジニアのやり取りを描きます。登場する人物・会社は架空です。</LbText
+          >本人が共有したgitの変更履歴をもとに、面談で何を聞くか。推薦する人とエンジニアのやり取りを、物語で描きます。</LbText
         >
       </p>
       <ul class="mt-6 grid grid-cols-1 gap-4">

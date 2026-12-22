@@ -77,7 +77,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       {
         question: '案件で求められることと、どう照らし合わせますか？',
         answer: `案件で求める作業の区分・テストの種類・変更のペースなどを、案件側が項目ごとに書き出します（grift project）。grift align はその要求と候補者の記録を項目ごとに並べ、${tepComparisonSummary}で示します。総合点・順位・合否は計算しません。${tepReportOpening.alignQuestions}「範囲外」は能力が足りないという意味ではなく、面談で聞くことを決める手がかりです。チームで見るとき（grift align --team）は要求を満たす人数だけを出し、${tepFacts.minTeamSize}人未満のチームでは集計しません。`,
-        link: { href: '/tep/#use', label: '使い方と架空の例' },
+        link: { href: '/tep/#use', label: '使い方と照合の例' },
       },
       {
         question: '同じ数値を再現するには、どの条件をそろえますか？',

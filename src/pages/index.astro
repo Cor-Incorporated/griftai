@@ -27,6 +27,7 @@ const audiences = [
     title: '推薦の理由を伝える',
     body: '案件で求められる仕事と、本人が担った範囲を並べます。企業に伝えることと、本人に聞くことを分けて整理できます。',
     story: '/column/story-recommendation-reason/',
+    storyLabel: '推薦の理由を聞き返された営業の話を読む',
   },
   {
     id: 'for-hiring',
@@ -34,6 +35,7 @@ const audiences = [
     title: '面談の準備をする',
     body: '保守やテストの記録を見ながら、入社後に任せたい仕事について本人と話せます。',
     story: '/column/story-inhouse-hiring-interview/',
+    storyLabel: '面接で何を聞くか迷った採用担当の話を読む',
   },
   {
     id: 'for-engineers',
@@ -41,6 +43,7 @@ const audiences = [
     title: '経歴書に仕事の記録を添える',
     body: '自分の仕事を手元で確かめます。どの記録を共有するかは、ご自身で決められます。',
     story: '/column/story-java-5-years/',
+    storyLabel: '経歴書に仕事の仕方を書き足した話を読む',
   },
 ];
 
@@ -218,7 +221,7 @@ const factSheets = [
       </ProductShowcase>
       <details id="cli-detail" class="min-w-0 rounded-2xl border border-border lg:col-span-2">
         <summary class="cursor-pointer px-4 py-4 font-semibold text-primary"
-          >CLIのコマンドと出力の内訳を見る（架空の例）</summary
+          >grift me の実行結果とコマンドを見る</summary
         >
         <figure
           id="cli-output"
@@ -246,8 +249,12 @@ const factSheets = [
 <span class="text-background/85"># 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）</span>
 <span class="text-secondary">$</span> grift verify me/me.json --repo . <span class={keepTogetherClass}>--identity me-identity.toml</span></code></pre>
           </div>
-          <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label="出力の例（架空の値）">
-            <LbHeading as="h3" class="text-lg font-semibold text-text" text="出力の例（架空）" />
+          <section class="min-w-0 space-y-4 px-4 py-5 sm:px-6" aria-label="grift me の実行結果">
+            <LbHeading
+              as="h3"
+              class="text-lg font-semibold text-text"
+              text="サンプルリポジトリで grift me を実行した結果"
+            />
             <p class="max-w-[40em] text-sm leading-7 text-text-muted">
               <LbText
                 >{
@@ -258,7 +265,7 @@ const factSheets = [
             <div class="@container">
               <dl
                 class="grid gap-3 text-sm leading-6 text-text"
-                aria-label="出力の例の表（架空の値）"
+                aria-label="grift me の実行結果の表"
               >
                 {
                   outputExample.map((row) => (
@@ -312,7 +319,7 @@ const factSheets = [
           >
             <p class="max-w-[40em]">
               <LbText
-                >出力の例は、架空の人と架空のリポジトリの値です。実在の人やリポジトリの値ではありません。コマンドの詳細は<a
+                >コマンドの詳細は<a
                   href={griftCli.github}
                   target="_blank"
                   rel="noreferrer"
@@ -370,14 +377,14 @@ const factSheets = [
                   <LbText>{audience.body}</LbText>
                 </p>
                 <a href={audience.story} class="mt-4 text-sm after:absolute after:inset-0">
-                  架空の物語を読む →
+                  {audience.storyLabel} →
                 </a>
               </article>
             ))
           }
         </div>
         <div id="agitation" class="mt-5 flex flex-wrap items-center justify-center gap-x-6 text-sm">
-          <span>ほかの架空の物語</span>
+          <span>こんな場面でも</span>
           <a class="inline-flex min-h-11 items-center" href="/column/story-ai-activity/"
             >AIでコミット数を増やしたら</a
           >

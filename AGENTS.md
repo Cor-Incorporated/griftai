@@ -37,7 +37,7 @@ CI runs `npm run check`, `npm run test:unit`, `npm run build` and the Playwright
 - Marketing: `/` `/tep` `/pricing` `/faq` `/contact` (`/team-beta` and `/estimate-audit` were removed; `public/_redirects` sends them to `/` with 301). `/tep` explains TEP (the method behind Grift) for non-engineer readers
 - Articles and news (Sveltia CMS, ADR-0007): `/articles` `/articles/<slug>` `/news` `/news/<slug>` from `src/content/articles` and `src/content/news`. Drafts (`isDraft: true`) are not published. The admin UI is `cms/` on a separate origin and is not deployed yet (`docs/cms.md`)
 - Legal: `/privacy` `/terms`
-- Grift stories (fictional): `/column/<id>/` from `src/content/stories/*.md` (linked from the top page's 課題 cards; always shown as 架空の物語)
+- Grift stories (fictional): `/column/<id>/` from `src/content/stories/*.md` (linked from the top page's 課題 cards; each story page shows 「登場する会社・人物・数値は架空です。」 once before the body; titles, labels, cards and links never say 架空 or 物語, they name the situation)
 - SEO columns (keyword pages delivered by an external SEO vendor): `/column` + 10 keyword pages (`ai-estimate-automation`, `ai-tool-requirement-definition`, `automation-ai-develop-estimate`, `automation-tool-requirement`, `basis-estimate-automation`, `cost-ai-develop-estimate`, `create-estimate-automation`, `market-price-ai-develop`, `requirement-definition-ai`, `tool-upstream-process-ai`)
 - Machine-readable: `/robots.txt` `/llms.txt` `/sitemap-index.xml`
 - Error pages: `403` `404` `500`

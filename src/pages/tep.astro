@@ -51,7 +51,7 @@ const storyReads = await Promise.all(
     return {
       href: `/column/${story.id}/`,
       label: story.data.title,
-      detail: `Griftのストーリー（架空の物語）。${detail}`,
+      detail,
       external: false,
     };
   })
@@ -70,7 +70,7 @@ const tocItems = [
 const rules = [
   {
     title: '数え方と件数を一緒に出す',
-    body: `どの数値にも「何件のうち何件か」と、数え方の版、どの時点の記録を数えたかを付けます。たとえば（架空の例）、本番のコードを変えた${example.denominator}件のコミットのうち${example.numerator}件で、テストも一緒に変えていたとします。割合だけなら${example.ratio}ですが、TEPは「${example.denominator}件のうち${example.numerator}件」と読める形で残します。数えた件数が${tepFacts.minCount}件に満たないときは、割合を出さずに件数だけを示します。`,
+    body: `どの数値にも「何件のうち何件か」と、数え方の版、どの時点の記録を数えたかを付けます。たとえば、本番のコードを変えた${example.denominator}件のコミットのうち${example.numerator}件で、テストも一緒に変えていたとします。割合だけなら${example.ratio}ですが、TEPは「${example.denominator}件のうち${example.numerator}件」と読める形で残します。数えた件数が${tepFacts.minCount}件に満たないときは、割合を出さずに件数だけを示します。`,
   },
   {
     title: '見えないものは「見えない」と書く',
@@ -628,17 +628,17 @@ const nextReads = [
 
         <figure class="mt-8 rounded-2xl border border-primary/30 bg-background p-2 sm:p-5">
           <figcaption class="text-sm leading-7 text-text-muted">
-            <span class="font-semibold text-text">架空の例です。</span
-            >ある案件の要求と、候補者の記録を並べたときの見え方を示します。数値と項目は説明のためのもので、実在の人や案件ではありません。
+            <span class="font-semibold text-text">サンプルデータで照合すると、こう並びます。</span
+            >案件の要求と候補者の記録のどこが重なり、どこを面談で聞くとよいかが分かります。
           </figcaption>
           <div
             class="mt-4 hidden overflow-x-auto md:block"
             role="region"
-            aria-label="架空の例の表"
+            aria-label="サンプルデータの照合表"
             tabindex="0"
           >
             <table class="w-full border-collapse text-left text-sm">
-              <caption class="sr-only">架空の例: 案件の要求と候補者の記録の並び</caption>
+              <caption class="sr-only">サンプルデータ: 案件の要求と候補者の記録の並び</caption>
               <thead>
                 <tr class="border-b-2 border-border">
                   <th scope="col" class="py-3 pr-4 font-semibold text-text">項目</th>

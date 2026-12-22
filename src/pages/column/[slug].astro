@@ -1,8 +1,8 @@
 ---
 /**
- * Grift のストーリー（架空の物語）— src/content/stories/*.md を /column/<id>/ に出す。
+ * Grift のストーリー（フィクション）— src/content/stories/*.md を /column/<id>/ に出す。
  *
- * トップの「課題」カードから1本ずつリンクする。架空の物語であることは、
+ * トップの「課題」カードから1本ずつリンクする。フィクションであることは、
  * 本文の前に必ず表示する（実在の事例・利用者の声と誤解させない）。
  */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
@@ -54,7 +54,7 @@ const breadcrumbSchema = {
 
 <MarketingLayout
   title={story.data.title}
-  titleTag={`${story.data.title}（架空の物語）｜Grift`}
+  titleTag={`${story.data.title}｜Grift`}
   description={story.data.description}
   type="article"
   publishedDate={story.data.publishedDate}
@@ -89,7 +89,7 @@ const breadcrumbSchema = {
 
       <header class="mt-8 space-y-4">
         <p class="text-sm font-semibold text-primary">
-          Griftのストーリー（架空の物語）・{story.data.who}
+          {story.data.who}
         </p>
         <LbHeading
           as="h1"
@@ -99,40 +99,28 @@ const breadcrumbSchema = {
         <p class="text-lg leading-8 text-text-muted text-pretty">
           <LbText>{story.data.lead}</LbText>
         </p>
+        <p class="text-sm text-text-muted">登場する会社・人物・数値は架空です。</p>
       </header>
-
-      <aside
-        class="mt-8 rounded-2xl border border-primary/30 bg-primary/5 p-5 text-sm leading-7 text-text-muted"
-        aria-label="この記事について"
-      >
-        <p class="font-semibold text-text">
-          <LbText>この記事は、よくある場面をもとにした架空の物語です。</LbText>
-        </p>
-        <p class="mt-1">
-          <LbText
-            >{
-              `登場する人物・会社は実在しません。物語の中の数値は、説明のための例です。Griftの機能の説明は、公開中の試験版（${griftCli.stage}）であるGrift CLI v${griftCli.version}に基づいています。`
-            }</LbText
-          >
-        </p>
-      </aside>
 
       <div
         class="prose prose-lg mt-10 max-w-none dark:prose-invert prose-headings:text-text prose-a:text-primary prose-pre:break-words prose-pre:whitespace-pre-wrap"
       >
         <Content />
       </div>
+      <p class="mt-8 text-sm leading-7 text-text-muted">
+        <LbText
+          >{
+            `Griftの機能の説明は、公開中の試験版（${griftCli.stage}）であるGrift CLI v${griftCli.version}に基づいています。`
+          }</LbText
+        >
+      </p>
 
       <div class="mt-14">
-        <ArticleAuthor heading="この物語を書いた人" />
+        <ArticleAuthor heading="この話を書いた人" />
       </div>
 
       <section class="mt-14 rounded-2xl border border-border bg-surface p-6">
-        <LbHeading
-          as="h2"
-          class="text-lg font-semibold text-text"
-          text="この物語の背景にある課題"
-        />
+        <LbHeading as="h2" class="text-lg font-semibold text-text" text="この話の背景にある課題" />
         <p class="mt-2 text-sm leading-7 text-text-muted text-pretty">
           <LbText>{story.data.who}：{story.data.problem}</LbText>
         </p>
@@ -171,7 +159,7 @@ const breadcrumbSchema = {
       </section>
 
       <section class="mt-14">
-        <LbHeading as="h2" class="text-2xl font-semibold text-text" text="ほかのストーリー" />
+        <LbHeading as="h2" class="text-2xl font-semibold text-text" text="ほかの場面の話" />
         <ul class="mt-6 grid gap-4 grid-cols-1">
           {
             otherStories.map((other) => (

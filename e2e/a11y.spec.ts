@@ -93,7 +93,7 @@ test.describe('Text resize', () => {
     .filter((file) => file.endsWith('.md'))
     .map((file) => ({
       path: `/column/${file.slice(0, -3)}/`,
-      label: 'この物語を書いた人',
+      label: 'この話を書いた人',
       role: 'heading' as const,
     }));
 

@@ -79,7 +79,7 @@ ${validationText.llms}
 - [TEPとは](${siteConfig.url}/tep/): TEPを作った理由・TEPが見るもの・数え方の決まり・しないこと・自己申告の診断との違い・案件側とエンジニア側の使い方・用語の対応表
 - [料金と提供状況](${siteConfig.url}/pricing/): CLIは無償、テスト導入は個別案内、企業向けの正式版は2027年の提供開始を目指す
 - [FAQ](${siteConfig.url}/faq/): 計測のしかた・データと同意・料金と始め方
-- [コラム一覧](${siteConfig.url}/column/): Griftのストーリー（架空の物語）と、受託開発の見積・要件定義・上流工程とAIに関する解説記事
+- [コラム一覧](${siteConfig.url}/column/): 推薦・採用の困りごとを描いた話と、受託開発の見積・要件定義・上流工程とAIに関する解説記事
 - [記事](${siteConfig.url}/articles/): Griftについての記事。下書きは出していない
 - [お知らせ](${siteConfig.url}/news/): GriftとCor.株式会社からのお知らせ。下書きは出していない
 - [お問い合わせ](${siteConfig.url}/contact/): Cor.株式会社のAI受付・電話窓口
@@ -94,9 +94,9 @@ ${articles.map((article: CollectionEntry<'articles'>) => `- [${article.data.titl
 
 ${news.map((entry: CollectionEntry<'news'>) => `- [${entry.data.title}](${siteConfig.url}/news/${entry.id}/): ${entry.data.description}`).join('\n')}
 
-## Griftのストーリー（架空の物語）
+## 推薦・採用の現場で起きる困りごと
 
-よくある場面をもとにした架空の物語。登場する人物・会社は実在せず、物語の中の数値は説明のための例。
+よくある場面をもとにした物語。登場する会社・人物・数値は架空。
 
 ${stories.map((story) => `- [${story.data.title}](${siteConfig.url}/column/${story.id}/): ${story.data.who}「${story.data.problem}」`).join('\n')}
 
@@ -114,7 +114,7 @@ ${tepTerms.map((term) => `| ${term.site} | ${term.plain} | ${tepCliText(term)} |
 ## 一次情報
 
 - 試験版の導入: ${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。
-- 架空の履歴を使った出力の見本（トップの #product-demo）: ${griftCli.sampleNote}
+- grift me の実行結果（トップの #product-demo）: ${griftCli.sampleNote}
 - GitHub: ${griftCli.github}
 - PyPI（試験版）: ${griftCli.releaseUrl}
 - PyPI（正式版）: ${griftCli.pypi}

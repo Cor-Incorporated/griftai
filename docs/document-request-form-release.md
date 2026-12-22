@@ -10,7 +10,7 @@
   送信後にその場で PDF の取得を開始（`/downloads/grift-cli-overview.pdf`）。
 - ヒーローの資料CTAはフォームへの案内。旧の直接 PDF URL は DocumentDownload 内の
   `data-legacy-document-pdf` のリンク（受付なし）と `public/_redirects` の 302 で維持する。
-  PDF 本体は 2026-12-22 に 13 ページ・7,230,151 byte の版へ差し替えた（URL は同じ）。
+  PDF 本体は 2026-12-23 に 13 ページ・7,233,547 byte の版へ差し替えた（URL は同じ）。
 - 同じ申込（フォームトークンと内容の SHA-256）を再送すると、同じ受付IDを 202 で返す
   （`idempotency_key` 主キー。重複行は作らない）。
 - 受付の入力欄は 44px 以上。結果は `role="status"` で読み上げ、フラグメント移動時に

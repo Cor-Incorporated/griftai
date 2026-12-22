@@ -3,9 +3,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-/** 判断表の承認済み顧客向け原本（2026-12-22 の版・約 7MB）。リポには含めない。 */
+/** 判断表の承認済み顧客向け原本（2026-12-23 の版・約 7MB）。リポには含めない。 */
 export const APPROVED_GRIFT_CUSTOMER_PDF_SHA256 =
-  '68ed9f15a15fe1dda981809486818a6fa89c4b43bf3b986625690d1068929028';
+  '165cfb01afcf87e786db0c7e2131f877a77424a0e52214adfe055eb59e7165c9';
 
 export const APPROVED_NAMED_ORIGINAL_FILENAME = 'grift-cli-overview-approved.pdf';
 

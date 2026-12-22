@@ -9,7 +9,7 @@
  * ほかの場所にキー名を書くと `npm run check:terms`（scripts/check-plain-terms.mjs）と e2e が落ちる。
  * 英語の指標名（test co-change など）とコマンド名は、元の語として括弧や脚注に出してよい。
  *
- * 事実の出典は Cor-Incorporated/grift-cli（v1.0.2a1。PyPI の配布物のコードで 2026-12-22 に確かめた。数は v1.0.0a1・v0.9.6 と同じ）。
+ * 事実の出典は Cor-Incorporated/grift-cli（v1.0.2a2。PyPI の配布物のコードで 2026-12-23 に確かめた。数は v1.0.0a1・v0.9.6 と同じ）。
  * どの版で確かめたかは tepFactsConfirmedWith に書き、site.ts の griftCli.version と一致することを
  * tests/unit/tep-facts.test.ts が検査する。数は tepFacts にまとめた:
  * - 変えた部分: src/tep_core/v2_constants.py の SURFACES と path_surface.py（ファイルの場所と拡張子で分ける）
@@ -31,7 +31,7 @@
  * 版を上げるときは、公開リポジトリでの検証の数（validationFacts）も確かめ直す。
  * 2 つがずれると tests/unit/tep-facts.test.ts が両方の値を挙げて落ちる。
  */
-export const tepFactsConfirmedWith = '1.0.2a1';
+export const tepFactsConfirmedWith = '1.0.2a2';
 
 /** grift-cli のコードで決まっている数（確かめた版は tepFactsConfirmedWith）。本文に出す数はここから読む */
 export const tepFacts = {
@@ -81,7 +81,7 @@ export const patternFacts = {
 
 /**
  * 出典: grift-cli の `corpus/DISCRIMINANT-v2026.09.md`・`corpus/pins-v2026.11.toml`・
- * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6・v1.0.0a1・v1.0.2a1 で同じ値
+ * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6・v1.0.0a1・v1.0.2a2 で同じ値
  * 傾向の目安の検証は `docs/adr/ADR-0007-work-patterns.md:54,56`（v1.0.0a1 から）
  */
 export const validationFacts = {
@@ -250,7 +250,7 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
         plain: 'テストの付け方',
         site: '検証の形',
         counts:
-          'テストを触ったコミットの割合、テストの種類（単体・結合・E2E・契約）、不具合の修正（fix・revert）のうちテストも一緒に変えたものの割合を出します。',
+          'テストを触ったコミットの割合（分母はすべての変更で、単独テスト変更も含みます。テスト併修率とは分母が違います）、テストの種類（単体・結合・E2E・契約）、不具合の修正（fix・revert）のうちテストも一緒に変えたものの割合を出します。',
         cannotTell: 'テストの担当（QA）に向いているかは分かりません。',
         cli: 'verification_profile',
       },
@@ -396,7 +396,7 @@ export const tepComparisonSummary = `${tepComparisons.map((item) => item.site).j
  * レポートに出る文と確認観点（文は grift-cli 0.9.0 から。確認観点は 1.0.2a1 で、問いの文から名詞の形に変わった）。/tep/ の数え方の決まり、FAQ、
  * 案件側の道具（tepAlignmentTools の align）が読む。llms.txt は常体で同じ中身を書いているので、ここを直したら
  * src/pages/llms.txt.ts の「レポートの文と確認観点」の行も直す。
- * 出典: grift-cli v1.0.2a1 の docs/trait-profile.md（決定表）、README、src/tep_core/trait_sections.py・
+ * 出典: grift-cli v1.0.2a2 の docs/trait-profile.md（決定表）、README、src/tep_core/trait_sections.py・
  * trait_alignment.py・patterns.py・self_view.py と、架空のリポジトリで実行した出力。
  * - 4 つの観点の文・見えないこと・確認観点がそろうのは grift me と grift actor だけ。grift project は案件のリポジトリの
  *   進め方の文と見えないことを書き、人ごとの数字・関わり方・確認観点は出さない（person=False）。grift align は

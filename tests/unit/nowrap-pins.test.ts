@@ -5,8 +5,8 @@ const wrap = (text: string): string => `<span class="${keepTogetherClass}">${tex
 
 describe('nowrapPins', () => {
   it('パッケージ名==版を、途中で割れない塊にする', () => {
-    expect(nowrapPins('uv tool install grift-cli==1.0.2a1 でインストールします')).toBe(
-      `uv tool install ${wrap('grift-cli==1.0.2a1')} でインストールします`
+    expect(nowrapPins('uv tool install grift-cli==1.0.2a2 でインストールします')).toBe(
+      `uv tool install ${wrap('grift-cli==1.0.2a2')} でインストールします`
     );
   });
 
@@ -16,10 +16,10 @@ describe('nowrapPins', () => {
   });
 
   it('HTML として働く文字は先に escape する', () => {
-    const out = nowrapPins('<img src=x onerror=alert(1)> & "grift-cli==1.0.2a1"');
+    const out = nowrapPins('<img src=x onerror=alert(1)> & "grift-cli==1.0.2a2"');
     expect(out).not.toContain('<img');
     expect(out).toContain('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;');
-    expect(out).toContain(wrap('grift-cli==1.0.2a1'));
+    expect(out).toContain(wrap('grift-cli==1.0.2a2'));
   });
 
   it('直後の句点・閉じ括弧を塊に含める（行頭禁則）', () => {
@@ -29,8 +29,8 @@ describe('nowrapPins', () => {
   });
 
   it('半角の括弧・読点も、塊の外に残さない', () => {
-    expect(nowrapPins('入れ方(grift me)と、grift-cli==1.0.2a1.')).toBe(
-      `入れ方${wrap('(grift me)')}と、${wrap('grift-cli==1.0.2a1.')}`
+    expect(nowrapPins('入れ方(grift me)と、grift-cli==1.0.2a2.')).toBe(
+      `入れ方${wrap('(grift me)')}と、${wrap('grift-cli==1.0.2a2.')}`
     );
   });
 

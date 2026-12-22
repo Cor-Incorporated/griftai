@@ -75,7 +75,7 @@ describe('開発コラムと製品相談の行き先', () => {
     const legacyIdx = html.indexOf('data-legacy-document-pdf');
     expect(demoIdx).toBeGreaterThan(-1);
     expect(legacyIdx).toBeGreaterThan(demoIdx);
-    expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年12月14日[^<]*最新版/);
+    expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年12月22日[^<]*最新版/);
     expect(html).toContain('aria-describedby="deck-version"');
     expect(html).toContain('download="grift-cli-overview.pdf"');
     expect(html).toContain('data-legacy-document-pdf');

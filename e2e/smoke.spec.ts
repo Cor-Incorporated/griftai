@@ -215,8 +215,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(hero.getByText(/人材紹介会社・SESの営業や自社の採用担当/)).toBeVisible();
     for (const locator of [
       hero.locator('a[href*="intent=grift-team-beta"]'),
-      // 資料の入口は既存の資料請求フォーム（#cta 内）への案内（#188 受入調査の修正）
-      hero.locator('a[href="#document-request"]'),
+      hero.locator('a[href="/materials/"]'),
     ]) {
       await expect(locator).toBeVisible();
       const box = await locator.boundingBox();
@@ -267,7 +266,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     ]) {
       await expect(hero.getByText(value)).toBeInViewport({ ratio: 1 });
     }
-    const deck = hero.locator('a[href="#document-request"]');
+    const deck = hero.locator('a[href="/materials/"]');
     const example = hero.locator('a[href="#product-demo"]');
     await expect(example).toBeInViewport({ ratio: 1 });
     await expect(hero.locator('a').first()).toHaveAttribute('href', '#product-demo');
@@ -751,8 +750,8 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
 
   test('the top page offers the deck from the hero and the final CTA', async ({ page }) => {
     await page.goto('/');
-    // ヒーローの資料ボタンは、既存の資料請求フォーム（#cta 内・ページで一意）へ案内する
-    const deckEntry = page.locator('#hero a[href="#document-request"]');
+    // ヒーローの資料ボタンは資料請求のページへ案内する。トップの最後のフォームも残す
+    const deckEntry = page.locator('#hero a[href="/materials/"]');
     await expect(deckEntry).toBeVisible();
     const target = page.locator('#cta #document-request');
     await expect(target).toHaveCount(1);
@@ -1066,7 +1065,7 @@ test.describe('Analytics: tags only on the production host, events for CTAs and 
       document.addEventListener('click', (event) => event.preventDefault());
     });
     await page.locator('#hero a[href*="intent=grift-team-beta"]').click();
-    // ヒーローの資料ボタンはフォームへの案内（#document-request）になったので、
+    // ヒーローの資料ボタンは資料請求のページへの案内なので、
     // deck_download は最後の明示的な直リンク（受付なし・#cta 内）で数える
     await page
       .locator('#cta [data-testid="document-download"] a[data-legacy-document-pdf]')
@@ -2039,16 +2038,12 @@ test.describe('トップのクリック領域', () => {
       await reception.close();
 
       const deck = hero.getByRole('link', { name: /資料をダウンロード/ });
-      // 押すと既存の資料請求フォーム（#document-request・ページで一意）へ案内され、
-      // フォーカスがフォームに移る（固定ヘッダーに隠れない scroll-mt-24 付き）
-      await expect(deck).toHaveAttribute('href', '#document-request');
+      // 押すと資料請求のページへ移り、スクロールせずに最初の入力欄が見える
       await deck.click();
-      const requestForm = page.locator('#document-request');
-      await expect(requestForm).toBeInViewport();
-      await expect(requestForm).toBeFocused();
-      await expect(
-        requestForm.locator('form[action="/api/contact/document-request"]')
-      ).toBeInViewport();
+      await expect(page).toHaveURL(/\/materials\/$/);
+      await expect(page.locator('#grift-document-request-name')).toBeInViewport({ ratio: 1 });
+      await page.goBack();
+      await expect(page.locator('#hero')).toBeVisible();
 
       const proof = page.locator('#social-proof');
       const caseCard = proof.getByRole('listitem').filter({

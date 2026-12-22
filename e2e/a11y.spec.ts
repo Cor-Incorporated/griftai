@@ -367,8 +367,7 @@ test('white page and outlined document CTA remain distinct without section tints
     await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   }
   const trial = page.locator('#hero .cta-primary');
-  // ヒーローの資料CTAは PDF 直行から資料請求フォーム（#document-request）への案内になった（#188）
-  const documentCta = page.locator('#hero a[href="#document-request"]');
+  const documentCta = page.locator('#hero a[href="/materials/"]');
   await expect(documentCta).toBeVisible();
   await expect(documentCta).toHaveCSS(
     'border-top-color',

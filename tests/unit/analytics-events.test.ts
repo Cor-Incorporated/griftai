@@ -39,6 +39,13 @@ describe('describeTrackedClick', () => {
     });
   });
 
+  it('請求のあとの取得は document_download にし、直接のダウンロードと混ぜない', () => {
+    const href = new URL(griftCliDeck.href, context.siteOrigin).href;
+    expect(
+      describeTrackedClick({ ...context, href, requestedDocument: 'grift-cli-overview' })
+    ).toEqual({ name: 'document_download', params: { document_slug: 'grift-cli-overview' } });
+  });
+
   it('電話とメールは種類だけを送り、番号とアドレスは送らない', () => {
     const tel = describeTrackedClick({ ...context, href: 'tel:05017929351' });
     const mail = describeTrackedClick({ ...context, href: 'mailto:company@cor-jp.com' });

@@ -59,7 +59,7 @@ export const griftCli = {
   stage: 'alpha',
   stableVersion,
   alphaNote: `v${cliVersion} は alpha（試験版）です。版を指定しない場合は正式版の v${stableVersion} が入り、grift me は使えません。`,
-  sampleNote: `この見本の数値と言葉は、v${cliVersion} を架空のリポジトリで実行した出力から取りました。`,
+  sampleNote: `v${cliVersion} をサンプルリポジトリで実行した結果です。`,
   measurement:
     '計測にAI（LLM）は使いません。入力範囲とコミット、Grift CLIの版、計測の定義と設定をそろえると、同じ数値になります。',
   verification:

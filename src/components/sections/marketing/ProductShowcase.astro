@@ -19,7 +19,7 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
 <article id="product-demo" aria-label="Grift CLIの出力例の要約" class="record min-w-0 scroll-mt-24">
   <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
     <span>面談の準備</span>
-    <span class="text-sky-200">架空の出力例を要約</span>
+    <span class="text-sky-200">サンプルリポジトリの実行結果</span>
   </div>
   <p class="mt-6 text-sm text-sky-200">面談での確認観点</p>
   <LbHeading as="h2" class="mt-1 font-bold text-white" text={viewpoint} />
@@ -51,7 +51,7 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
 
 <style>
   .record {
-    background: #10344f;
+    background: var(--color-band);
     color: #fff;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     border-radius: 1.25rem;
@@ -72,7 +72,7 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
     width: var(--share);
     height: 0.5rem;
     border-radius: 2px;
-    background: #7dd3fc;
+    background: var(--color-on-band-link);
   }
   .record :focus-visible {
     outline-color: #fff;

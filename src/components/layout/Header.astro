@@ -19,10 +19,10 @@ const corHomeUrl = siteLinkFor('cor').href;
 
 <header
   id="site-header"
-  class="sticky top-0 z-50 h-14 border-b border-border bg-background lg:h-16"
+  class="sticky top-0 z-50 min-h-14 border-b border-border bg-background lg:min-h-16"
 >
   <nav
-    class="landing-container flex h-full items-center gap-2 lg:gap-4 xl:gap-6"
+    class="landing-container flex h-[calc(3.5rem-1px)] items-center lg:h-[calc(4rem-1px)] gap-2 lg:gap-4 xl:gap-6"
     aria-label="Main navigation"
   >
     <a
@@ -42,7 +42,7 @@ const corHomeUrl = siteLinkFor('cor').href;
 
     {
       mainNavItems.length > 0 && (
-        <div class="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex xl:gap-2">
+        <div class="header-main hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex xl:gap-2">
           {mainNavItems.map((item) => (
             <a
               href={item.href}
@@ -202,8 +202,25 @@ const corHomeUrl = siteLinkFor('cor').href;
 }
 
 <style>
+  #site-header {
+    container: site-header / inline-size;
+  }
+  /* 広い画面で文字を大きくすると、横並びが収まらない。主要なリンクを次の行へ送る。
+     幅を文字の大きさ（rem）と比べ、既定の文字では当たらない。 */
+  @container site-header (width >= 1024px) and (width < 64rem) {
+    #site-header > nav {
+      flex-wrap: wrap;
+      height: auto;
+      gap: 0.25rem 0.5rem;
+      padding-block: 0.25rem;
+    }
+    #site-header .header-main {
+      order: 1;
+      flex-basis: 100%;
+      flex-wrap: wrap;
+    }
+  }
   #site-header .header-cta {
-    height: 40px;
     min-height: 40px;
     padding: 0 18px;
   }

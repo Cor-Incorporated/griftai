@@ -3,8 +3,8 @@ import LbHeading from '@/components/common/LbHeading.astro';
 import LbText from '@/components/common/LbText.astro';
 
 /**
- * StoryCard — Grift のストーリー（架空の物語）へのカード。カード全体を1つのリンクにする。
- * トップの「課題」・コラム一覧・各ストーリーの「ほかのストーリー」で使う。
+ * StoryCard — 推薦・採用の困りごとを描いた話（フィクション）へのカード。カード全体を1つのリンクにする。
+ * トップの「課題」・コラム一覧・各話の「ほかの場面の話」で使う。
  */
 interface Props {
   href: string;
@@ -18,7 +18,7 @@ interface Props {
   headingLevel?: 'h2' | 'h3';
 }
 
-const { href, who, title, body, cta = '物語で読む', headingLevel = 'h3' } = Astro.props;
+const { href, who, title, body, cta = '続きを読む', headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
 ---
 

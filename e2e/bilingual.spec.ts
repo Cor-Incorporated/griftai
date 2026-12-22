@@ -71,34 +71,43 @@ test('英語の無いページは hreflang を出さず、切り替えは英語�
   await expect(page.locator('[data-language-switch] a:visible')).toHaveAttribute('href', '/en/');
 });
 
-test('英語の資料請求フォームは、英語の PDF とポリシーを指し、英語の請求として送る', async ({
-  page,
-}) => {
-  let body: Record<string, unknown> = {};
-  await page.route('**/api/contact/document-request', async (route) => {
-    body = route.request().postDataJSON();
-    await route.fulfill({
-      status: 202,
-      json: { ok: true, status: 'stored', delivered: false, receiptId: 'TEST-1' },
+// 言語を切り替えて来た人にも送信の処理が付くこと（ClientRouter は同じ中身の script を実行し直さない）
+for (const entry of ['直接開いて', '日本語から切り替えて'] as const) {
+  test(`英語の資料請求フォーム: ${entry}送ると、英語の PDF とポリシーで英語の請求になる`, async ({
+    page,
+  }) => {
+    let body: Record<string, unknown> = {};
+    await page.route('**/api/contact/document-request', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({
+        status: 202,
+        json: { ok: true, status: 'stored', delivered: false, receiptId: 'TEST-1' },
+      });
     });
+    await page.route('**/downloads/*.pdf', (route) => route.fulfill({ status: 204 }));
+    if (entry === '直接開いて') {
+      await page.goto('/en/contact/');
+    } else {
+      await page.goto('/contact/');
+      await page.locator('[data-language-switch] a:visible').click();
+      await expect(page).toHaveURL(/\/en\/contact\/$/);
+    }
+    const form = page.locator('[data-document-request]');
+    await expect(form).toHaveAttribute('data-pdf-href', '/downloads/grift-product-guide-en.pdf');
+    await expect(form.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+      'href',
+      '/en/privacy/'
+    );
+    await form.getByLabel('Name (required)').fill('Test');
+    await form.getByLabel('Email (required)').fill('test@example.com');
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button').click();
+    await expect(page.locator('#grift-document-request-result')).toContainText(
+      'Received. Reference: TEST-1'
+    );
+    expect(body).toMatchObject({ locale: 'en', pagePath: '/en/contact/' });
   });
-  await page.route('**/downloads/*.pdf', (route) => route.fulfill({ status: 204 }));
-  await page.goto('/en/contact/');
-  const form = page.locator('[data-document-request]');
-  await expect(form).toHaveAttribute('data-pdf-href', '/downloads/grift-product-guide-en.pdf');
-  await expect(form.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
-    'href',
-    '/en/privacy/'
-  );
-  await form.getByLabel('Name (required)').fill('Test');
-  await form.getByLabel('Email (required)').fill('test@example.com');
-  await form.getByRole('checkbox').check();
-  await form.getByRole('button').click();
-  await expect(page.locator('#grift-document-request-result')).toContainText(
-    'Received. Reference: TEST-1'
-  );
-  expect(body).toMatchObject({ locale: 'en', pagePath: '/en/contact/' });
-});
+}
 
 test('英語の 404 は /en/404.html にある', async ({ request }) => {
   const html = await (await request.get('/en/404.html')).text();

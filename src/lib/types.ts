@@ -82,6 +82,7 @@ export interface LegalConfig {
   privacyEmail: string;
   legalEmail: string;
   lastUpdated: string;
+  privacyLastUpdated: string;
 }
 
 export interface FeatureFlags {

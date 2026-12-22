@@ -9,9 +9,10 @@ const testLabel = tepLabel(testGroup.observations[0]);
 interface Props {
   areas: readonly { label: string; count: number }[];
   total: number;
-  question: string;
+  /** 出力の「確認観点」の文。面談で本人に聞くこと */
+  viewpoint: string;
 }
-const { areas, total, question } = Astro.props;
+const { areas, total, viewpoint } = Astro.props;
 const changes = areas.reduce((sum, item) => sum + item.count, 0);
 ---
 
@@ -20,7 +21,8 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
     <span>面談の準備</span>
     <span class="text-sky-200">架空の出力例を要約</span>
   </div>
-  <LbHeading as="h2" class="mt-6 font-bold text-white" text={question} />
+  <p class="mt-6 text-sm text-sky-200">面談での確認観点</p>
+  <LbHeading as="h2" class="mt-1 font-bold text-white" text={viewpoint} />
   <p class="mt-4">2024年1月から2025年11月まで、23か月すべてに変更の記録があります。</p>
   <p class="mt-4 flex flex-wrap items-baseline gap-x-2 text-sm">
     本人の変更 <strong class="text-5xl font-bold tabular-nums">{changes}</strong>件 ／ 全{total}件
@@ -39,7 +41,7 @@ const changes = areas.reduce((sum, item) => sum + item.count, 0);
   <details class="mt-5 border-t border-white/30 pt-4">
     <summary class="cursor-pointer font-semibold">この記録だけで判断できないこと</summary>
     <p class="mt-3 text-sm">
-      本番の変更28件のうち、同じ変更にテストを添えた記録は0件です。テストの変更23件がどの修正に対応するかは、本人に確認します。履歴に残らない仕事も、この記録からは分かりません。
+      本番の変更28件のうち、同じ変更にテストを添えた記録は0件です。テストだけを変えた変更は23件あり、機能とテストを別々に記録した可能性があります。どの修正に対応するテストかは、本人に確認します。履歴に残らない仕事も、この記録からは分かりません。
     </p>
     <a class="mt-2 inline-block text-sm underline underline-offset-4" href="/tep/#what-test"
       >{testLabel}の読み方</a

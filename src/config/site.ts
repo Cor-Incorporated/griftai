@@ -36,7 +36,7 @@ export const social: SocialLinks = {
   github: 'https://github.com/Cor-Incorporated',
 };
 
-const cliVersion = '1.0.2a1';
+const cliVersion = '1.0.2a2';
 const stableVersion = '0.9.6';
 const pypi = 'https://pypi.org/project/grift-cli/';
 
@@ -55,7 +55,7 @@ export const griftCli = {
   installCommand: `uv tool install grift-cli==${cliVersion}`,
   firstRunCommand: 'grift me',
   version: cliVersion,
-  releasedOn: '2026-12-22',
+  releasedOn: '2026-12-23',
   stage: 'alpha',
   stableVersion,
   alphaNote: `v${cliVersion} は alpha（試験版）です。版を指定しない場合は正式版の v${stableVersion} が入り、grift me は使えません。`,
@@ -66,7 +66,7 @@ export const griftCli = {
     'grift verify でレポートの数値を検算できます。面談用の文章や本人の能力は検算の対象に含みません。',
   dataHandling:
     '通常の計測は手元のPCで行い、Cor.株式会社にデータを自動送信しません。利用者が公開リポジトリの情報取得などを指定した場合は、外部との通信が発生します。',
-  // 次の 3 つは v1.0.2a1 を架空のリポジトリで実行して確かめた（2026-12-22）。
+  // 次の 3 つは v1.0.2a2 を架空のリポジトリで実行して確かめた（2026-12-23）。
   anonymize:
     'grift me や grift repo に --anonymize を付けると、リポジトリ名、作者名、主要な公開パッケージの一覧にない依存パッケージの名前を、連番や件数に置き換えます。読むためのレポート（Markdown）と検算用のデータ（JSON）の両方に効き、置き換えたあとも grift verify で検算できます。',
   disclosure:
@@ -97,7 +97,7 @@ export const griftArticles = [
  * LP に載せている情報の基準日。内容を更新したら合わせて更新する。
  * griftCli.releasedOn より前にしない（tests/unit/content-as-of.test.ts が検査する）。
  */
-export const contentAsOf = '2026-12-22';
+export const contentAsOf = '2026-12-23';
 
 /**
  * Legal configuration for privacy policy and terms pages.

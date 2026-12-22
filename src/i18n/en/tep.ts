@@ -100,7 +100,7 @@ const groupTexts: Record<string, GroupText> = {
         plain: 'How tests are added',
         site: 'verification profile',
         counts:
-          'This shows the share of commits that touched tests, the types of tests (unit, integration, E2E, contract), and the share of bug fixes (fix and revert) that also changed tests.',
+          'This shows the share of commits that touched tests (a reference value: out of all changes, including test-only changes, so the denominator differs from test co-change), the types of tests (unit, integration, E2E, contract), and the share of bug fixes (fix and revert) that also changed tests.',
         cannotTell: 'It does not tell you whether the person is suited to a testing (QA) role.',
       },
     ],

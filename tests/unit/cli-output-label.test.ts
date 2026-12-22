@@ -19,6 +19,9 @@ const output = read('tests/fixtures/grift-me-sample/me.md.txt');
 const SECTION_TITLE = '面談で確認したいことを';
 // 1.0.2a1 でなくなった、推量の文・問いの文・前の見出し。サイトのどこにも残さない。
 const OLD_FORMS = [
+  // 1.0.2a2 で、本番の変更を分母にする数え方にそろった。前の版の値と文
+  '23/58 件（40%）',
+  'テストのファイルも一緒に変えた変更が',
   '傾向が見られます',
   'ように見えます',
   '確かめる問い',
@@ -80,7 +83,7 @@ describe('サイトの出力例と grift me の実物の出力', () => {
       index.indexOf('export const home')
     );
     const viewpoint = index.match(/const viewpoint = '([^']+)'/)?.[1];
-    const titles = [...block.matchAll(/title: '([^']+)'/g)].map((match) => match[1]);
+    const titles = [...block.matchAll(/title:\s*'([^']+)'/g)].map((match) => match[1]);
     expect(titles).toHaveLength(2);
     for (const title of titles) expect(output).toContain(`- ${title}\n`);
     const values = (label: string) =>

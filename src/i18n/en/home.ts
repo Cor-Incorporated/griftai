@@ -127,14 +127,17 @@ const factSheets = [
   },
   {
     title:
-      '[Single observation] Changes centered on revising existing files (revision share ≥ 70%)',
+      '[Single observation] Low share of same-commit test updates (share ≤ 5%: tests updated separately, or checked by other means)',
     rows: [
-      ['Evidence', 'Revisions of existing files: 49 of 58 (84%)'],
-      ['Statistical confidence', 'Low (n=58, n<100)'],
-      ['Criteria', 'Commits revising existing files ≥ 70% (out of at least 20)'],
+      ['Evidence', 'Tests updated in the same commit: 0 of 28 (0%) / Test-only changes: 23'],
+      ['Statistical confidence', 'Low (n=28, n<100)'],
+      [
+        'Criteria',
+        'Same-commit test updates ≤ 5% of production code changes (at least 20 production changes)',
+      ],
       [
         'Point to confirm',
-        'How they handle technical debt and refactoring when maintaining and improving existing code',
+        'Whether tests were added in separate commits, or how else they checked the code (manual QA, type checking, monitoring and so on)',
       ],
     ],
   },
@@ -185,7 +188,7 @@ export const home: typeof homeJa = {
     ' Tendencies are not stated as conclusions. Each comes with its evidence, statistical confidence, criteria and points to confirm.',
   outputTableLabel: 'Table of what grift me returns',
   outputReading:
-    'A test co-change of 0% does not mean the person writes no tests. It is 0% when features and tests go into separate commits, so read it together with the number of test-only changes. Change size is how large a single change is, and the IQR (interquartile range) shows how spread out the middle half is.',
+    'Test co-change counts, out of the 28 commits that changed production code, those that also changed tests in the same commit. 0% does not mean the person writes no tests. Here, tests were changed in 23 separate, test-only commits. Change size is how large a single change is, and the IQR (interquartile range) shows how spread out the middle half is.',
   outputCaptionBefore: 'For details of the commands, see ',
   outputCaptionAfter: '.',
   scenariosHeading: 'Where Grift is used',

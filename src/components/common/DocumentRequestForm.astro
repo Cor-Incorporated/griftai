@@ -147,7 +147,11 @@ const sectionLead =
   </form>
 </section>
 
-<script is:inline>
+{
+  /* data-astro-rerun: フォームのあるページから別のフォームのページへ ClientRouter で移ると、
+    同じ中身の inline script は実行されない。移った先でも送信の処理を付けるために付ける */
+}
+<script is:inline data-astro-rerun>
   (function () {
     var form = document.querySelector('[data-document-request]');
     if (!form) return;

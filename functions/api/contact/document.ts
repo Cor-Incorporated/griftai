@@ -6,13 +6,29 @@ import {
 } from '../../../src/lib/document-request/link';
 import { messagePage } from '../../../src/lib/document-request/page';
 
-/** 鍵のついた URL から PDF を渡す。渡せないときは、もう一度の入力へ案内する。 */
-export async function onRequestGet(context: {
+interface Context {
   request: Request;
   env: DocumentLinkEnv;
-}): Promise<Response> {
+}
+
+/** 鍵のついた URL から PDF を渡す。渡せないときは、もう一度の入力へ案内する。 */
+async function respond(context: Context, method: 'GET' | 'POST'): Promise<Response> {
   const key = new URL(context.request.url).searchParams.get('t') ?? '';
-  const download = await openDocumentDownload(context.env, key, Math.floor(Date.now() / 1000));
+  const download = await openDocumentDownload(
+    context.env,
+    key,
+    Math.floor(Date.now() / 1000),
+    method
+  );
+  if (download.ok === 'confirm') {
+    return messagePage({
+      locale: download.locale,
+      message: documentRequestCopy(download.locale).confirmLead,
+      status: 200,
+      headers: DOCUMENT_DOWNLOAD_HEADERS,
+      confirm: true,
+    });
+  }
   if (download.ok) return download.response;
   if (download.reason === 'unavailable') console.error('document-request:download_unavailable');
   const copy = documentRequestCopy(download.locale);
@@ -23,3 +39,8 @@ export async function onRequestGet(context: {
     headers: DOCUMENT_DOWNLOAD_HEADERS,
   });
 }
+
+export const onRequestGet = (context: Context): Promise<Response> => respond(context, 'GET');
+
+/** メールのリンクの確認ページのボタン。送信元を伏せたページからの送信なので、Origin は null で届く。 */
+export const onRequestPost = (context: Context): Promise<Response> => respond(context, 'POST');

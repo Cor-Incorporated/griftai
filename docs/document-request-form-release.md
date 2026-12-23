@@ -40,6 +40,29 @@ slug は `grift-product-guide-ja` と `grift-product-guide-en`。投資家向け
 4. このサイトを公開し、フォームから PDF を受け取れることを確かめてから、cor-jp.com の `/assets/` の PDF を外す（corsweb2024）。
    先に外すと、公開前のこのサイトから PDF を渡せなくなる。戻すときは逆の順にする。
 
+## 請求した方への自動返信
+
+ボットの確認（Cloudflare Turnstile）を通った請求にだけ、7 日間使えるリンクをメールで 1 通送る。
+送らないときも、受付と画面での受け渡しは変わらない。同じ決まりを cor-jp.com の資料請求でも使う。
+
+- 書くのは、リンク・受付番号・会社の表記・プライバシーポリシーの場所だけ。宣伝と、フォームに入力された名前・会社名は入れない。
+- 差出人は `NOTICE_FROM_EMAIL`、返信先は `NOTICE_TO_EMAILS` の 1 つ目。
+- 同じ宛先へは、同じ資料につき 24 時間に 1 通まで。宛先は、元に戻せない値にして比べる。
+- リンクを開くと確認ページを返し、ボタンを押したときに PDF を渡す。メールの安全検査がリンクを自動で開いても、取得に数えない。
+  回数は画面のリンクと合わせて 10 回まで。
+- 失敗したら、送り役の合図で 1 回だけ送り直す。それでも届かなければ、送り役の毎朝の点検が受付番号を知らせる。
+- 控えは `document_applicant_mail`（`0004_applicant_mail.sql`）。メールアドレスは置かない。
+- 検査: `tests/unit/document-applicant-mail.test.ts`（Turnstile と Resend は代わりのもの）。
+
+公開の前に、次を済ませる。
+
+1. `migrations/document-request/0004_applicant_mail.sql` を本番の D1 に当てる。先に当てても、今の受付には影響しない。
+2. Turnstile のウィジェット `cor-contact-submit` のホスト名に `griftai.org` を足す。
+3. Pages の設定（Production）に、シークレット `TURNSTILE_SECRET`（このウィジェットの値）を入れる。
+4. corsweb2024 の送り役（`workers/notice-slack-relay`）を、自動返信の点検を足した版で配備する。
+
+止めるときは、`TURNSTILE_SECRET` を外して配備し直す。同意の文にはメールで送ることが書いてあるので、長く止めるなら文も戻す。
+
 ## 社内への通知
 
 受付を保存したあとに、Slack とメールへ 1 回ずつ送る。設定がそろったものだけ動き、1 つも無ければ受付だけをする。
@@ -55,7 +78,7 @@ slug は `grift-product-guide-ja` と `grift-product-guide-en`。投資家向け
 - 送り役のコード・Slack に出る項目・毎朝の点検は、corsweb2024 の `workers/notice-slack-relay` にある。
 - 受付の内容は `PII_ENCRYPTION_KEY` があれば暗号化して保存する。鍵を入れる前の行は、そのまま読める。
 - 受付から 90 日を過ぎた行は、次の受付のときと、送り役の毎朝の処理で消す。
-- 検査: `tests/unit/document-request-notice.test.ts`（送り先は代わりのもの）と `tests/unit/document-request-surface.test.ts`（外へ送るのは `notice.ts` だけ）。
+- 検査: `tests/unit/document-request-notice.test.ts`（送り先は代わりのもの）と `tests/unit/document-request-surface.test.ts`（外へ送るファイルと宛先の一覧）。
 
 ### 有効にする順番
 

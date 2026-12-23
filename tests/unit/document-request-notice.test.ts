@@ -121,6 +121,7 @@ describe('資料請求の通知', () => {
       delivered: false,
       duplicate: false,
       downloadUrl: null,
+      mail: false,
     });
 
     expect(h.relay).toHaveLength(1);

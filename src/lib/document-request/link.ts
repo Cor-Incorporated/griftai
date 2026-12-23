@@ -15,7 +15,9 @@ import type { D1DatabaseLike } from './database';
 
 /** 画面で渡すリンクの期限（秒）。 */
 export const DOCUMENT_LINK_TTL_SECONDS = 60 * 60;
-/** 1 件の受付で取得できる回数。リンクが出回っても、ここで止まる。 */
+/** 自動返信のメールで渡すリンクの期限（秒）。 */
+export const DOCUMENT_MAIL_LINK_TTL_SECONDS = 7 * 24 * 60 * 60;
+/** 1 件の受付で取得できる回数。画面とメールの分を合わせて数える。リンクが出回っても、ここで止まる。 */
 export const DOCUMENT_LINK_MAX_DOWNLOADS = 10;
 
 /** R2 の binding のうち、ここで使う部分。 */
@@ -30,14 +32,22 @@ export interface DocumentLinkEnv {
   DOCUMENT_LINK_SECRET?: string;
 }
 
+/**
+ * 鍵の用途。screen は開くと PDF を返し、mail は開くと確認ページを返す（ボタンの POST で PDF を返す）。
+ * 会社のメールの安全検査はリンクを自動で開くので、開いただけでは取得に数えない。
+ */
+export type DocumentLinkUsage = 'screen' | 'mail';
+
 export interface DocumentLinkClaims {
+  usage: DocumentLinkUsage;
   receiptId: string;
   slug: ProductGuideSlug;
   /** 期限（unix 秒）。 */
   expiresAt: number;
 }
 
-const VERSION = 'v1';
+/** 用途は鍵の先頭で分ける。先頭も署名の対象なので、書き換えると開けない。 */
+const USAGE_VERSIONS: Record<DocumentLinkUsage, string> = { screen: 'v1', mail: 'm1' };
 const MIN_SECRET_LENGTH = 32;
 const MAX_KEY_LENGTH = 400;
 
@@ -77,7 +87,7 @@ export async function signDocumentLink(
   secret: string,
   claims: DocumentLinkClaims
 ): Promise<string> {
-  const payload = `${VERSION}.${claims.receiptId}.${claims.slug}.${claims.expiresAt}`;
+  const payload = `${USAGE_VERSIONS[claims.usage]}.${claims.receiptId}.${claims.slug}.${claims.expiresAt}`;
   const signature = await crypto.subtle.sign(
     'HMAC',
     await signingKey(secret, 'sign'),
@@ -108,13 +118,8 @@ export async function verifyDocumentLink(
   ];
   const signature = fromBase64Url(signatureText);
   const locale = localeOfSlug(slug);
-  if (
-    version !== VERSION ||
-    !receiptId ||
-    !locale ||
-    !/^[1-9]\d{9}$/.test(expiresText) ||
-    !signature
-  ) {
+  const usage = (['screen', 'mail'] as const).find((name) => USAGE_VERSIONS[name] === version);
+  if (!usage || !receiptId || !locale || !/^[1-9]\d{9}$/.test(expiresText) || !signature) {
     return { ok: false, reason: 'invalid' };
   }
   const payload = new TextEncoder().encode(parts.slice(0, 4).join('.'));
@@ -125,7 +130,11 @@ export async function verifyDocumentLink(
   }
   const expiresAt = Number(expiresText);
   if (expiresAt <= nowSeconds) return { ok: false, reason: 'expired', locale };
-  return { ok: true, locale, claims: { receiptId, slug: PRODUCT_GUIDE_SLUGS[locale], expiresAt } };
+  return {
+    ok: true,
+    locale,
+    claims: { usage, receiptId, slug: PRODUCT_GUIDE_SLUGS[locale], expiresAt },
+  };
 }
 
 /** 受付のあとに返す URL。設定が足りないときは null（受付は残し、画面で配れなかったことを伝える）。 */
@@ -133,14 +142,17 @@ export async function createDocumentDownloadUrl(
   env: DocumentLinkEnv,
   receiptId: string,
   locale: DocumentRequestLocale,
-  nowSeconds: number
+  nowSeconds: number,
+  usage: DocumentLinkUsage = 'screen'
 ): Promise<string | null> {
   const secret = usableSecret(env.DOCUMENT_LINK_SECRET);
   if (!secret || !env.DOCUMENTS) return null;
   const key = await signDocumentLink(secret, {
+    usage,
     receiptId,
     slug: PRODUCT_GUIDE_SLUGS[locale],
-    expiresAt: nowSeconds + DOCUMENT_LINK_TTL_SECONDS,
+    expiresAt:
+      nowSeconds + (usage === 'mail' ? DOCUMENT_MAIL_LINK_TTL_SECONDS : DOCUMENT_LINK_TTL_SECONDS),
   });
   return `${DOCUMENT_DOWNLOAD_PATH}?t=${encodeURIComponent(key)}`;
 }
@@ -155,6 +167,8 @@ export const DOCUMENT_DOWNLOAD_HEADERS = {
 
 export type DocumentDownload =
   | { ok: true; response: Response }
+  /** メールの鍵を開いたとき。確認ページを出し、取得には数えない。 */
+  | { ok: 'confirm'; locale: DocumentRequestLocale }
   | {
       ok: false;
       reason: 'invalid' | 'expired' | 'unavailable';
@@ -164,7 +178,8 @@ export type DocumentDownload =
 export async function openDocumentDownload(
   env: DocumentLinkEnv,
   key: string,
-  nowSeconds: number
+  nowSeconds: number,
+  method: 'GET' | 'POST' = 'GET'
 ): Promise<DocumentDownload> {
   const secret = usableSecret(env.DOCUMENT_LINK_SECRET);
   if (!secret || !env.DOCUMENTS || !env.DOCUMENT_REQUEST_DB) {
@@ -179,6 +194,10 @@ export async function openDocumentDownload(
     };
   }
   const { claims, locale } = check;
+  if (claims.usage === 'mail' && method === 'GET') return { ok: 'confirm', locale };
+  if (claims.usage === 'screen' && method === 'POST') {
+    return { ok: false, reason: 'invalid', locale };
+  }
   // 本体を先に開く。取り出せなかったときに、回数だけ減らさない。
   const object = await env.DOCUMENTS.get(`documents/${claims.slug}/current.pdf`);
   if (!object) return { ok: false, reason: 'unavailable', locale };

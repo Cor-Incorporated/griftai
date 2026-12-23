@@ -140,6 +140,7 @@ describe('資料の期限つきリンク', () => {
     const key = new URL(downloadUrl!, 'https://griftai.org').searchParams.get('t')!;
     const [version, receipt, slug, expires, signature] = key.split('.');
     const forged = await signDocumentLink('another-secret-value-that-is-long-enough', {
+      usage: 'screen',
       receiptId,
       slug: 'grift-product-guide-ja',
       expiresAt: NOW.getTime() / 1000 + 600,

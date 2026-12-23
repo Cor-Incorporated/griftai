@@ -54,11 +54,12 @@ export async function purgeExpired(d1: D1DatabaseLike, nowSeconds: number): Prom
   for (const sql of [
     "DELETE FROM document_request_intake WHERE created_at < datetime(?, 'unixepoch')",
     'DELETE FROM document_notice WHERE created_at < ?',
+    'DELETE FROM document_applicant_mail WHERE created_at < ?',
   ]) {
     try {
       await d1.prepare(sql).bind(cutoff).run();
     } catch (error) {
-      // migration 0002 の適用前は控えの表が無い。消すものも無い。
+      // migration 0002・0004 の適用前は控えの表が無い。消すものも無い。
       if (!/no such table/i.test(String(error))) console.error('document-request:purge_failed');
     }
   }

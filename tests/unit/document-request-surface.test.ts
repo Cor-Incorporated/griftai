@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { acceptDocumentRequest } from '../../src/lib/document-request/intake';
 import { resetDocumentRequestIntakeForTests } from '../helpers/documentRequestSqlite';
 
-// 受付の経路の形を静的に検査する。外へ送るのは notice.ts だけで、宛先は送り役の binding と Resend の 2 つ。
+// 受付の経路の形を静的に検査する。外へ送るファイルと宛先は、下の DESTINATIONS だけ。
 // 以前の案（#188）の通知 URL・シークレット・cron の名前は、どこにも現れない。
 // 検査は固定のファイル名でなく、src/lib/document-request・functions・
 // migrations/document-request の全体を走査する（あとから足したファイルも漏らさない）。
@@ -15,6 +15,14 @@ const NOTIFY_NAMES = [
   'DOCUMENT_REQUEST_CRON_SECRET',
   'DOCUMENT_REQUEST_NOTIFY_RELAY',
 ] as const;
+
+/** 外へ送るファイルと、その中に書いてよい URL。 */
+const DESTINATIONS: Record<string, string[]> = {
+  '/notice.ts': ['https://api.resend.com/emails', 'https://cor-notice-slack-relay.internal/notify'],
+  // 自動返信は notice.ts の宛先（Resend）を使う。ここの URL は本文のリンクの先頭
+  '/applicant-mail.ts': ['https://griftai.org'],
+  '/turnstile.ts': ['https://challenges.cloudflare.com/turnstile/v0/siteverify'],
+};
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -52,15 +60,13 @@ describe('資料請求: 受付の経路の形', () => {
     }
   });
 
-  it('外へ送るのは notice.ts だけで、宛先は送り役と Resend に限る', () => {
+  it('外へ送るのは決めたファイルだけで、宛先は送り役・Resend・Turnstile に限る', () => {
     for (const path of INTAKE_TREES) {
       const source = readCandidate(path);
       const urls = source.match(/https?:\/\/[^\s'"`)]+/g) ?? [];
-      if (path.endsWith('/notice.ts')) {
-        expect([...new Set(urls)].sort()).toEqual([
-          'https://api.resend.com/emails',
-          'https://cor-notice-slack-relay.internal/notify',
-        ]);
+      const allowed = Object.entries(DESTINATIONS).find(([name]) => path.endsWith(name))?.[1];
+      if (allowed) {
+        expect([...new Set(urls)].sort(), path).toEqual(allowed);
       } else {
         expect(source.includes('fetch('), `${path} に fetch( がある`).toBe(false);
         expect(urls, path).toEqual([]);

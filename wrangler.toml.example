@@ -23,7 +23,8 @@ service = "cor-notice-slack-relay"
 # シークレット（値はここに書かない）
 #   SLACK_RELAY_SECRET  送り役と同じ値（openssl rand -base64 48 で作る）
 #   DOCUMENT_LINK_SECRET 資料の期限つきリンクの署名（openssl rand -base64 48）。無い間は受付だけをし、リンクは渡さない
-#   RESEND_API_KEY      通知メールの送信
+#   RESEND_API_KEY      通知メールと自動返信の送信
+#   TURNSTILE_SECRET    ボットの確認の検証（cor-jp.com と同じウィジェット）。無い間は受付だけをし、自動返信は送らない
 #   PII_ENCRYPTION_KEY  保存する内容の暗号化。なくすと、それまでの受付を読めなくなる
 # 変数
 #   NOTICE_TO_EMAILS    通知メールの宛先（カンマ区切り）

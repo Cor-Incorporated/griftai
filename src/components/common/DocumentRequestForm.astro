@@ -3,6 +3,9 @@ import {
   DOCUMENT_REQUEST_ENTRY_PATHS,
   DOCUMENT_REQUEST_ENTRY_PREFIXES,
   DOCUMENT_REQUEST_ID,
+  TURNSTILE_ACTION,
+  TURNSTILE_HOST,
+  TURNSTILE_SITE_KEY,
 } from '@/config/document-request';
 import { getLocalizedUrl } from '@/i18n';
 import { documentRequestCopy, type DocumentRequestLocale } from '@/config/document-request-copy';
@@ -61,6 +64,10 @@ const sectionLead =
     data-msg-error-consent={copy.msgErrorConsent}
     data-msg-error-invalid={copy.msgErrorInvalid}
     data-msg-error-delivery={copy.msgErrorDelivery}
+    data-msg-mail={copy.msgMail}
+    data-turnstile-key={TURNSTILE_SITE_KEY}
+    data-turnstile-host={TURNSTILE_HOST}
+    data-turnstile-action={TURNSTILE_ACTION}
   >
     <input type="hidden" name="locale" value={locale} />
     <input type="hidden" name="documentId" value={DOCUMENT_REQUEST_ID} />
@@ -134,11 +141,13 @@ const sectionLead =
         class="mt-1 h-5 w-5"
       />
       <span>
-        {copy.consentBefore}
-        <a href={privacyHref} class="underline text-primary">{copy.consentLink}</a>
-        {copy.consentAfter}
+        {copy.consentBefore}<a href={privacyHref} class="underline text-primary"
+          >{copy.consentLink}</a
+        >{copy.consentAfter}
       </span>
     </label>
+    {/* ボットの確認（Turnstile）。ふだんは何も出ず、確認が要るときだけ現れる */}
+    <div data-bot-check></div>
     <button type="submit" class="cta-primary w-full sm:w-auto">{copy.submit}</button>
     <div
       id="grift-document-request-result"
@@ -236,6 +245,79 @@ const sectionLead =
     if (typeof fetch !== 'function') return;
     var result = document.getElementById('grift-document-request-result');
     var sentReceipts = Object.create(null);
+    // ボットの確認。通った請求にだけ、受付 API が 7 日間使えるリンクをメールで送る。
+    // 確認できなくても（読み込めない、時間がかかる、押されない）、そのまま送信して資料は渡す。
+    var bot = { started: false, done: false, token: '', widget: null, waiting: null };
+    function botResult(token) {
+      bot.token = token;
+      bot.done = true;
+      if (bot.waiting) bot.waiting();
+    }
+    function renderBotCheck() {
+      try {
+        bot.widget = window.turnstile.render(form.querySelector('[data-bot-check]'), {
+          sitekey: form.dataset.turnstileKey,
+          action: form.dataset.turnstileAction,
+          language: document.documentElement.lang || 'auto',
+          appearance: 'interaction-only',
+          size: 'flexible',
+          callback: botResult,
+          'expired-callback': function () {
+            bot.token = '';
+          },
+          'before-interactive-callback': function () {
+            botResult('');
+          },
+          'error-callback': function () {
+            botResult('');
+            return true;
+          },
+        });
+      } catch {
+        botResult('');
+      }
+    }
+    function startBotCheck() {
+      if (bot.started) return;
+      bot.started = true;
+      // 公開キーは本番のホストだけで使える。
+      if (window.location.hostname !== form.dataset.turnstileHost) return botResult('');
+      if (window.turnstile) return renderBotCheck();
+      var script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = renderBotCheck;
+      script.onerror = function () {
+        botResult('');
+      };
+      document.head.appendChild(script);
+    }
+    function readBotToken() {
+      startBotCheck();
+      return new Promise(function (resolve) {
+        function finish() {
+          clearTimeout(timer);
+          bot.waiting = null;
+          resolve(bot.token);
+        }
+        var timer = setTimeout(finish, 5000);
+        if (bot.done) finish();
+        else bot.waiting = finish;
+      });
+    }
+    function resetBotCheck() {
+      // 1 つのトークンは 1 回しか使えない。
+      if (bot.widget === null || bot.widget === undefined) return;
+      bot.token = '';
+      bot.done = false;
+      try {
+        window.turnstile.reset(bot.widget);
+      } catch {
+        botResult('');
+      }
+    }
+    // 読むだけの人には読み込ませない。入力を始めたときに用意する。
+    form.addEventListener('focusin', startBotCheck);
     // 応答の期限つきの URL だけを開く。別の場所の URL は使わない
     function downloadUrl(data) {
       var url = typeof data.downloadUrl === 'string' ? data.downloadUrl : '';
@@ -302,11 +384,15 @@ const sectionLead =
         });
       }
       markInvalid('');
-      fetch(form.action, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify(body),
-      })
+      readBotToken()
+        .then(function (token) {
+          if (token) body.turnstileToken = token;
+          return fetch(form.action, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify(body),
+          });
+        })
         .then(function (response) {
           return response
             .json()
@@ -336,7 +422,8 @@ const sectionLead =
                 }
                 var lead =
                   data.duplicate === true ? form.dataset.msgDuplicate : form.dataset.msgSuccess;
-                show((lead || '') + ' ' + data.receiptId, false);
+                var mailed = data.mail === true ? ' ' + (form.dataset.msgMail || '') : '';
+                show((lead || '') + ' ' + data.receiptId + mailed, false);
                 return;
               }
               if (response.status === 200 && data && data.ok === true && !data.receiptId) return;
@@ -357,6 +444,7 @@ const sectionLead =
           show(form.dataset.msgUncertain || '', true);
         })
         .then(function () {
+          resetBotCheck();
           if (button) button.disabled = false;
         });
     });

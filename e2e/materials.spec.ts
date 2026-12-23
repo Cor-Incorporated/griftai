@@ -130,3 +130,83 @@ for (const { home, path, locale } of pages) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+// 自動返信のメールは、ボットの確認を通った請求にだけ送る。Cloudflare の script は代わりのものを返す
+test.describe('ボットの確認', () => {
+  const widget = (behaviour: string): string => `window.turnstile = {
+    render(element, options) { this.options = options; window.__action = options.action; window.__count = 0; ${behaviour}; return 'w'; },
+    reset() { const { options } = this; ${behaviour}; },
+  };`;
+  const passes = 'setTimeout(() => options.callback("token-" + (++window.__count)), 20)';
+  const cases = [
+    {
+      name: '通ったときは、送るたびに新しいトークンを付ける',
+      script: widget(passes),
+      tokens: ['token-1', 'token-2'],
+    },
+    {
+      name: '押す確認が出たままでも、待たせずに送る',
+      script: widget('options["before-interactive-callback"]()'),
+      tokens: [undefined, undefined],
+    },
+    { name: '読み込めないときも送る', script: null, tokens: [undefined, undefined] },
+  ];
+  for (const { name, script, tokens } of cases) {
+    test(name, async ({ page }) => {
+      const bodies: Record<string, unknown>[] = [];
+      let scripts = 0;
+      await page.route('https://challenges.cloudflare.com/**', (route) => {
+        scripts += 1;
+        return script === null
+          ? route.abort()
+          : route.fulfill({ contentType: 'text/javascript', body: script });
+      });
+      await page.route('**/api/contact/document-request', (route) => {
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        bodies.push(body);
+        return route.fulfill({
+          json: {
+            ok: true,
+            status: 'stored',
+            receiptId: 'GRT-TEST-1',
+            delivered: false,
+            duplicate: false,
+            downloadUrl: '/api/contact/document?t=v1.x',
+            mail: Boolean(body.turnstileToken),
+          },
+        });
+      });
+      await page.route('**/api/contact/document?t=*', (route) =>
+        route.fulfill({
+          contentType: 'application/pdf',
+          body: '%PDF-1.4',
+          headers: { 'content-disposition': 'attachment; filename="test.pdf"' },
+        })
+      );
+      await page.goto('/en/materials/');
+      const form = page.locator('[data-document-request]');
+      await form.evaluate((node: HTMLFormElement) => {
+        node.dataset.turnstileHost = window.location.hostname;
+      });
+      expect(scripts).toBe(0);
+      await fill(page);
+      const button = form.locator('button[type="submit"]');
+      for (let count = 0; count < 2; count++) {
+        await Promise.all([page.waitForEvent('download'), button.click()]);
+        await expect(button).toBeEnabled();
+      }
+      expect(bodies.map((body) => body.turnstileToken)).toEqual(tokens);
+      const notice = 'We will also email you a link that works for 7 days.';
+      const result = page.locator('#grift-document-request-result');
+      if (tokens[0]) {
+        await expect(result).toContainText(notice);
+        expect(
+          await page.evaluate(() => (window as unknown as { __action: string }).__action)
+        ).toBe('document-request');
+      } else {
+        await expect(result).not.toContainText(notice);
+      }
+      expect(scripts).toBe(1);
+    });
+  }
+});

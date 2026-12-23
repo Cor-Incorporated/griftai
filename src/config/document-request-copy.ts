@@ -10,7 +10,8 @@ export const DOCUMENT_REQUEST_COPY = {
     company: '会社名（任意）',
     consentBefore: '',
     consentLink: 'プライバシーポリシー',
-    consentAfter: 'に同意のうえ、資料の提供を受けます。',
+    consentAfter:
+      'に同意し、資料のリンクをメールで受け取ることと、資料に関するご連絡を受けることに同意します。',
     msgSuccess: '受け付けました。受付ID:',
     msgDuplicate: 'すでに受け付け済みです。受付ID:',
     msgUncertain: '送信できませんでした。時間をおいて再度お試しください。',
@@ -24,6 +25,9 @@ export const DOCUMENT_REQUEST_COPY = {
     msgUnavailable: '資料を表示できませんでした。時間をおいて再度お試しください。',
     downloadAgain: '資料をダウンロード（PDF）',
     backToMaterials: '資料のページを開く',
+    msgMail: '7日間使えるリンクを、ご入力のメールアドレスにもお送りします。',
+    confirmLead: '下のボタンを押すと、PDFをダウンロードします。',
+    confirmButton: '資料をダウンロードする',
   },
   en: {
     formTitle: 'Download the deck',
@@ -33,7 +37,8 @@ export const DOCUMENT_REQUEST_COPY = {
     company: 'Company (optional)',
     consentBefore: 'I agree to the ',
     consentLink: 'Privacy Policy',
-    consentAfter: ' and to receive this document.',
+    consentAfter:
+      ', to receive the document link by email, and to be contacted about this document.',
     msgSuccess: 'Received. Reference:',
     msgDuplicate: 'Already received. Reference:',
     msgUncertain: 'Could not submit. Please try again later.',
@@ -47,6 +52,9 @@ export const DOCUMENT_REQUEST_COPY = {
     msgUnavailable: 'We could not load the PDF. Please try again later.',
     downloadAgain: 'Download the PDF',
     backToMaterials: 'Open the product guide page',
+    msgMail: 'We will also email you a link that works for 7 days.',
+    confirmLead: 'Press the button below to download the PDF.',
+    confirmButton: 'Download the PDF',
   },
 } as const satisfies Record<DocumentRequestLocale, Record<string, string>>;
 

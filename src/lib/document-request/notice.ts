@@ -37,7 +37,7 @@ export const RETRY_DELAYS_SECONDS = [15 * 60, 30 * 60, 60 * 60, 3 * 60 * 60] as 
 const MAX_ATTEMPTS = RETRY_DELAYS_SECONDS.length + 1;
 /** binding の宛先。公開の URL は使わない。 */
 const RELAY_URL = 'https://cor-notice-slack-relay.internal/notify';
-const RESEND_URL = 'https://api.resend.com/emails';
+export const RESEND_URL = 'https://api.resend.com/emails';
 const RELAY_TIMEOUT_MS = 15_000;
 const EMAIL_TIMEOUT_MS = 10_000;
 const RETRY_BATCH = 10;
@@ -46,7 +46,7 @@ const MIN_SECRET_LENGTH = 32;
 
 type Outcome = { ok: true } | { ok: false; error: string; retryAfterSeconds?: number };
 
-function addresses(raw: string | undefined): string[] {
+export function addresses(raw: string | undefined): string[] {
   return (raw ?? '')
     .split(',')
     .map((address) => address.trim())
@@ -124,6 +124,7 @@ function emailText({ receiptId, submission, requestedAt }: NoticeSubject): strin
   return [
     'griftai.org で資料の請求を受け付けました。',
     '請求した方の画面では、PDF のダウンロードが始まっています。',
+    'ボットの確認を通った請求には、7日間使えるリンクも自動のメールで送ります。',
     'このメールに返信すると、請求した方へ届きます。',
     '',
     `受付番号: ${receiptId}`,

@@ -12,16 +12,21 @@ import {
   type DocumentRequestPayload,
 } from '../../../src/lib/document-request/intake';
 import {
-  createDocumentDownloadUrl,
-  type DocumentLinkEnv,
-} from '../../../src/lib/document-request/link';
-import { notifyNewRequest, type NoticeEnv } from '../../../src/lib/document-request/notice';
+  queueApplicantMail,
+  type ApplicantMailEnv,
+} from '../../../src/lib/document-request/applicant-mail';
+import { createDocumentDownloadUrl } from '../../../src/lib/document-request/link';
+import { notifyNewRequest } from '../../../src/lib/document-request/notice';
+import { passedBotCheck } from '../../../src/lib/document-request/turnstile';
 import { messagePage } from '../../../src/lib/document-request/page';
 import { documentRequestCopy } from '../../../src/config/document-request-copy';
 
 export async function onRequestPost(context: {
   request: Request;
-  env: NoticeEnv & DocumentLinkEnv;
+  env: ApplicantMailEnv & {
+    /** ボットの確認の検証用。未設定なら、受付はするが自動返信は送らない。 */
+    TURNSTILE_SECRET?: string;
+  };
   waitUntil?: (promise: Promise<unknown>) => void;
 }): Promise<Response> {
   const { request, env } = context;
@@ -56,6 +61,7 @@ export async function onRequestPost(context: {
   }
 
   const { accepted, ...body } = result;
+  let mail = false;
   if (accepted) {
     const requestedAt = Math.floor(now / 1000);
     await notifyNewRequest(
@@ -63,6 +69,13 @@ export async function onRequestPost(context: {
       { receiptId: body.receiptId, submission: accepted, requestedAt },
       waitUntil
     );
+    if (await passedBotCheck(env.TURNSTILE_SECRET, payload.turnstileToken, request)) {
+      mail = await queueApplicantMail(
+        env,
+        { receiptId: body.receiptId, email: accepted.email, locale, requestedAt },
+        waitUntil
+      );
+    }
     const purge = purgeExpired(env.DOCUMENT_REQUEST_DB, requestedAt);
     if (waitUntil) waitUntil(purge);
     else await purge;
@@ -73,7 +86,7 @@ export async function onRequestPost(context: {
     : null;
   if (body.receiptId && !downloadUrl) console.error('document-request:link_unavailable');
   const status = result.duplicate ? 202 : 200;
-  if (!isForm) return Response.json({ ...body, downloadUrl }, { status });
+  if (!isForm) return Response.json({ ...body, downloadUrl, mail }, { status });
   const lead = body.receiptId && !downloadUrl ? copy.msgErrorDelivery : copy.msgSuccess;
   return messagePage({
     locale,

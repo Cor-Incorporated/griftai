@@ -11,7 +11,16 @@ export type ProductGuideSlug = (typeof PRODUCT_GUIDE_SLUGS)[keyof typeof PRODUCT
 /** 受付のあとに、期限つきの鍵（?t=）を付けて開く URL。 */
 export const DOCUMENT_DOWNLOAD_PATH = '/api/contact/document';
 
-export const DOCUMENT_REQUEST_CONSENT_VERSION = 'document-request-1';
+/** 2: 資料のリンクをメールで受け取ることと、資料に関する連絡を受けることへの同意を足した（2026-12）。 */
+export const DOCUMENT_REQUEST_CONSENT_VERSION = 'document-request-2';
+
+/**
+ * ボットの確認（Cloudflare Turnstile）。通った請求にだけ、自動返信のメールを送る。
+ * 公開キーは cor-jp.com と同じウィジェットのもので、秘密ではない。登録したホストでだけ動く。
+ */
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAG9jFa779N5lZQw5';
+export const TURNSTILE_HOST = 'griftai.org';
+export const TURNSTILE_ACTION = 'document-request';
 
 /** 配布 PDF の版はサイト設定側のメタと別管理。未確定のときは空。 */
 export const DOCUMENT_REQUEST_VERSION = '';

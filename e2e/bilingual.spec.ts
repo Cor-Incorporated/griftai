@@ -73,7 +73,7 @@ test('英語の無いページは hreflang を出さず、切り替えは英語�
 
 // 言語を切り替えて来た人にも送信の処理が付くこと（ClientRouter は同じ中身の script を実行し直さない）
 for (const entry of ['直接開いて', '日本語から切り替えて'] as const) {
-  test(`英語の資料請求フォーム: ${entry}送ると、英語の PDF とポリシーで英語の請求になる`, async ({
+  test(`英語の資料請求フォーム: ${entry}送ると、英語のポリシーで英語の請求になる`, async ({
     page,
   }) => {
     let body: Record<string, unknown> = {};
@@ -81,10 +81,16 @@ for (const entry of ['直接開いて', '日本語から切り替えて'] as con
       body = route.request().postDataJSON();
       await route.fulfill({
         status: 202,
-        json: { ok: true, status: 'stored', delivered: false, receiptId: 'TEST-1' },
+        json: {
+          ok: true,
+          status: 'stored',
+          delivered: false,
+          receiptId: 'TEST-1',
+          downloadUrl: '/api/contact/document?t=test',
+        },
       });
     });
-    await page.route('**/downloads/*.pdf', (route) => route.fulfill({ status: 204 }));
+    await page.route('**/api/contact/document?t=*', (route) => route.fulfill({ status: 204 }));
     if (entry === '直接開いて') {
       await page.goto('/en/contact/');
     } else {
@@ -93,7 +99,6 @@ for (const entry of ['直接開いて', '日本語から切り替えて'] as con
       await expect(page).toHaveURL(/\/en\/contact\/$/);
     }
     const form = page.locator('[data-document-request]');
-    await expect(form).toHaveAttribute('data-pdf-href', '/downloads/grift-product-guide-en.pdf');
     await expect(form.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
       'href',
       '/en/privacy/'

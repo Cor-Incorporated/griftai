@@ -741,7 +741,7 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
   const deckHref = '/downloads/grift-cli-overview.pdf';
 
   test('the deck PDF is not a static asset anymore (Pages redirects it)', async ({ request }) => {
-    // 2026-12-14 から資料 PDF は dist に同梱せず、_redirects（302）で cor-jp.com の公開 PDF へ転送する。
+    // 資料の PDF は公開の場所に置かず、前の URL は _redirects（302）で資料請求のページへ転送する。
     // astro preview は _redirects を処理しないため、ここでは「静的ファイルが無いこと」だけを確かめ、
     // 転送ルール自体は tests/unit/redirects.test.ts が検査する。
     const response = await request.get(deckHref);
@@ -757,18 +757,17 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
     await expect(target).toHaveCount(1);
     await expect(page.locator('#document-request')).toHaveCount(1);
     await expect(target.locator('form[action="/api/contact/document-request"]')).toHaveCount(1);
-    // 明示的な直リンク（受付なし・旧 URL）は最後まで残す
-    await expect(
-      page.locator(`#cta [data-testid="document-download"] a[href="${deckHref}"]`)
-    ).toHaveCount(1);
+    // フォームを通さずに PDF を開くリンクは置かない
+    await expect(page.locator('a[href*=".pdf"]')).toHaveCount(0);
   });
 
   test('pricing, faq, contact and the TEP page end with the deck download', async ({ page }) => {
     for (const path of ['/pricing/', '/faq/', '/contact/', '/tep/']) {
       await page.goto(path);
       await expect(
-        page.locator(`[data-testid="document-download"] a[href="${deckHref}"]`)
+        page.locator('[data-testid="document-download"] form[data-document-request]')
       ).toHaveCount(1);
+      await expect(page.locator('a[href*=".pdf"]')).toHaveCount(0);
     }
   });
 
@@ -795,7 +794,7 @@ test.describe('Article author, key points and the downloadable deck (2026-10)', 
     await page.goto('/column/story-java-5-years/');
     await expect(page.getByTestId('article-author')).toContainText('寺田 康佑');
     await expect(
-      page.locator(`[data-testid="document-download"] a[href="${deckHref}"]`)
+      page.locator('[data-testid="document-download"] form[data-document-request]')
     ).toHaveCount(1);
   });
 
@@ -1058,18 +1057,17 @@ test.describe('Analytics: tags only on the production host, events for CTAs and 
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 
-  test('clicks on the hero CTA and the deck are pushed as events', async ({ page }) => {
+  test('clicks on the hero CTA are pushed as events, and the deck button is not a download', async ({
+    page,
+  }) => {
     await page.goto('/');
     // 外部の問い合わせ画面を開かず、ダウンロードもしない（記録だけを確かめる）
     await page.evaluate(() => {
       document.addEventListener('click', (event) => event.preventDefault());
     });
     await page.locator('#hero a[href*="intent=grift-team-beta"]').click();
-    // ヒーローの資料ボタンは資料請求のページへの案内なので、
-    // deck_download は最後の明示的な直リンク（受付なし・#cta 内）で数える
-    await page
-      .locator('#cta [data-testid="document-download"] a[data-legacy-document-pdf]')
-      .click();
+    // ヒーローの資料ボタンは資料請求のページへの案内なので、取得には数えない
+    await page.locator('#hero a[href="/materials/"]').click();
 
     const events = await page.evaluate(() =>
       (window.dataLayer as unknown[])
@@ -1085,18 +1083,7 @@ test.describe('Analytics: tags only on the production host, events for CTAs and 
         cta_method: 'chat',
       }),
     ]);
-    expect(events).toContainEqual([
-      'event',
-      'deck_download',
-      expect.objectContaining({ file_name: 'grift-cli-overview.pdf', placement: 'cta' }),
-    ]);
-    const heroDeckEvents = events.filter(
-      (event) =>
-        Array.isArray(event) &&
-        event[1] === 'deck_download' &&
-        (event[2] as { placement?: string })?.placement === 'hero'
-    );
-    expect(heroDeckEvents, 'ヒーローから PDF へ直行するボタンはもうない').toEqual([]);
+    expect(events.map((event) => event[1])).not.toContain('document_download');
   });
 });
 
@@ -2061,7 +2048,7 @@ test.describe('トップのクリック領域', () => {
 });
 
 // 料金ページを 320px・文字200%にしたとき、カードの中で欠けていた4行と、
-// 固定ヘッダーの下に隠れていた相談リンク。15行は、そのページで押すリンクの行き先。
+// 固定ヘッダーの下に隠れていた相談リンク。14行は、そのページで押すリンクの行き先。
 const PRICING_LINES_AT_200 = [
   `${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます`,
   '候補者の同意と共有の手順を含めて設計します',
@@ -2083,10 +2070,6 @@ const PRICING_TAP_TARGETS: Array<{
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 0, href: GITHUB_CLI },
   { name: 'テスト導入（PoC）', exact: true, href: /source=grift-pricing/ },
   { name: 'テスト導入を相談する', exact: true, nth: 0, href: /source=grift-pricing/ },
-  {
-    name: /Grift CLI 紹介資料を直接ダウンロード/,
-    href: '/downloads/grift-cli-overview.pdf',
-  },
   { name: 'テスト導入を相談する', exact: true, nth: 1, href: /source=grift-pricing/ },
   { name: 'GitHubでGrift CLIを見る', exact: true, nth: 1, href: GITHUB_CLI },
   { name: 'よくある質問を見る', exact: true, href: '/faq/' },
@@ -2101,7 +2084,7 @@ const PRICING_TAP_TARGETS: Array<{
   { name: 'Cor. のサイトへ', menu: true, href: 'https://cor-jp.com/' },
 ];
 
-test('pricing page keeps four lines and fifteen tap targets at 320px and 200% text', async ({
+test('pricing page keeps four lines and fourteen tap targets at 320px and 200% text', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
@@ -2166,7 +2149,7 @@ test('pricing page keeps four lines and fifteen tap targets at 320px and 200% te
     await expect(page.locator('#mobile-menu-panel')).toBeVisible();
   };
 
-  expect(PRICING_TAP_TARGETS).toHaveLength(15);
+  expect(PRICING_TAP_TARGETS).toHaveLength(14);
   for (const target of PRICING_TAP_TARGETS) {
     if (target.menu) await openMenu();
     const scope = target.menu ? page.locator('#mobile-menu-panel') : page.locator('main, footer');
@@ -2500,12 +2483,11 @@ test.describe('資料請求: サイト内を移動してから送る', () => {
             receiptId: 'GRT-TEST-1',
             delivered: false,
             duplicate: false,
+            downloadUrl: '/api/contact/document?t=test',
           },
         });
       });
-      await page.route('**/downloads/*.pdf', (route) =>
-        route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4' })
-      );
+      await page.route('**/api/contact/document?t=*', (route) => route.fulfill({ status: 204 }));
 
       await page.goto(from);
       // 再読み込みでなく ClientRouter の遷移であることを、window に残した印で確かめる

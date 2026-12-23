@@ -2,11 +2,12 @@
  * 数えるクリック（問い合わせへの CTA と、資料のダウンロード）を GA4 と Clarity のイベントにする。
  * BaseLayout.astro の document へのクリックのリスナーから呼ぶ。
  *
- * 資料は 3 つに分けて数える。
+ * 資料は 2 つに分けて数える。
  * - generate_lead: 請求の完了。受付ごとに 1 回（DocumentRequestForm.astro が送る）
  * - document_download: 請求のあとに始まる PDF の取得
- * - deck_download: フォームを通さない直接のダウンロード
  */
+
+import { DOCUMENT_DOWNLOAD_PATH } from '@/config/document-request';
 
 export type CtaMethod = 'chat' | 'tel' | 'mail';
 
@@ -14,10 +15,6 @@ export type TrackedClick =
   | {
       name: 'cta_click';
       params: { cta_method: CtaMethod; cta_source: string; cta_intent: string; link_url: string };
-    }
-  | {
-      name: 'deck_download';
-      params: { file_name: string; placement: string; link_url: string };
     }
   | {
       name: 'document_download';
@@ -33,11 +30,9 @@ export interface ClickContext {
   siteOrigin: string;
   /** Cor.株式会社のサイトのオリジン（getCorBaseUrl()） */
   corOrigin: string;
-  /** 資料請求の受付のあとに始めた取得なら、資料の種別。直接のダウンロードには無い */
+  /** 資料請求の受付のあとに始めた取得なら、資料の種別 */
   requestedDocument?: string;
 }
-
-const DOWNLOAD_PATH = /^\/downloads\/[^/]+\.pdf$/i;
 
 const parseUrl = (value: string): URL | null => {
   try {
@@ -75,21 +70,13 @@ export function describeTrackedClick(context: ClickContext): TrackedClick | null
     );
   }
 
-  if (url.origin === parseUrl(context.siteOrigin)?.origin && DOWNLOAD_PATH.test(url.pathname)) {
-    if (context.requestedDocument) {
-      return {
-        name: 'document_download',
-        params: { document_slug: context.requestedDocument },
-      };
-    }
-    return {
-      name: 'deck_download',
-      params: {
-        file_name: url.pathname.split('/').pop() ?? '',
-        placement: context.placement,
-        link_url: url.href,
-      },
-    };
+  // 期限つきの鍵は送らない。資料の種別だけを残す
+  if (
+    context.requestedDocument &&
+    url.origin === parseUrl(context.siteOrigin)?.origin &&
+    url.pathname === DOCUMENT_DOWNLOAD_PATH
+  ) {
+    return { name: 'document_download', params: { document_slug: context.requestedDocument } };
   }
 
   return null;

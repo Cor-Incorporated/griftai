@@ -7,10 +7,9 @@
 
 - 公開導線: 各ページの DocumentDownload → DocumentRequestForm（`#document-request`）→
   `POST /api/contact/document-request` → D1（`document_request_intake`）→
-  送信後にその場で PDF の取得を開始（`/downloads/grift-cli-overview.pdf`）。
-- ヒーローの資料CTAはフォームへの案内。旧の直接 PDF URL は DocumentDownload 内の
-  `data-legacy-document-pdf` のリンク（受付なし）と `public/_redirects` の 302 で維持する。
-  PDF 本体は 2026-12-23 に 13 ページ・7,233,547 byte の版へ差し替えた（URL は同じ）。
+  送信後に、応答の期限つきの URL（`/api/contact/document?t=…`）からその場で PDF の取得を開始（下の「資料の渡し方」）。
+- ヒーローの資料CTAはフォームへの案内。フォームを通さずに PDF を開くリンクは置かない。
+  これまでの PDF の URL は、`public/_redirects` の 302 で `/materials/`（英語は `/en/materials/`）へ送る。
 - 同じ申込（フォームトークンと内容の SHA-256）を再送すると、同じ受付IDを 202 で返す
   （`idempotency_key` 主キー。重複行は作らない）。
 - 受付の入力欄は 44px 以上。結果は `role="status"` で読み上げ、フラグメント移動時に
@@ -19,6 +18,27 @@
   （`DOCUMENT_REQUEST_ENTRY_PATHS` / `DOCUMENT_REQUEST_ENTRY_PREFIXES`）。
   受付 API も同じ許可列表を検査し、一致しない `pagePath` は空として記録する
   （クライアントだけの約束にしない）。
+
+## 資料の渡し方
+
+PDF は非公開の R2（バケット `cor-documents`、キー `documents/<slug>/current.pdf`）に置く。
+slug は `grift-product-guide-ja` と `grift-product-guide-en`。投資家向けの資料は置かない。
+
+- 受付のあとに、受付番号・資料・期限へ署名した鍵つきの URL を返す。1 時間、1 件の受付で 10 回まで使える。
+  氏名とメールアドレスは URL に入れない。
+- 期限か回数を過ぎた、または受付の行が無いときは 410、鍵が違うときは 404 で、もう一度の入力へ案内する。
+- R2 の binding か `DOCUMENT_LINK_SECRET` が無いときも、受付は残す。画面には、資料を表示できなかったことと受付番号を出す。
+- 最初に取得した時刻と回数を `document_request_intake` に残す（`0003_download.sql`）。
+- JavaScript を使わない送信には、結果と資料のリンクをページで返す。
+- 資料を差し替えるときは、R2 の同じキーに上書きし、`src/config/documents.ts` の実測値を直す。
+
+公開の前に、次を済ませる。設定は次の配備から効く。
+
+1. R2 に PDF を 2 本置く。公開の URL（r2.dev・独自ドメイン）は付けない。
+2. `migrations/document-request/0003_download.sql` を本番の D1 に当てる。先に当てても、今の受付には影響しない。
+3. Pages の設定（Production）に、R2 の binding `DOCUMENTS` とシークレット `DOCUMENT_LINK_SECRET`（`openssl rand -base64 48`）を入れる。
+4. このサイトを公開し、フォームから PDF を受け取れることを確かめてから、cor-jp.com の `/assets/` の PDF を外す（corsweb2024）。
+   先に外すと、公開前のこのサイトから PDF を渡せなくなる。戻すときは逆の順にする。
 
 ## 社内への通知
 

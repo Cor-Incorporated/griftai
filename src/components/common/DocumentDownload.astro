@@ -3,7 +3,7 @@
  * DocumentDownload — Grift CLI の紹介資料（PDF）の案内。
  *
  * 通常導線はフォーム受付後にその場で PDF 取得を開始する（F 取得契約）。
- * 既存 URL `/downloads/grift-cli-overview.pdf` の直リンクは互換用に残し、フォーム・通知の対象外。
+ * PDF を直接開くリンクは置かない（受付のあとに、期限つきのリンクで渡す）。
  */
 import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
 import { commonCopy } from '@/i18n/copy';
@@ -33,7 +33,6 @@ const {
   headingLevel = 'h2',
 } = Astro.props;
 const Heading = headingLevel;
-const fileName = deck.href.split('/').pop();
 const sectionLabel = documentDownloadSectionLabel(locale);
 ---
 
@@ -63,7 +62,7 @@ const sectionLabel = documentDownloadSectionLabel(locale);
     }
   </ul>
 
-  <DocumentRequestForm embedded locale={locale} pdfHref={deck.href} />
+  <DocumentRequestForm embedded locale={locale} />
 
   <div
     class="mt-6 flex flex-col gap-3 border-t border-primary/20 pt-6 sm:flex-row sm:items-center sm:flex-wrap"
@@ -71,18 +70,8 @@ const sectionLabel = documentDownloadSectionLabel(locale);
     <a href={getLocalizedUrl('/#product-demo', locale)} class="cta-secondary w-full sm:w-auto">
       {t.deckSample}
     </a>
-    <a
-      href={deck.href}
-      download={fileName}
-      class="cta-secondary w-full sm:w-auto"
-      data-legacy-document-pdf
-      aria-describedby="deck-version"
-    >
-      {t.deckDirect(deck.title, deck.format, deck.pages, deck.sizeLabel)}
-    </a>
   </div>
-  <p id="deck-version" class="sr-only">
+  <p id="deck-version" class="mt-3 text-xs leading-6 text-text-muted">
     {t.deckVersion(deck.preparedOn, deck.pages, deck.sizeLabel, deck.note)}
   </p>
-  <p class="mt-3 text-xs leading-6 text-text-muted">{deck.note}</p>
 </section>

@@ -37,15 +37,43 @@ export function isRateLimited(request: Request, now: number): boolean {
   return false;
 }
 
+/** 大きすぎる本文は読まずに null を返す。 */
+async function readLimitedText(request: Request): Promise<string | null> {
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return null;
+  const text = await request.text();
+  return new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES ? null : text;
+}
+
 /** JSON のオブジェクトだけを返す。大きすぎる・読めない・オブジェクトでない本文は null。 */
 export async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return null;
   try {
-    const text = await request.text();
-    if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) return null;
+    const text = await readLimitedText(request);
+    if (text === null) return null;
     const value: unknown = JSON.parse(text);
     if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
     return value as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/** JavaScript を使わない、フォームのそのままの送信か。 */
+export function isFormPost(request: Request): boolean {
+  const type = request.headers.get('content-type') ?? '';
+  return type.toLowerCase().startsWith('application/x-www-form-urlencoded');
+}
+
+/**
+ * フォームのそのままの送信を読む。formToken は画面の JavaScript が入れるので、無ければここで作る
+ * （同じ人の送り直しは、別の受付になる）。
+ */
+export async function readFormObject(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const text = await readLimitedText(request);
+    if (text === null) return null;
+    const value: Record<string, unknown> = Object.fromEntries(new URLSearchParams(text));
+    if (!value.formToken) value.formToken = crypto.randomUUID().replaceAll('-', '');
+    return value;
   } catch {
     return null;
   }

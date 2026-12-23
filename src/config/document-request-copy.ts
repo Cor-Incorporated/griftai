@@ -18,6 +18,12 @@ export const DOCUMENT_REQUEST_COPY = {
     msgErrorEmail: 'メールアドレスを確認してください。',
     msgErrorConsent: 'プライバシーポリシーへの同意が必要です。',
     msgErrorInvalid: '入力内容を確認してください。',
+    msgErrorDelivery:
+      '受け付けましたが、資料を表示できませんでした。時間をおいて再度お試しください。受付ID:',
+    msgExpired: 'このリンクは使えなくなりました。もう一度ご入力ください。',
+    msgUnavailable: '資料を表示できませんでした。時間をおいて再度お試しください。',
+    downloadAgain: '資料をダウンロード（PDF）',
+    backToMaterials: '資料のページを開く',
   },
   en: {
     formTitle: 'Download the deck',
@@ -35,6 +41,12 @@ export const DOCUMENT_REQUEST_COPY = {
     msgErrorEmail: 'Please check your email address.',
     msgErrorConsent: 'Privacy consent is required.',
     msgErrorInvalid: 'Please check your input.',
+    msgErrorDelivery:
+      'We received your request but could not load the PDF. Please try again later. Reference:',
+    msgExpired: 'This link is no longer valid. Please submit the form again.',
+    msgUnavailable: 'We could not load the PDF. Please try again later.',
+    downloadAgain: 'Download the PDF',
+    backToMaterials: 'Open the product guide page',
   },
 } as const satisfies Record<DocumentRequestLocale, Record<string, string>>;
 

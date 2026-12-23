@@ -2,13 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 // 資料請求のページ（/materials/ と /en/materials/）。日英で同じ動きになることを確かめる。
 const pages = [
-  { home: '/', path: '/materials/', locale: 'ja', deck: '/downloads/grift-cli-overview.pdf' },
-  {
-    home: '/en/',
-    path: '/en/materials/',
-    locale: 'en',
-    deck: '/downloads/grift-product-guide-en.pdf',
-  },
+  { home: '/', path: '/materials/', locale: 'ja' },
+  { home: '/en/', path: '/en/materials/', locale: 'en' },
 ];
 
 const events = (page: Page): Promise<unknown[][]> =>
@@ -26,9 +21,11 @@ const fill = async (page: Page): Promise<void> => {
   await page.locator('#grift-document-request-consent').check();
 };
 
-for (const { home, path, locale, deck } of pages) {
+for (const { home, path, locale } of pages) {
   test(`${path}: トップから移って請求すると、請求と取得を 1 回ずつ数える`, async ({ page }) => {
     const bodies: Record<string, unknown>[] = [];
+    const filename = `grift-product-guide-${locale}.pdf`;
+    const downloadUrl = `/api/contact/document?t=v1.GRT-TEST-1.grift-product-guide-${locale}.1.sig`;
     await page.route('**/api/contact/document-request', async (route) => {
       bodies.push(route.request().postDataJSON());
       await route.fulfill({
@@ -38,18 +35,29 @@ for (const { home, path, locale, deck } of pages) {
           receiptId: 'GRT-TEST-1',
           delivered: false,
           duplicate: bodies.length > 1,
+          downloadUrl,
         },
       });
     });
-    await page.route(`**${deck}`, (route) =>
-      route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4' })
+    await page.route('**/api/contact/document?t=*', (route) =>
+      route.fulfill({
+        contentType: 'application/pdf',
+        body: '%PDF-1.4',
+        headers: { 'content-disposition': `attachment; filename="${filename}"` },
+      })
     );
     await page.goto(home);
     // トップにも同じフォームがある。ClientRouter で移った先でも、送信の処理が付いていること
     await page.locator(`#hero a[href="${path}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
+    const again = page.locator('a[data-document-download]');
+    await expect(again).toBeHidden();
     await fill(page);
-    await page.locator('[data-document-request] button[type="submit"]').click();
+    const [automatic] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('[data-document-request] button[type="submit"]').click(),
+    ]);
+    expect(automatic.suggestedFilename()).toBe(filename);
     const result = page.locator('#grift-document-request-result');
     await expect(result).toContainText('GRT-TEST-1');
     expect(bodies[0]).toMatchObject({ locale, pagePath: path });
@@ -59,9 +67,14 @@ for (const { home, path, locale, deck } of pages) {
     expect(sent.filter((e) => e[1] === 'generate_lead')).toEqual([
       ['event', 'generate_lead', { lead_source: 'document', document_slug: 'grift-cli-overview' }],
     ]);
-    expect(await names(page)).toContain('document_download');
-    expect(await names(page)).not.toContain('deck_download');
-    expect(JSON.stringify(sent)).not.toMatch(/GRT-TEST-1|test@example\.com|テスト/);
+    expect((await names(page)).filter((name) => name === 'document_download')).toHaveLength(1);
+    expect(JSON.stringify(sent)).not.toMatch(
+      /GRT-TEST-1|api\/contact\/document|test@example\.com|テスト/
+    );
+
+    // 自動で始まらなかったときのリンクからも、同じ資料を受け取れる
+    const [manual] = await Promise.all([page.waitForEvent('download'), again.click()]);
+    expect(manual.suggestedFilename()).toBe(filename);
 
     // 同じ受付の送り直しは、請求として数えない
     await page.locator('[data-document-request] button[type="submit"]').click();
@@ -70,11 +83,28 @@ for (const { home, path, locale, deck } of pages) {
     expect((await names(page)).filter((name) => name === 'generate_lead')).toHaveLength(1);
   });
 
-  test(`${path}: 直接のダウンロードは deck_download だけになる`, async ({ page }) => {
+  test(`${path}: 資料を渡せないときは、受付番号とそのことを伝える`, async ({ page }) => {
+    await page.route('**/api/contact/document-request', (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          status: 'stored',
+          receiptId: 'GRT-TEST-1',
+          delivered: false,
+          duplicate: false,
+          downloadUrl: null,
+        },
+      })
+    );
     await page.goto(path);
-    await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()));
-    await page.locator(`a[data-legacy-document-pdf][href="${deck}"]`).click();
-    expect(await names(page)).toEqual(['deck_download']);
+    await expect(page.locator('main a[href*=".pdf"]')).toHaveCount(0);
+    await fill(page);
+    await page.locator('[data-document-request] button[type="submit"]').click();
+    const result = page.locator('#grift-document-request-result');
+    await expect(result).toContainText('GRT-TEST-1');
+    await expect(result).toHaveAttribute('role', 'alert');
+    await expect(page.locator('a[data-document-download]')).toBeHidden();
+    expect(await names(page)).not.toContain('document_download');
   });
 
   test(`${path}: 受付で断られた欄が、読み上げにも伝わる`, async ({ page }) => {

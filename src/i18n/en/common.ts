@@ -34,8 +34,6 @@ export const common: typeof commonJa = {
   deckHeading: 'See what Grift does in the product guide',
   deckSample: 'See a sample output first',
   deckBullet: '•',
-  deckDirect: (title, format, pages, size) =>
-    `Download the ${title} directly (${format}, ${pages} pages, ${size})`,
   deckVersion: (date, pages, size, note) => `Edition: ${date}, ${pages} pages, ${size}. ${note}`,
   emblemAlt: "Fukuoka's 100 Representative Companies 2026-2027 (selected by Made In Local)",
   showcase: {

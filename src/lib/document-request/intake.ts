@@ -3,8 +3,7 @@
  *
  * 受付の検査 → 同じ申込の重複確認 → D1 への保存 → 受付IDの返却まで。外へは送らない。
  * 社内への通知は、新しい受付を保存したあとに notice.ts が行う（この結果の accepted を渡す）。
- * PDF はサーバから送らない。クライアントが受付成功のあと自ら取得を始める
- * （F 取得契約: src/lib/document-request/documentRequestPdfFetch.ts）。
+ * PDF は、受付のあとに API が返す期限つきの URL（link.ts）から、画面が取得する。
  */
 import {
   DOCUMENT_REQUEST_CONSENT_VERSION,

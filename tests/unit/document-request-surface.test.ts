@@ -36,7 +36,6 @@ const UI_AND_CONFIG = [
   'src/components/common/DocumentDownload.astro',
   'src/config/document-request.ts',
   'src/config/document-request-copy.ts',
-  'src/config/document-request-pdf-delivery.ts',
   'src/config/document-download-copy.ts',
   'wrangler.toml.example',
 ] as const;

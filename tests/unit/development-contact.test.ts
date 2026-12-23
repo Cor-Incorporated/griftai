@@ -5,7 +5,7 @@ import DevelopmentColumnNote from '../../src/components/common/DevelopmentColumn
 import DevelopmentContact from '../../src/components/common/DevelopmentContact.astro';
 import DocumentDownload from '../../src/components/common/DocumentDownload.astro';
 import KeyPoints from '../../src/components/common/KeyPoints.astro';
-import { columnArticles, developmentColumns, griftCliDeck, navigation } from '../../src/config';
+import { columnArticles, developmentColumns, navigation } from '../../src/config';
 import { DOCUMENT_REQUEST_ENTRY_PATHS } from '../../src/config/document-request';
 import { describeTrackedClick } from '../../src/lib/analytics-events';
 
@@ -119,19 +119,12 @@ describe('開発コラムと製品相談の行き先', () => {
     expect(contact).toContain("corCta.griftTrial('grift-contact', locale)");
   });
 
-  it('出力見本を先に案内し、PDFの対象日と版をダウンロードリンクに結び付ける', async () => {
+  it('出力見本を先に案内し、PDFの対象日と版を示し、PDFを直接開くリンクは置かない', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(DocumentDownload);
     expect(html).toContain('href="/#product-demo"');
-    expect(html).toContain(`href="${griftCliDeck.href}"`);
-    const demoIdx = html.indexOf('href="/#product-demo"');
-    const legacyIdx = html.indexOf('data-legacy-document-pdf');
-    expect(demoIdx).toBeGreaterThan(-1);
-    expect(legacyIdx).toBeGreaterThan(demoIdx);
     expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年12月23日[^<]*最新版/);
-    expect(html).toContain('aria-describedby="deck-version"');
-    expect(html).toContain('download="grift-cli-overview.pdf"');
-    expect(html).toContain('data-legacy-document-pdf');
+    expect(html).not.toMatch(/href="[^"]*\.pdf/);
     expect(html).toContain('data-document-request');
   });
 });

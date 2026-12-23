@@ -9,10 +9,10 @@ describe('DocumentRequestForm（受付後はこの場で PDF）', () => {
       'utf8'
     );
     expect(source).toMatch(/stored && data\.delivered === false/);
-    const block = source.split('if (stored && data.delivered === false)')[1]?.slice(0, 500) ?? '';
-    expect(block).toMatch(/beginPdfFetch\(\)/);
+    const block = source.split('if (stored && data.delivered === false)')[1]?.slice(0, 1000) ?? '';
+    expect(block).toMatch(/beginPdfFetch\(url\)/);
     // PDF の取得が先。受付IDの表示はそのあと
-    expect(block.indexOf('beginPdfFetch')).toBeLessThan(block.indexOf('data.receiptId'));
+    expect(block.indexOf('beginPdfFetch')).toBeLessThan(block.indexOf('data.duplicate'));
   });
 
   it('通知を待つ表示はこのリリースに存在しない', () => {

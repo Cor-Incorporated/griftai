@@ -1,19 +1,27 @@
 import { encryptText } from '../../../src/lib/document-request/crypto';
 import { purgeExpired, wrapD1Database } from '../../../src/lib/document-request/database';
 import {
+  isFormPost,
   isRateLimited,
   isSameOrigin,
+  readFormObject,
   readJsonObject,
 } from '../../../src/lib/document-request/guard';
 import {
   acceptDocumentRequest,
   type DocumentRequestPayload,
 } from '../../../src/lib/document-request/intake';
+import {
+  createDocumentDownloadUrl,
+  type DocumentLinkEnv,
+} from '../../../src/lib/document-request/link';
 import { notifyNewRequest, type NoticeEnv } from '../../../src/lib/document-request/notice';
+import { messagePage } from '../../../src/lib/document-request/page';
+import { documentRequestCopy } from '../../../src/config/document-request-copy';
 
 export async function onRequestPost(context: {
   request: Request;
-  env: NoticeEnv;
+  env: NoticeEnv & DocumentLinkEnv;
   waitUntil?: (promise: Promise<unknown>) => void;
 }): Promise<Response> {
   const { request, env } = context;
@@ -24,7 +32,8 @@ export async function onRequestPost(context: {
   if (!isSameOrigin(request)) return Response.json({ error: 'forbidden' }, { status: 403 });
   const now = Date.now();
   if (isRateLimited(request, now)) return Response.json({ error: 'rate' }, { status: 429 });
-  const payload = await readJsonObject(request);
+  const isForm = isFormPost(request);
+  const payload = isForm ? await readFormObject(request) : await readJsonObject(request);
   if (payload === null) return Response.json({ error: 'invalid' }, { status: 400 });
 
   const encryptionKey = env.PII_ENCRYPTION_KEY;
@@ -33,7 +42,18 @@ export async function onRequestPost(context: {
     // 鍵が無い間も受付は止めない。送り役の毎朝の点検が、暗号化されていない行の数を知らせる。
     ...(encryptionKey ? { seal: (json: string) => encryptText(encryptionKey, json) } : {}),
   });
-  if (!result.ok) return Response.json(result, { status: 400 });
+  const locale = payload.locale === 'en' ? 'en' : 'ja';
+  const copy = documentRequestCopy(locale);
+  if (!result.ok) {
+    if (!isForm) return Response.json(result, { status: 400 });
+    const messages: Record<string, string> = {
+      name: copy.msgErrorName,
+      email: copy.msgErrorEmail,
+      consent: copy.msgErrorConsent,
+    };
+    const message = messages[result.error] ?? copy.msgErrorInvalid;
+    return messagePage({ locale, message, status: 400 });
+  }
 
   const { accepted, ...body } = result;
   if (accepted) {
@@ -47,5 +67,19 @@ export async function onRequestPost(context: {
     if (waitUntil) waitUntil(purge);
     else await purge;
   }
-  return Response.json(body, { status: result.duplicate ? 202 : 200 });
+  // おとり欄に入力があった送信（受付番号が空）には、リンクを渡さない。
+  const downloadUrl = body.receiptId
+    ? await createDocumentDownloadUrl(env, body.receiptId, locale, Math.floor(now / 1000))
+    : null;
+  if (body.receiptId && !downloadUrl) console.error('document-request:link_unavailable');
+  const status = result.duplicate ? 202 : 200;
+  if (!isForm) return Response.json({ ...body, downloadUrl }, { status });
+  const lead = body.receiptId && !downloadUrl ? copy.msgErrorDelivery : copy.msgSuccess;
+  return messagePage({
+    locale,
+    message: `${lead} ${body.receiptId}`.trim(),
+    status,
+    headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
+    downloadUrl,
+  });
 }

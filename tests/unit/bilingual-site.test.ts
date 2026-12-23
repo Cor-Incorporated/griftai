@@ -170,14 +170,12 @@ describe('英語の資料', () => {
     expect(isDocumentRequestEntryPath('/en/privacy/')).toBe(false);
   });
 
-  it('英語の PDF の説明は実測値と同じで、cor-jp.com の公開 PDF へ転送する', () => {
+  it('英語の PDF の説明は実測値と同じで、前の URL は英語の資料のページへ転送する', () => {
     // Grift Product Guide（英語）: 13 ページ・6,287,425 byte・SHA-256 0f5938aa…（2026-12-23 に pdfinfo で確認）
     expect(griftCliDeckEn.pages).toBe(13);
     expect(griftCliDeckEn.sizeLabel).toBe(`about ${Math.round(6287425 / 1024 / 1024)} MB`);
     const redirects = readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8');
-    expect(redirects).toContain(
-      `${griftCliDeckEn.href} https://cor-jp.com/assets/grift-product-guide-en.pdf 302`
-    );
-    expect(siteContent('en').deck.href).toBe(griftCliDeckEn.href);
+    expect(redirects).toContain(`${griftCliDeckEn.legacyHref} /en/materials/?from=legacy-pdf 302`);
+    expect(siteContent('en').deck).toBe(griftCliDeckEn);
   });
 });

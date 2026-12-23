@@ -1,19 +1,24 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { griftCliDeck } from '../../src/config/documents';
 
 describe('DocumentDownload 契約', () => {
   const readSource = (relativePath: string): string =>
     readFileSync(resolve(__dirname, '../..', relativePath), 'utf8');
 
-  it('旧 URL 直リンクは data-document-request を付けない', () => {
-    const source = readSource('src/components/common/DocumentDownload.astro');
-    expect(source).toContain('data-legacy-document-pdf');
-    expect(source).toContain(griftCliDeck.href);
-    const legacyAnchor = source.split('data-legacy-document-pdf')[1]?.split('</a>')[0] ?? '';
-    expect(legacyAnchor).not.toContain('data-document-request');
-    expect(source).toContain('DocumentRequestForm');
+  it('どの資料の案内にも、フォームを通さずに PDF を開くリンクを置かない', () => {
+    for (const path of ['common/DocumentDownload', 'pages/MaterialsPage', 'pages/HomePage']) {
+      const source = readSource(`src/components/${path}.astro`);
+      expect(source, path).not.toMatch(/legacyHref|\.pdf\b(?!`)|\sdownload=/);
+    }
+    expect(readSource('src/components/common/DocumentDownload.astro')).toContain(
+      'DocumentRequestForm'
+    );
+  });
+
+  it('PDF を公開のファイルに置かない', () => {
+    const files = readdirSync(resolve(__dirname, '../../public'), { recursive: true }).map(String);
+    expect(files.filter((name) => /\.pdf$/i.test(name))).toEqual([]);
   });
 
   it('投資家版 PDF への言及を増やしていない（documents.ts は顧客向けのみ）', () => {
@@ -27,7 +32,6 @@ describe('DocumentDownload 契約', () => {
     expect(readSource('src/components/pages/MaterialsPage.astro')).toContain('DocumentRequestForm');
     // ヒーローには直接ダウンロード（download 属性・PDF href）のボタンを置かない
     expect(index).not.toMatch(/<a[^>]*download[^>]*href=/);
-    expect(index).not.toContain(`href={griftCliDeck.href}`);
     // 案内先のアンカーはフォーム側に在る（タブ移動でフォーカスを受け取れる要素）
     const form = readSource('src/components/common/DocumentRequestForm.astro');
     expect(form).toContain('id="document-request"');

@@ -77,7 +77,11 @@ export function createFileDocumentRequestDatabase(filePath: string): {
   close: () => void;
 } {
   const sqlite = new DatabaseSync(filePath);
-  applyMigrationsSqlite(sqlite);
+  // 開き直したときは適用済み（列の追加は 2 回当てられない）
+  const applied = sqlite
+    .prepare("SELECT 1 FROM sqlite_master WHERE name = 'document_request_intake'")
+    .get();
+  if (!applied) applyMigrationsSqlite(sqlite);
   const binding = sqliteBinding(sqlite);
   return { db: wrapD1Database(binding), close: () => sqlite.close() };
 }

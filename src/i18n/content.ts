@@ -42,7 +42,7 @@ const ja = {
     author: string;
   }[],
   deck: griftCliDeck as {
-    href: string;
+    legacyHref: string;
     title: string;
     format: string;
     pages: number;

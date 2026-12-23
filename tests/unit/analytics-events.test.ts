@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeTrackedClick } from '../../src/lib/analytics-events';
 import { corCta } from '../../src/lib/cor-cta';
-import { griftCliDeck } from '../../src/config/documents';
 
 // 判定は production の describeTrackedClick を直接呼んで確かめる。CTA の URL も production の
 // corCta で作り、URL の形が変わったら落ちるようにする。
@@ -31,19 +30,18 @@ describe('describeTrackedClick', () => {
     expect(tracked?.params).toMatchObject({ cta_source: 'hero', cta_intent: '' });
   });
 
-  it('資料の PDF は deck_download にする', () => {
-    const href = new URL(griftCliDeck.href, context.siteOrigin).href;
-    expect(describeTrackedClick({ ...context, href })).toEqual({
-      name: 'deck_download',
-      params: { file_name: 'grift-cli-overview.pdf', placement: 'hero', link_url: href },
+  it('請求のあとの取得は document_download にし、期限つきの鍵は送らない', () => {
+    const href = 'https://griftai.org/api/contact/document?t=v1.R-1.grift-product-guide-ja.1.sig';
+    const tracked = describeTrackedClick({
+      ...context,
+      href,
+      requestedDocument: 'grift-cli-overview',
     });
-  });
-
-  it('請求のあとの取得は document_download にし、直接のダウンロードと混ぜない', () => {
-    const href = new URL(griftCliDeck.href, context.siteOrigin).href;
-    expect(
-      describeTrackedClick({ ...context, href, requestedDocument: 'grift-cli-overview' })
-    ).toEqual({ name: 'document_download', params: { document_slug: 'grift-cli-overview' } });
+    expect(tracked).toEqual({
+      name: 'document_download',
+      params: { document_slug: 'grift-cli-overview' },
+    });
+    expect(JSON.stringify(tracked)).not.toContain('v1.');
   });
 
   it('電話とメールは種類だけを送り、番号とアドレスは送らない', () => {
@@ -59,7 +57,8 @@ describe('describeTrackedClick', () => {
       'https://github.com/Cor-Incorporated/grift-cli',
       'https://griftai.org/faq/',
       'https://cor-jp.com/works/',
-      'https://example.com/downloads/other.pdf',
+      'https://griftai.org/downloads/grift-cli-overview.pdf',
+      'https://griftai.org/api/contact/document?t=x',
       'not a url',
     ]) {
       expect(describeTrackedClick({ ...context, href }), href).toBeNull();

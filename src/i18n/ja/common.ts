@@ -38,8 +38,6 @@ export const common = {
   deckHeading: 'まずは資料で、Griftの中身を確かめる',
   deckSample: 'まず出力の見本を見る',
   deckBullet: '・',
-  deckDirect: (title: string, format: string, pages: number, size: string): string =>
-    `${title}を直接ダウンロード（${format}・${pages}ページ・${size}）`,
   deckVersion: (date: string, pages: number, size: string, note: string): string =>
     `資料版: ${date}・${pages}ページ・${size}。${note}`,
   // エンブレム

@@ -1,16 +1,16 @@
 /**
- * ダウンロードできる資料。問い合わせより心理的な負担の小さい
- * 「資料のダウンロード」をページの次の一歩にしている（代表の判断で、申し込みなしで直接ダウンロードする形）。
+ * ダウンロードできる資料の説明。PDF はフォームを受け付けたあとに、期限つきのリンクで渡す
+ * （src/lib/document-request/link.ts。本体は非公開の R2 で、このリポジトリにも cor-jp.com にも置かない）。
  *
- * PDF は 2026-12-23 に、13 ページの 2026年12月版（Grift CLI v1.0.2a2 の出力例）へ差し替えた。
- * 同じ URL・同じ file 名で差し替えたので、Qiita の記事（2026-08-24）など外からの link はそのまま使える。
- * 差し替えたら pages・sizeLabel・preparedOn・note・contents を、新しい PDF の実の値に直す。
- * 2026-12-14 から、PDF の本体はこのリポジトリに置かず、Cloudflare Pages の _redirects（302）で
- * cor-jp.com（Firebase Hosting）の公開 PDF（https://cor-jp.com/assets/grift-cli-overview.pdf）へ転送する。
- * 実測値は pdfinfo で確かめた（13 ページ・7,233,547 byte）。
+ * 2026-12-23 に、13 ページの 2026年12月版（Grift CLI v1.0.2a2 の出力例）へ差し替えた。
+ * 差し替えるときは R2 の documents/<slug>/current.pdf に上書きし、pages・sizeLabel・preparedOn・note・
+ * contents を新しい PDF の実の値に直す。実測値は pdfinfo で確かめた（13 ページ・7,233,547 byte）。
+ *
+ * legacyHref は、それまで直接ダウンロードできた URL。Qiita の記事（2026-08-24）など外からのリンクが
+ * 切れないように、public/_redirects で資料請求のページへ転送する。
  */
 export const griftCliDeck = {
-  href: '/downloads/grift-cli-overview.pdf',
+  legacyHref: '/downloads/grift-cli-overview.pdf',
   title: 'Grift CLI 紹介資料',
   format: 'PDF',
   pages: 13,
@@ -26,12 +26,11 @@ export const griftCliDeck = {
 } as const;
 
 /**
- * 英語の資料（Grift Product Guide）。英語のページのフォームと直リンクが渡す。
- * 本体は cor-jp.com の公開 PDF（/assets/grift-product-guide-en.pdf）で、_redirects（302）で転送する。
+ * 英語の資料（Grift Product Guide）。英語のページのフォームが渡す。
  * 実測値は pdfinfo で確かめた（13 ページ・6,287,425 byte。2026-12-23 の版）。
  */
 export const griftCliDeckEn = {
-  href: '/downloads/grift-product-guide-en.pdf',
+  legacyHref: '/downloads/grift-product-guide-en.pdf',
   title: 'Grift Product Guide',
   format: 'PDF',
   pages: 13,

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { griftCliDeck } from '../../src/config/documents';
+import { griftCliDeck, griftCliDeckEn } from '../../src/config/documents';
 
 // Cloudflare Pages の _redirects は astro preview では効かないため、ルールそのものを検査する。
 const redirectsPath = fileURLToPath(new URL('../../public/_redirects', import.meta.url));
@@ -27,13 +27,17 @@ describe('public/_redirects', () => {
     }
   );
 
-  it('temporarily redirects the deck PDF to the approved public PDF on cor-jp.com', () => {
-    // 2026-12-14 承認の PDF。公開は cor-jp.com 側（Firebase Hosting・cor-grift-host）のデプロイが
-    // 人間ゲートで、この転送は 302（一時）のままにする。
+  it('temporarily redirects the former PDF URLs to the request page in the same language', () => {
     expect(rules).toContainEqual({
-      from: griftCliDeck.href,
-      to: 'https://cor-jp.com/assets/grift-cli-overview.pdf',
+      from: griftCliDeck.legacyHref,
+      to: '/materials/?from=legacy-pdf',
       status: '302',
     });
+    expect(rules).toContainEqual({
+      from: griftCliDeckEn.legacyHref,
+      to: '/en/materials/?from=legacy-pdf',
+      status: '302',
+    });
+    expect(rules.some(({ to }) => /\.pdf$/i.test(to ?? ''))).toBe(false);
   });
 });

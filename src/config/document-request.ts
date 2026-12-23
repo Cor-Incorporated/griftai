@@ -1,9 +1,15 @@
-import { griftCliDeck } from './documents';
-
 /** 顧客向け CLI 紹介資料の請求種別（投資家版は対象外）。 */
 export const DOCUMENT_REQUEST_ID = 'grift-cli-overview';
 
-export const DOCUMENT_REQUEST_PDF_HREF = griftCliDeck.href;
+/** 言語ごとの資料。非公開の R2 のキーは documents/<slug>/current.pdf（src/lib/document-request/link.ts）。 */
+export const PRODUCT_GUIDE_SLUGS = {
+  ja: 'grift-product-guide-ja',
+  en: 'grift-product-guide-en',
+} as const;
+export type ProductGuideSlug = (typeof PRODUCT_GUIDE_SLUGS)[keyof typeof PRODUCT_GUIDE_SLUGS];
+
+/** 受付のあとに、期限つきの鍵（?t=）を付けて開く URL。 */
+export const DOCUMENT_DOWNLOAD_PATH = '/api/contact/document';
 
 export const DOCUMENT_REQUEST_CONSENT_VERSION = 'document-request-1';
 

@@ -3,7 +3,6 @@ import {
   DOCUMENT_REQUEST_ENTRY_PATHS,
   DOCUMENT_REQUEST_ENTRY_PREFIXES,
   DOCUMENT_REQUEST_ID,
-  DOCUMENT_REQUEST_PDF_HREF,
 } from '@/config/document-request';
 import { getLocalizedUrl } from '@/i18n';
 import { documentRequestCopy, type DocumentRequestLocale } from '@/config/document-request-copy';
@@ -13,16 +12,10 @@ interface Props {
   embedded?: boolean;
   /** 専用のページで、見出しのすぐ下に置くとき。上の余白を付けない */
   flush?: boolean;
-  pdfHref?: string;
   locale?: DocumentRequestLocale;
 }
 
-const {
-  embedded = false,
-  flush = false,
-  pdfHref = DOCUMENT_REQUEST_PDF_HREF,
-  locale = 'ja',
-} = Astro.props;
+const { embedded = false, flush = false, locale = 'ja' } = Astro.props;
 const copy = documentRequestCopy(locale);
 const privacyHref = getLocalizedUrl('/privacy/', locale);
 const sectionLead =
@@ -58,7 +51,6 @@ const sectionLead =
     method="post"
     action="/api/contact/document-request"
     data-document-request
-    data-pdf-href={pdfHref}
     data-entry-paths={(DOCUMENT_REQUEST_ENTRY_PATHS as readonly string[]).join(' ')}
     data-entry-prefixes={(DOCUMENT_REQUEST_ENTRY_PREFIXES as readonly string[]).join(' ')}
     data-msg-success={copy.msgSuccess}
@@ -68,6 +60,7 @@ const sectionLead =
     data-msg-error-email={copy.msgErrorEmail}
     data-msg-error-consent={copy.msgErrorConsent}
     data-msg-error-invalid={copy.msgErrorInvalid}
+    data-msg-error-delivery={copy.msgErrorDelivery}
   >
     <input type="hidden" name="locale" value={locale} />
     <input type="hidden" name="documentId" value={DOCUMENT_REQUEST_ID} />
@@ -155,6 +148,21 @@ const sectionLead =
       class="text-sm text-text outline-none"
     >
     </div>
+    {
+      /* 自動のダウンロードが始まらないときの予備。受け付けたあとに、応答の期限つきの URL を入れて見せる。
+        開くたびに取得の回数を数えるので、先読みとページ内遷移の対象から外す */
+    }
+    <a
+      hidden
+      data-document-download
+      data-requested-document={DOCUMENT_REQUEST_ID}
+      data-astro-reload
+      data-astro-prefetch="false"
+      rel="nofollow"
+      class="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary underline underline-offset-4 [&[hidden]]:hidden"
+    >
+      {copy.downloadAgain}
+    </a>
   </form>
 </section>
 
@@ -228,14 +236,18 @@ const sectionLead =
     if (typeof fetch !== 'function') return;
     var result = document.getElementById('grift-document-request-result');
     var sentReceipts = Object.create(null);
-    function beginPdfFetch() {
-      var url = form.dataset.pdfHref || '';
-      if (!url) return;
+    // 応答の期限つきの URL だけを開く。別の場所の URL は使わない
+    function downloadUrl(data) {
+      var url = typeof data.downloadUrl === 'string' ? data.downloadUrl : '';
+      return url.indexOf('/api/contact/document?t=') === 0 ? url : '';
+    }
+    function beginPdfFetch(url) {
+      // download 属性は付けない。渡せなかったときの案内のページを、ファイルとして保存させないため
       var anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = '';
       anchor.rel = 'noopener';
-      // 受付のあとの取得。フォームを通さない直接のダウンロード（deck_download）と分けて数える
+      anchor.setAttribute('data-astro-reload', '');
+      // 受付のあとの取得として数える（document_download）
       anchor.dataset.requestedDocument = form.elements.documentId.value;
       document.body.appendChild(anchor);
       anchor.click();
@@ -311,7 +323,17 @@ const sectionLead =
                 typeof data.receiptId === 'string';
               if (stored) track(data);
               if (stored && data.delivered === false) {
-                beginPdfFetch();
+                var url = downloadUrl(data);
+                if (!url) {
+                  show((form.dataset.msgErrorDelivery || '') + ' ' + data.receiptId, true);
+                  return;
+                }
+                beginPdfFetch(url);
+                var download = form.querySelector('[data-document-download]');
+                if (download) {
+                  download.href = url;
+                  download.hidden = false;
+                }
                 var lead =
                   data.duplicate === true ? form.dataset.msgDuplicate : form.dataset.msgSuccess;
                 show((lead || '') + ' ' + data.receiptId, false);

@@ -115,7 +115,13 @@ describe('資料請求の通知', () => {
     const response = await submit(h.env);
     const { receiptId, ...rest } = (await response.json()) as { receiptId: string };
     expect(response.status).toBe(200);
-    expect(rest).toEqual({ ok: true, status: 'stored', delivered: false, duplicate: false });
+    expect(rest).toEqual({
+      ok: true,
+      status: 'stored',
+      delivered: false,
+      duplicate: false,
+      downloadUrl: null,
+    });
 
     expect(h.relay).toHaveLength(1);
     expect(h.relay[0]).toMatchObject({

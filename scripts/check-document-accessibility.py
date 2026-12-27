@@ -10,8 +10,9 @@ from pathlib import Path
 
 def inspect_pdf(path):
     def info(*args):
-        return subprocess.run(["pdfinfo", *args, str(path)], check=True,
-                              text=True, capture_output=True).stdout
+        # Canva の PDF は Info に UTF-8 でない byte を含むことがある（2026-12-27 の版）。読めない byte は置き換える
+        return subprocess.run(["pdfinfo", *args, str(path)], check=True, capture_output=True,
+                              encoding="utf-8", errors="replace").stdout
 
     pdf_info = info()
     page_count = int(re.search(r"^Pages:\s+(\d+)", pdf_info, re.M)[1])
@@ -57,7 +58,8 @@ def inspect_pdf(path):
         failures.append("各ページを区別できる見出しが必要です")
     viewer = subprocess.run(["mutool", "show", str(path), "trailer/Root/Lang",
                              "trailer/Root/ViewerPreferences/DisplayDocTitle", "outline"],
-                            check=True, capture_output=True, text=True).stdout.splitlines()
+                            check=True, capture_output=True, encoding="utf-8",
+                            errors="replace").stdout.splitlines()
     if viewer[:2] != ["(ja-JP)", "true"]:
         failures.append("PDF閲覧ソフトが日本語と資料名を使用する設定が必要です")
     bookmarks = []

@@ -47,7 +47,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '何を観測しますか？',
-        answer: `git履歴から、誰の変更か（本人・ほかの人・bot・自動生成されたファイル・fork元から引き継いだ記録などの区別）、どの部分を変えたか（画面・サーバー側・データ・テスト・文書など${tepFacts.surfaceCount}の区分）、変更1件の大きさ（行数とファイル数の中央値）、変更のペース（直近${tepFacts.rhythmWindowDays}日に変更を記録した日数と、変更の間隔）、テストも一緒に変えた割合とテストの種類、どんなリポジトリか（関わった人の数や取り込みの記録の割合など）を数えます。修正でのやり直しの割合も出しますが、傾向の記録として扱い、合否には使いません。指定したときだけ、いまのコードがどれだけ最近書かれたか（コードの新しさ）も出します。試験版では、2〜3個の観測を組み合わせた「見られる傾向」も、本人向けの1枚に出ます（出ない人もいます）。どの数値にも「何件のうち何件か」が付き、職種や能力を決めるものではありません。`,
+        answer: `git履歴から、誰の変更か（本人・ほかの人・bot・自動生成されたファイル・fork元から引き継いだ記録などの区別）、どの部分を変えたか（画面・サーバー側・データ・テスト・文書など${tepFacts.surfaceCount}の区分）、変更1件の大きさ（行数とファイル数の中央値）、変更のペース（直近${tepFacts.rhythmWindowDays}日に変更を記録した日数と、変更の間隔）、テストも一緒に変えた割合とテストの種類、どんなリポジトリか（関わった人の数や取り込みの記録の割合など）を数えます。修正でのやり直しの割合も出しますが、傾向の記録として扱い、合否には使いません。指定したときだけ、いまのコードがどれだけ最近書かれたか（コードの新しさ）も出します。2〜3個の観測を組み合わせた「見られる傾向」も、本人向けの1枚に出ます（出ない人もいます）。どの数値にも「何件のうち何件か」が付き、職種や能力を決めるものではありません。`,
         link: { href: '/tep/#what', label: 'TEPが見るもの（それぞれで分からないこと）' },
       },
       {
@@ -123,7 +123,21 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: 'どうやって始めればよいですか？',
-        answer: `エンジニアの方は、${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行してください。複数のリポジトリをまとめて振り返るときは、grift me ~/src/app ~/src/lib のように場所を並べます。${griftCli.alphaNote}手元に適したPythonがなければ、uvが用意します。uvを使わない場合は、Python ${griftCli.pythonRequires}の環境で pipx install ${griftCli.packageName}==${griftCli.version} を使えます。ホストに Python を入れずに、grift-cli のリポジトリから作った Docker イメージでも実行できます。Docker での詳しい手順と注意点は、grift-cli の README をご覧ください。紹介会社さま・SES企業さま・自社開発企業さまは、Cor.株式会社のAI受付でテスト導入（PoC）についてご相談ください。`,
+        answer: `エンジニアの方は、${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行してください。インストールも PATH の設定もせずに、今すぐ1回だけ試すときは ${griftCli.tryCommand} を使います。複数のリポジトリをまとめて振り返るときは ${griftCli.multiRepoCommand} のように親のフォルダを渡し、全プロジェクトの表は ${griftCli.csvCommand} で CSV に書き出せます。${griftCli.releaseNote}手元に適したPythonがなければ、uvが用意します。uvを使わない場合は、Python ${griftCli.pythonRequires}の環境で pipx install ${griftCli.packageName} を使えます。ホストに Python を入れずに、grift-cli のリポジトリから作った Docker イメージでも実行できます。Docker での詳しい手順と注意点は、grift-cli の README をご覧ください。紹介会社さま・SES企業さま・自社開発企業さまは、Cor.株式会社のAI受付でテスト導入（PoC）についてご相談ください。`,
+      },
+      {
+        question: 'Windows では、どう始めればよいですか？',
+        answer: `PowerShell で、次の順に進めます。まず、PowerShell を通常の権限で開きます。「管理者として実行」で開くと、winget でのインストールが拒否されることがあります。次に ${griftCli.windowsUvCommand} を実行し、ウィンドウを右上の × で閉じて、開き直します。続けて ${griftCli.installCommand} と ${griftCli.updateShellCommand} を実行し、Windows Terminal か PowerShell をもう一度 × で閉じて開き直してから、${griftCli.firstRunCommand} を実行します。`,
+      },
+      {
+        question:
+          'Windows で古い Python の設定が残っていて、pip が動きません。Python を入れ直す必要はありますか？',
+        answer:
+          '入れ直す必要はありません。uv は pip を使わずに Grift CLI を入れ、手元に適した Python がなければ、いまの Python とは別に用意します。pip が動かないままでも、上の手順で使えます。',
+      },
+      {
+        question: 'Windows でインストールした直後に、grift が見つからないと出ます。',
+        answer: `${griftCli.updateShellCommand} を実行したあと、ターミナルをタブだけでなく、ウィンドウ右上の × で完全に閉じて開き直してください。PATH の設定は、開き直したウィンドウから効きます。それでも見つからないときは、PATH の設定を通さずに動く ${griftCli.tryCommand} で実行できます。`,
       },
       {
         question: 'Team Beta や Estimate Audit はまだ申し込めますか？',

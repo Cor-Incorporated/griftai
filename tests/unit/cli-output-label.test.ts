@@ -17,10 +17,14 @@ const output = read('tests/fixtures/grift-me-sample/me.md.txt');
 
 // レポートの節を呼ぶ言い方。CLI の節の題「確認観点」を添える。
 const SECTION_TITLE = '面談で確認したいことを';
-// 1.0.2a1 でなくなった、推量の文・問いの文・前の見出し。サイトのどこにも残さない。
+// 1.0.2a1 でなくなった、推量の文・問いの文・前の見出しと、1.1.1 でなくなった表の値。サイトのどこにも残さない。
 const OLD_FORMS = [
   // 1.0.2a2 で、本番の変更を分母にする数え方にそろった。前の版の値と文
   '23/58 件（40%）',
+  // 1.1.1 で、表は「本人変更 / 全体」をやめ、実変更と既存改修の列になった
+  '本人変更 / 全体',
+  '18.0 行（IQR 12.0）',
+  '統計確度: ',
   'テストのファイルも一緒に変えた変更が',
   '傾向が見られます',
   'ように見えます',
@@ -44,62 +48,85 @@ describe('サイトの出力例と grift me の実物の出力', () => {
     expect(output).toContain(`定義版: tep-v${griftCli.version}-`);
   });
 
-  it('表の項目名は、実物の表の見出しと、並びまで同じ', () => {
-    const header = output.split('\n').find((line) => line.startsWith('| プロジェクト |')) ?? '';
-    const block = index.slice(
-      index.indexOf('const outputExample: OutputRow[] = ['),
-      index.indexOf('const factSheets = [')
-    );
-    const labels = [...block.matchAll(/^\s*(?:\{ )?label: '([^']+)'/gm)].map((match) => match[1]);
-    expect(labels).toEqual(
-      header
-        .split('|')
-        .map((cell) => cell.trim())
-        .filter(Boolean)
-    );
-  });
+  // 見本は home.ts の定数の並び。定数を 1 か所だけ直すと、実物の行と合わずに落ちる。
+  const block = index.slice(
+    index.indexOf('const areas = ['),
+    index.indexOf('export const home = {')
+  );
+  const literal = (name: string) => block.match(new RegExp(`const ${name} = '([^']+)'`))?.[1];
+  const rowsOf = (name: string) => {
+    const start = block.indexOf(`const ${name}: OutputRow[] = [`);
+    const body = block.slice(start, block.indexOf('\n];', start));
+    return [...body.matchAll(/label: '([^']+)',\s*value:\s*'([^']+)'/g)].map(([, l, v]) => [l, v]);
+  };
+  const lines = output.split('\n');
 
-  it('表の値は、実物の表の値と同じ', () => {
-    const row = output.split('\n').find((line) => line.startsWith('| my-app |')) ?? '';
-    const cells = row.split('|').map((cell) => cell.trim());
-    // 担った領域と本人変更の件数は areas から作るので、ここでは写した値だけを見る（組み立てた値は e2e が見る）
-    for (const value of [
-      'my-app',
-      'py',
-      '2024-01〜2025-11',
-      '0%（0/28 件）',
-      '23 件',
-      '18.0 行（IQR 12.0） / 2.0 件',
-      '履歴が一直線',
+  it('集計内訳と、4 つの節の見出しは、実物の行と同じ', () => {
+    expect(lines).toContain(literal('outputFunnel'));
+    for (const name of [
+      'outputSummaryHeading',
+      'outputTraitsHeading',
+      'outputTableHeading',
+      'outputViewpointsHeading',
     ]) {
-      expect(cells, `実物の表に「${value}」がない`).toContain(value);
-      expect(index, `home.ts に「${value}」がない`).toContain(`'${value}'`);
+      expect(lines, `実物に「## ${literal(name)}」がない`).toContain(`## ${literal(name)}`);
     }
   });
 
-  it('観測の見本は、見出しと 4 項目が実物の行と一致する', () => {
-    const block = index.slice(
-      index.indexOf('const factSheets = ['),
-      index.indexOf('export const home')
+  it('要約の 4 行は、実物の行と同じ（公開検証データの参考値は字下げした行）', () => {
+    const summary = rowsOf('outputSummary');
+    expect(summary).toHaveLength(4);
+    for (const [label, value] of summary) {
+      const line = `${label}: ${value}`;
+      expect(
+        lines.some((l) => l === `- ${line}` || l === `  - ${line}`),
+        `実物に「${line}」がない`
+      ).toBe(true);
+    }
+  });
+
+  it('表の項目名と値は、実物の表の見出しと値と、並びまで同じ', () => {
+    const cells = (prefix: string) =>
+      (lines.find((line) => line.startsWith(prefix)) ?? '')
+        .split('|')
+        .map((cell) => cell.trim())
+        .filter(Boolean);
+    const table = rowsOf('outputExample');
+    expect(table.map(([label]) => label)).toEqual(cells('| リポジトリ |'));
+    expect(table.map(([, value]) => value)).toEqual(cells('| my-app |'));
+  });
+
+  it('行動特性は、印・根拠・確度・直近1年・基準が実物の 2 行と一致し、数も同じ', () => {
+    const sheets = block.slice(
+      block.indexOf('const factSheets = ['),
+      block.indexOf('const outputTableHeading')
     );
-    const viewpoint = index.match(/const viewpoint = '([^']+)'/)?.[1];
-    const titles = [...block.matchAll(/title:\s*'([^']+)'/g)].map((match) => match[1]);
-    expect(titles).toHaveLength(2);
-    for (const title of titles) expect(output).toContain(`- ${title}\n`);
-    const values = (label: string) =>
-      [...block.matchAll(new RegExp(`'${label}',\\s*(?:'([^']+)'|viewpoint)`, 'g'))].map(
-        (match) => match[1] ?? viewpoint
+    const titles = [...sheets.matchAll(/title:\s*'([^']+)'/g)].map((match) => match[1]);
+    expect(titles).toEqual(
+      lines.filter((line) => /^- \[(複合|単一|横断)観測\] /.test(line)).map((line) => line.slice(2))
+    );
+    const entries = sheets.split(/title:\s*'/).slice(1);
+    entries.forEach((entry, i) => {
+      const rows = [...entry.matchAll(/\['(根拠|確度|直近1年|基準)',\s*'([^']+)'\]/g)].map(
+        ([, label, value]) => `${label}: ${value}`
       );
-    for (const basis of values('根拠')) expect(output).toContain(`  - 根拠: ${basis}\n`);
-    const strengths = values('統計確度');
-    const conditions = values('判定条件');
-    expect(strengths).toHaveLength(2);
-    strengths.forEach((strength, i) =>
-      expect(output).toContain(`  - 統計確度: ${strength} / 判定条件: ${conditions[i]}\n`)
+      const evidence = lines[lines.indexOf(`- ${titles[i]}`) + 1];
+      expect(`  ${rows.join(' | ')}`).toBe(evidence);
+    });
+  });
+
+  it('確認観点は、実物の 4 節の項目と同じで、並びも同じ', () => {
+    const start = lines.indexOf(`## ${literal('outputViewpointsHeading')}`);
+    const expected: string[] = [];
+    for (const line of lines.slice(start + 1)) {
+      if (!line.startsWith('- ')) break;
+      expected.push(line.slice(2));
+    }
+    const list = block.slice(block.indexOf('const outputViewpoints = ['));
+    const items = [...list.slice(0, list.indexOf('];')).matchAll(/^\s*'([^']+)',$/gm)].map(
+      (match) => match[1]
     );
-    const viewpoints = values('確認観点');
-    expect(viewpoints).toHaveLength(2);
-    for (const item of viewpoints) expect(output).toContain(`  - 確認観点: ${item}\n`);
+    expect([literal('viewpoint'), ...items]).toEqual(expected);
   });
 
   it('レポートの確認観点を呼ぶ所は、「面談で確認したいことを」と「確認観点」を並べて書く', () => {

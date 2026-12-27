@@ -15,7 +15,7 @@ const offerings = [
     description: `Git履歴から確かめられる事実を取り出すコマンドラインツールです。${griftCli.dataHandling}`,
     features: [
       `${griftCli.installCommand} でインストールし、${griftCli.firstRunCommand} で試せます`,
-      griftCli.alphaNote,
+      griftCli.releaseNote,
       griftCli.measurement,
       griftCli.verification,
       '指標の定義・検証結果・利用規範を公開',

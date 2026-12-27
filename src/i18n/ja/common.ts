@@ -50,7 +50,7 @@ export const common = {
     viewpointLabel: '面談での確認観点',
     period: '2024年1月から2025年11月まで、23か月すべてに変更の記録があります。',
     changesBefore: '本人の変更',
-    changesAfter: (total: number): string => `件 ／ 全${total}件`,
+    changesAfter: (total: number): string => `件 ／ 検出${total}件`,
     area: (label: string, count: number): string => `${label} ${count}件`,
     limitsSummary: 'この記録だけで判断できないこと',
     limits:

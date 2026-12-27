@@ -61,7 +61,7 @@ const pricingCards: (typeof homeJa)['pricingCards'] = [
   {
     name: 'Grift CLI',
     price: 'Free (MIT License)',
-    description: griftCli.alphaNote,
+    description: griftCli.releaseNote,
     href: griftCli.github,
     cta: 'See the Grift CLI on GitHub',
   },
@@ -83,64 +83,85 @@ const pricingCards: (typeof homeJa)['pricingCards'] = [
   },
 ];
 
-// 値は ja/home.ts と同じ出力の例。CLI の出力は日本語が中心なので、ここでは訳して示す。
+// 値は ja/home.ts と同じ出力の例（v1.1.1 の grift me）。CLI の出力は日本語が中心なので、ここでは訳して示す。
 const areas = [
-  { label: 'Server side', detailLabel: 'Server-side logic', count: 28, total: 51 },
-  { label: 'Tests', detailLabel: 'Tests', count: 23, total: 23 },
-  { label: 'Docs', detailLabel: 'Docs', count: 7, total: 7 },
+  { label: 'Server side', count: 28 },
+  { label: 'Tests', count: 23 },
+  { label: 'Docs', count: 7 },
 ];
-const total = areas.reduce((sum, area) => sum + area.total, 0);
+const total = 58;
 const viewpoint = 'How they prioritized quality and refactoring during long-term maintenance';
-const outputExample: (typeof homeJa)['outputExample'] = [
-  { label: 'Project', value: 'my-app', strong: true },
-  { label: 'Main language', value: 'py' },
+const outputFunnel = 'Breakdown: 58 commits found → 58 real changes by the person (none excluded)';
+const outputSummaryHeading = '1. Summary of work and style';
+const outputSummary: (typeof homeJa)['outputSummary'] = [
+  { label: 'Main language and areas', value: 'py / server-side logic (28, 48%), docs (7, 12%)' },
   {
-    label: "Person's changes / total",
-    value: `${areas.reduce((sum, area) => sum + area.count, 0)} / ${total}`,
-    nowrap: true,
+    label: 'Tests and checks',
+    value: 'Test co-change in the same commit 0% (0 of 28), test-only changes 23',
   },
   {
-    label: 'Areas handled (person / total)',
-    value: areas.map((area) => `${area.detailLabel} ${area.count} / ${area.total}`).join(', '),
+    label:
+      'Reference values from public validation data (per repository, v2026.11, 68 of 117 measured)',
+    value:
+      'Overall median 14% (interquartile range 5 to 28%) / public OSS with a testing culture (group A, n=18) median 24%',
   },
-  { label: 'Period', value: '2024-01 to 2025-11', nowrap: true },
-  { label: 'Test co-change (same commit)', value: '0% (0 of 28)', nowrap: true },
-  { label: 'Test-only changes', value: '23', nowrap: true },
-  { label: 'Change size (median lines / files)', value: '18.0 lines (IQR 12.0) / 2.0 files' },
-  { label: 'History structure (how changes are merged)', value: 'Linear history' },
+  {
+    label: 'Change size and kind',
+    value:
+      'Median 18 lines (IQR 12), 2 files (IQR 1) | edits to existing files 84%, new files 31% | fixes within 21 days 0%, re-edits (polishing) 21% (n=28)',
+  },
 ];
-const factSheets = [
+const outputTraitsHeading =
+  '2. Behaviors that met the conditions (extracted with fixed thresholds)';
+const factSheets: (typeof homeJa)['factSheets'] = [
   {
     title: '[Composite observation] Long-term, regular maintenance',
     rows: [
+      ['Evidence', 'Changes in 23 of 23 months (100%) from 2024-01 to 2025-11, 58 changes'],
+      ['Confidence', 'Low (n=58)'],
+      ['Last year', '31 of 58 (53%)'],
       [
-        'Evidence',
-        'Changes in 23 of 23 months (100%) from 2024-01 to 2025-11, 58 changes / Period covered: 2024-01-05 to 2025-11-06 / Last year (2024-11-13 to 2025-11-12): 31 of 58 (53%)',
-      ],
-      ['Statistical confidence', 'Low (n=58, n<100)'],
-      [
-        'Criteria',
+        'Threshold',
         'At least 20 changes, a period of at least 12 months, active in at least 50% of months',
       ],
-      ['Point to confirm', viewpoint],
     ],
   },
   {
     title:
       '[Single observation] Low share of same-commit test updates (share ≤ 5%: tests updated separately, or checked by other means)',
     rows: [
-      ['Evidence', 'Tests updated in the same commit: 0 of 28 (0%) / Test-only changes: 23'],
-      ['Statistical confidence', 'Low (n=28, n<100)'],
+      ['Evidence', 'Tests updated in the same commit: 0 of 28 (0%) / test-only changes: 23'],
+      ['Confidence', 'Low (n=28)'],
       [
-        'Criteria',
+        'Threshold',
         'Same-commit test updates ≤ 5% of production code changes (at least 20 production changes)',
-      ],
-      [
-        'Point to confirm',
-        'Whether tests were added in separate commits, or how else they checked the code (manual QA, type checking, monitoring and so on)',
       ],
     ],
   },
+  {
+    title: '[Single observation] Changes mostly to existing files (share ≥ 70%)',
+    rows: [
+      ['Evidence', 'Edits to existing files: 49 of 58 (84%)'],
+      ['Confidence', 'Low (n=58)'],
+      ['Threshold', 'Share of commits that edit existing files ≥ 70% (at least 20 commits)'],
+    ],
+  },
+];
+const outputTableHeading = '3. Projects covered';
+const outputExample: (typeof homeJa)['outputExample'] = [
+  { label: 'Repository', value: 'my-app', strong: true },
+  { label: 'Language', value: 'py' },
+  { label: 'Real changes (period)', value: '58 (24-01..25-11)', nowrap: true },
+  { label: 'Main areas (top 2)', value: 'server-side logic (48%), docs (12%)' },
+  { label: 'Test co-change (+test-only)', value: '0% (+23)', nowrap: true },
+  { label: 'Median size / existing-file edits', value: '18 lines, 2 files / 84% edits' },
+  { label: 'History structure', value: 'linear' },
+];
+const outputViewpointsHeading = '4. Points to confirm in interviews and self-review';
+const outputViewpoints = [
+  viewpoint,
+  'Whether tests were added in separate commits, or how else they checked the code (manual QA, type checking, monitoring and so on)',
+  'How they handled technical debt and refactoring while maintaining and improving existing code',
 ];
 
 export const home: typeof homeJa = {
@@ -153,8 +174,15 @@ export const home: typeof homeJa = {
   areas,
   total,
   viewpoint,
-  outputExample,
+  outputFunnel,
+  outputSummaryHeading,
+  outputSummary,
+  outputTraitsHeading,
   factSheets,
+  outputTableHeading,
+  outputExample,
+  outputViewpointsHeading,
+  outputViewpoints,
   deckCta: (format, pages) => `Download the guide (${format}, ${pages} pages)`,
   title: 'Grift | An open-source tool that extracts verifiable facts from git history',
   titleTag: 'Grift | Check referrals and hires against git history',
@@ -175,20 +203,25 @@ export const home: typeof homeJa = {
     'The report lists points to confirm in the interview. They appear only when there is a record that the person gave consent for the ID they claimed.',
   cliDetailSummary: 'See what grift me returns, and the commands',
   cliFigureLabel: 'Example of how to use the Grift CLI',
-  cmdInstall: '# Install (pin the alpha version)',
+  cmdInstall: '# Install',
   cmdFirst: '# Put your own record on one page (check the emails and counts, then type yes)',
-  cmdMulti: '# Look back over several repositories together',
+  cmdTry: '# Try it once right now, without installing it or setting PATH',
+  cmdMulti: '# Look back over several repositories together (pass the parent folder)',
+  cmdCsv: '# Export the table of all projects to CSV',
   cmdSave: '# Save it to hand over',
   cmdAnon: '# Save it with repository and author names masked',
+  cmdDisclosure: '# Save it with fewer items included (minimal, standard or full)',
+  cmdContribute:
+    '# Before giving it as research data, check on screen exactly what would be sent (nothing is sent)',
   cmdVerify:
     '# The recipient recomputes it on the same repository (VERIFIED means the numbers match)',
   outputLabel: 'What grift me returns',
   outputHeading: 'The result of running grift me on a sample repository',
   outputIntro:
-    ' Tendencies are not stated as conclusions. Each comes with its evidence, statistical confidence, criteria and points to confirm.',
+    " It counts the person's own changes, leaving out merges, generated and vendored files, records inherited from a fork, and diffs duplicated in other repositories. The breakdown line shows what was left out. Behaviors are not stated as conclusions: each carries a label, [composite observation], [single observation] or [cross observation], with its evidence (how many out of how many), confidence, count for the last year and fixed threshold. Cross observations appear when several repositories are read together.",
   outputTableLabel: 'Table of what grift me returns',
   outputReading:
-    'Test co-change counts, out of the 28 commits that changed production code, those that also changed tests in the same commit. 0% does not mean the person writes no tests. Here, tests were changed in 23 separate, test-only commits. Change size is how large a single change is, and the IQR (interquartile range) shows how spread out the middle half is.',
+    'Test co-change is the share of the 28 commits that changed production code which also changed tests in the same commit. 0% does not mean the person writes no tests. Here, 23 commits changed only tests, so the tests were written in separate commits. That is why both numbers are shown side by side. The reference values are the same share measured on 68 of 117 public repositories, for comparison only. They are not a pass line. Size is how large a single change is, and the IQR (interquartile range) shows how spread out the middle half is. Existing-file edits is the share of changes that edited files that already existed.',
   outputCaptionBefore: 'For details of the commands, see ',
   outputCaptionAfter: '.',
   scenariosHeading: 'Where Grift is used',

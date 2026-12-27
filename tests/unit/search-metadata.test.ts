@@ -62,7 +62,7 @@ describe('Grift と受託開発の解説を検索向けにも分ける', () => {
     for (const text of [
       siteConfig.description,
       company.lead,
-      griftCli.alphaNote,
+      griftCli.releaseNote,
       griftCli.sampleNote,
       griftCli.installCommand,
       griftCli.releaseUrl,

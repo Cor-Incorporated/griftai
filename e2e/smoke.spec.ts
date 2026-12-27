@@ -232,7 +232,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(sample).toContainText('サンプルリポジトリの実行結果');
     await expect(sample).toContainText(griftCli.sampleNote);
     await expect(sample).toContainText('本人が名乗ったIDに同意の記録がある場合に限ります');
-    await expect(sample).toContainText(/本人の変更\s*58\s*件\s*／\s*全81件/);
+    await expect(sample).toContainText(/本人の変更\s*58\s*件\s*／\s*検出58件/);
     for (const value of ['サーバー側 28件', 'テスト 23件', '文書 7件', '23か月すべて']) {
       await expect(sample).toContainText(value);
     }
@@ -419,13 +419,11 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     await expect(github.first()).toBeVisible();
   });
 
-  test('home labels the alpha release, stable version, and fictional output example', async ({
-    page,
-  }) => {
+  test('home labels the stable release and fictional output example', async ({ page }) => {
     await page.goto('/');
     const pricing = page.locator('#pricing');
-    await expect(pricing).toContainText('alpha');
-    await expect(pricing).toContainText(`v${griftCli.stableVersion}`);
+    await expect(pricing).toContainText(griftCli.releaseNote);
+    await expect(pricing).not.toContainText('alpha');
     await expect(page.locator('#product-demo')).toContainText('サンプルリポジトリで実行した結果');
   });
 
@@ -433,16 +431,15 @@ test.describe('Grift CLI positioning (2026-10)', () => {
   // 幅ごとに、9 項目がどの並びで出るか（縦に積む・左右に並べる）と、割れてはいけない塊を確かめる。
   // 項目名と値の組（source の順）。組が崩れる変更を見つける。
   // 2026-12-22: v1.0.2a1 の表は 9 列で、広い画面でも 1 行に並べると切れるため、表の並びはやめた。
+  // 2026-12-27: v1.1.1 の「対象プロジェクト一覧」の 7 列に変えた（実物は tests/fixtures/grift-me-sample/me.md.txt）。
   const OUTPUT_EXAMPLE_ROWS = [
-    ['プロジェクト', 'my-app'],
-    ['主な言語', 'py'],
-    ['本人変更 / 全体', '58 / 81'],
-    ['担った領域（本人 / 全体）', 'サーバー側の処理 28 / 51・テスト 23 / 23・文書 7 / 7'],
-    ['期間', '2024-01〜2025-11'],
-    ['テスト併修（同一コミット）', '0%（0/28 件）'],
-    ['単独テスト変更', '23 件'],
-    ['変更粒度（行数/ファイル数 中央値）', '18.0 行（IQR 12.0） / 2.0 件'],
-    ['履歴構造（取り込み方）', '履歴が一直線'],
+    ['リポジトリ', 'my-app'],
+    ['言語', 'py'],
+    ['実変更(期間)', '58 (24-01..25-11)'],
+    ['主要領域(2区分)', 'サーバー処理(48%), 文書(12%)'],
+    ['テスト併修(+単独)', '0%(+23)'],
+    ['粒度中央値 / 既存改修', '18行・2file / 改修84%'],
+    ['履歴構造', 'linear'],
   ] as const;
 
   // 並びは、画面の幅でなく、置かれた箱の幅（rem）で切り替わる。文字を 200% にしても切れない。

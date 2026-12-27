@@ -65,12 +65,12 @@ ${griftCli.verification}
 
 - 由来: Cor.株式会社のバリュー「事実を間に置く」から生まれた自社プロダクト
 - 対象: 人材紹介会社・SESの営業（推薦の理由を根拠とともに伝える）、自社開発企業の採用担当（候補者本人が共有した記録から、どんな仕事をしてきたかを確かめる）、内製化を進める企業の推進担当（内製化で社内エンジニアを採用する際にも活用できる）、エンジニア本人（経歴書に検算できる事実を添える）
-- 提供状況: CLIは公開中（PyPI「${griftCli.packageName}」、試験版は${griftCli.releasedOn}公開、${griftCli.license}ライセンス、Python ${griftCli.pythonRequires}）。${griftCli.alphaNote}紹介会社さま向けの画面はテスト導入（PoC）に向けて準備中です。
+- 提供状況: CLIは公開中（PyPI「${griftCli.packageName}」、v${griftCli.version}は${griftCli.releasedOn}公開、${griftCli.license}ライセンス、Python ${griftCli.pythonRequires}）。${griftCli.releaseNote}紹介会社さま向けの画面はテスト導入（PoC）に向けて準備中です。
 - 料金: CLIは無償です。人材紹介会社・SES企業・自社開発企業からテスト導入（PoC）の相談を受け付けています。対象と件数に応じて費用を個別にご案内します。企業向けの正式版は2027年の提供開始を目指しています。価格は未定です。
 - データの扱い: ${griftCli.dataHandling}どの記録を共有するかは本人が決めます。
 - 共有する前の配慮: ${griftCli.anonymize}${griftCli.disclosure}${griftCli.contributeDryRun}
 - 検算: grift verify は、一致（VERIFIED）・不一致（MISMATCH）・検証不能（CANNOT_VERIFY）のいずれかを返します。
-- 主な観測: ${observations}。関わり方は本人の同意が記録されているときだけ出す。手戻り率と磨き直しは傾向の記録で合否に使わない。コードの新しさは指定したときだけ出し、いまのコードの行が書かれてからの新しさを表す指数で、${tepFacts.survivalTauDays}日後に残った行の割合ではない。割合は「何件のうち何件か」と併せて示す。職種や能力の判定には使わない。試験版では、2〜3個の観測を組み合わせた「見られる傾向」も、根拠・統計確度・判定条件・確認観点を付けて、本人向けの1枚に出る（出ない人もいる）。CLIの出力での名前は下の「用語の対応」
+- 主な観測: ${observations}。関わり方は本人の同意が記録されているときだけ出す。手戻り率と磨き直しは傾向の記録で合否に使わない。コードの新しさは指定したときだけ出し、いまのコードの行が書かれてからの新しさを表す指数で、${tepFacts.survivalTauDays}日後に残った行の割合ではない。割合は「何件のうち何件か」と併せて示す。職種や能力の判定には使わない。2〜3個の観測を組み合わせた「見られる傾向」も、根拠・統計確度・判定条件・確認観点を付けて、本人向けの1枚に出る（出ない人もいる）。CLIの出力での名前は下の「用語の対応」
 - レポートの文と確認観点: grift me と grift actor のレポートに、記録から見える仕事の進め方（変えた部分の区分・変更のペース・テストの付け方・関わり方）を、件数と期間を添えた短い文で書き、この記録では見えないことを書き、面談で確認したいことを確認観点として続ける。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出さない。grift align は要求と記録の並びに、面談で確認したいことを確認観点として添える。文と確認観点は公開した決定表で数字から選び、AIは使わない。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは文の元になった数字のほう。人についての文と確認観点は、本人が名乗ったIDに同意の記録があるときだけ出し、それ以外は出していない理由を1文で書く。複数の人をまとめて出す一覧には文を出さない
 - 案件側の宣言との並び: 案件で求める作業の区分・テストの種類・変更のペースなどを案件側が項目ごとに書き出し（grift project）、grift align が候補者の記録と項目ごとに並べる。並びは${tepComparisonSummary}で、総合点・順位・合否・推薦は計算しない。本人が名乗ったIDに同意の記録があるときだけ、面談で確認したいことを確認観点として添える。grift align --team は要求を満たす人数だけを出し、${tepFacts.minTeamSize}人未満のチームでは集計しない
 ${validationText.llms}
@@ -98,7 +98,7 @@ ${en.description}
 - Measurement: ${en.griftCli.measurement.trim()}
 - Verification: ${en.griftCli.verification.trim()}
 - Data handling: ${en.griftCli.dataHandling.trim()}
-- Version: ${en.griftCli.alphaNote.trim()}
+- Version: ${en.griftCli.releaseNote.trim()}
 - [Home](${enUrl('/')}): sample output, uses by role, what is available now, validation, pricing
 - [What is TEP?](${enUrl('/tep/')}): what is counted, what the numbers cannot tell you, rules for counting, glossary
 - [Pricing and availability](${enUrl('/pricing/')}): the CLI is free; test deployments (PoC) are quoted individually; the full version is planned for 2027
@@ -134,11 +134,11 @@ ${tepTerms.map((term) => `| ${term.site} | ${term.plain} | ${tepCliText(term)} |
 
 ## 一次情報
 
-- 試験版の導入: ${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。
+- 導入: ${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。インストールせずに1回だけ試すときは ${griftCli.tryCommand} です。複数のリポジトリは ${griftCli.multiRepoCommand}、全プロジェクトの表の CSV は ${griftCli.csvCommand} で出します。
 - grift me の実行結果（トップの #product-demo）: ${griftCli.sampleNote}
 - GitHub: ${griftCli.github}
-- PyPI（試験版）: ${griftCli.releaseUrl}
-- PyPI（正式版）: ${griftCli.pypi}
+- PyPI（v${griftCli.version}）: ${griftCli.releaseUrl}
+- PyPI: ${griftCli.pypi}
 - 利用規範（norms）: ${griftCli.norms}
 - 指標の読み方（metrics-guide）: ${griftCli.metricsGuide}
 ${griftArticles.map((article) => `- Griftの思想（${article.platform}・代表 ${article.author}）: ${article.url}`).join('\n')}

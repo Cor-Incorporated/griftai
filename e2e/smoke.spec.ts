@@ -1866,7 +1866,7 @@ test.describe('共通の header と下の帯', () => {
     expect(backBox).not.toBeNull();
     expect(backBox!.height).toBeGreaterThanOrEqual(44);
 
-    await expect(header.getByRole('link', { name: '導入を相談する' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'テスト導入を相談する' })).toBeVisible();
   });
 
   test('390px: header は 56px で、menu の先頭に戻る link が在る', async ({ page }) => {
@@ -2079,7 +2079,7 @@ const PRICING_TAP_TARGETS: Array<{
   },
   { name: 'GitHubでGrift CLIを見る（エンジニアの方）', href: GITHUB_CLI },
   { name: '紹介会社・SESの営業の方へ', href: '/#for-sales' },
-  { name: '導入を相談する', menu: true, href: /source=grift-nav-header/ },
+  { name: 'テスト導入を相談する', menu: true, href: /source=grift-nav-header/ },
   { name: '料金', exact: true, menu: true, href: '/pricing' },
   { name: 'Cor. のサイトへ', menu: true, href: 'https://cor-jp.com/' },
 ];

@@ -2446,8 +2446,22 @@ test.describe('Value band: the links to the philosophy articles stay inside the 
           if (rect.right > innerWidth + 0.5)
             problems.push(`link が画面の右に出る: ${link.textContent?.trim()}`);
         }
-        if (document.documentElement.scrollWidth > innerWidth + 1)
-          problems.push('横スクロールが出る');
+        if (document.documentElement.scrollWidth > innerWidth + 1) {
+          // どの要素が画面の右に出たかを、右端の位置と一緒に挙げる（CI でだけ出るときの手がかり）
+          const wide = [...document.body.querySelectorAll('*')]
+            .map((node) => ({ node, rect: node.getBoundingClientRect() }))
+            .filter(({ rect }) => rect.width > 0 && rect.right > innerWidth + 1)
+            .sort((a, b) => b.rect.right - a.rect.right)
+            .slice(0, 3)
+            .map(({ node, rect }) => {
+              const name = `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ''}`;
+              const text = (node.textContent ?? '').trim().slice(0, 20);
+              return `${name}「${text}」right=${Math.round(rect.right)}`;
+            });
+          problems.push(
+            `横スクロールが出る（scrollWidth=${document.documentElement.scrollWidth}、innerWidth=${innerWidth}）: ${wide.join(' / ')}`
+          );
+        }
         return {
           direction: getComputedStyle(element).flexDirection,
           links: links.length,

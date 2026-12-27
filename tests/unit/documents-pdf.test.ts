@@ -3,12 +3,12 @@ import { griftCliDeck } from '../../src/config/documents';
 
 // 資料の本体（PDF）は非公開の R2 に置き、受付のあとに期限つきのリンクで渡す（src/lib/document-request/link.ts）。
 // このテストは、説明（documents.ts）が承認済み PDF の実測値からずれたら落ちるようにする。
-// 実測値は 2026-12-23 に、承認済みの元ファイル（
-// 7,233,547 byte・SHA-256 165cfb01…）へ pdfinfo を実行して確かめた。
+// 実測値は 2026-12-27 に、Canva から書き出した元ファイル（
+// 15,540,529 byte・SHA-256 287cdb15…）へ pdfinfo を実行して確かめた。
 const approvedPdf = {
-  bytes: 7233547,
-  pages: 13,
-  preparedOn: '2026-12-23',
+  bytes: 15540529,
+  pages: 14,
+  preparedOn: '2026-12-27',
 } as const;
 
 describe('griftCliDeck と、承認済み PDF', () => {

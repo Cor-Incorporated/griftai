@@ -158,7 +158,7 @@ const groupTexts: Record<string, GroupText> = {
   },
   patterns: {
     question: 'What tendencies appear in how the work was done',
-    note: 'Shown by grift me in the pre-release. Not used for pass or fail.',
+    note: 'Shown by grift me. Not used for pass or fail.',
     limit:
       'These do not evaluate ability or role. Each tendency comes with its evidence, statistical confidence, criteria and points to confirm. Statistical confidence is “low” when fewer than 100 items were counted and “medium” when there were 100 or more. One person may show several tendencies or none.',
     observations: [

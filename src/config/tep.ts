@@ -9,7 +9,8 @@
  * ほかの場所にキー名を書くと `npm run check:terms`（scripts/check-plain-terms.mjs）と e2e が落ちる。
  * 英語の指標名（test co-change など）とコマンド名は、元の語として括弧や脚注に出してよい。
  *
- * 事実の出典は Cor-Incorporated/grift-cli（v1.0.2a2。PyPI の配布物のコードで 2026-12-23 に確かめた。数は v1.0.0a1・v0.9.6 と同じ）。
+ * 事実の出典は Cor-Incorporated/grift-cli（v1.1.1。PyPI の配布物のコードで 2026-12-27 に確かめた。下の数の出典の file は
+ * v1.0.2a2 と同じ内容で、timeline.py は除外の内訳を数える処理が増えただけ。数は v1.0.2a2・v1.0.0a1・v0.9.6 と同じ）。
  * どの版で確かめたかは tepFactsConfirmedWith に書き、site.ts の griftCli.version と一致することを
  * tests/unit/tep-facts.test.ts が検査する。数は tepFacts にまとめた:
  * - 変えた部分: src/tep_core/v2_constants.py の SURFACES と path_surface.py（ファイルの場所と拡張子で分ける）
@@ -31,7 +32,7 @@
  * 版を上げるときは、公開リポジトリでの検証の数（validationFacts）も確かめ直す。
  * 2 つがずれると tests/unit/tep-facts.test.ts が両方の値を挙げて落ちる。
  */
-export const tepFactsConfirmedWith = '1.0.2a2';
+export const tepFactsConfirmedWith = '1.1.1';
 
 /** grift-cli のコードで決まっている数（確かめた版は tepFactsConfirmedWith）。本文に出す数はここから読む */
 export const tepFacts = {
@@ -81,7 +82,8 @@ export const patternFacts = {
 
 /**
  * 出典: grift-cli の `corpus/DISCRIMINANT-v2026.09.md`・`corpus/pins-v2026.11.toml`・
- * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6・v1.0.0a1・v1.0.2a2 で同じ値
+ * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6・v1.0.0a1・v1.0.2a2 で同じ値。
+ * v1.1.1 の grift me の参考値の行（A群 n=18・中央値 24%、117件）も同じ値
  * 傾向の目安の検証は `docs/adr/ADR-0007-work-patterns.md:54,56`（v1.0.0a1 から）
  */
 export const validationFacts = {
@@ -317,7 +319,7 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
   {
     id: 'patterns',
     question: 'どんな進め方の傾向が見られるか',
-    note: '試験版の grift me で出ます。合否には使いません。',
+    note: 'grift me で出ます。合否には使いません。',
     limit: patternLimit,
     observations: [
       {

@@ -9,52 +9,43 @@ const storiesDir = path.resolve(
   '../../src/content/stories'
 );
 
+// v1.1.1 から正式版。版を指定しないインストールで掲載中の版が入るので、どこにも ==版 や pipx を書かない。
 describe('install commands in the stories', () => {
-  it('pin the displayed version, like the install command on the site', () => {
-    const unpinned: string[] = [];
+  it('use the same unpinned uv command as the site', () => {
+    const mismatched: string[] = [];
     for (const file of readdirSync(storiesDir).filter((name) => name.endsWith('.md'))) {
       const body = readFileSync(path.join(storiesDir, file), 'utf8');
       for (const line of body.split('\n')) {
-        if (/install\s+grift-cli/.test(line) && !line.includes(`grift-cli==${griftCli.version}`)) {
-          unpinned.push(`${file}: ${line.trim()}`);
+        if (/install\s+grift-cli/.test(line) && line.trim() !== griftCli.installCommand) {
+          mismatched.push(`${file}: ${line.trim()}`);
         }
       }
     }
     expect(
-      unpinned,
-      `Expected every install line to pin grift-cli==${griftCli.version}, found: ${unpinned.join(' | ')}`
+      mismatched,
+      `Expected every install line to be "${griftCli.installCommand}", found: ${mismatched.join(' | ')}`
     ).toEqual([]);
   });
 });
 
 describe('Grift CLI release information', () => {
-  const { version, stableVersion, installCommand, alphaNote, stage } = griftCli;
+  const { version, installCommand, tryCommand, releaseNote, stage } = griftCli;
 
-  it('pins the install command when the displayed version is a pre-release', () => {
-    if (/[a-z]/i.test(version)) {
-      expect(installCommand, `Expected a pin of ==${version}, found "${installCommand}"`).toContain(
-        `==${version}`
-      );
+  it('shows a stable version', () => {
+    expect(version, `Expected a stable version, found ${version}`).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(stage, `Expected stage "stable", found "${stage}"`).toBe('stable');
+  });
+
+  it('does not pin the install command, so PyPI gives the displayed stable version', () => {
+    for (const command of [installCommand, tryCommand]) {
+      expect(command, `Expected no version pin, found "${command}"`).not.toContain('==');
     }
   });
 
-  it('names the displayed and stable versions in the alpha note', () => {
-    for (const releaseVersion of [version, stableVersion]) {
-      expect(
-        alphaNote,
-        `Expected ${releaseVersion} in the alpha note, found "${alphaNote}"`
-      ).toContain(releaseVersion);
-    }
-  });
-
-  it('keeps the stable version distinct from the displayed version', () => {
+  it('names the displayed version in the release note', () => {
     expect(
-      stableVersion,
-      `Expected a stable version different from ${version}, found ${stableVersion}`
-    ).not.toBe(version);
-  });
-
-  it('records the alpha stage', () => {
-    expect(stage, `Expected stage "alpha", found "${stage}"`).toBe('alpha');
+      releaseNote,
+      `Expected ${version} in the release note, found "${releaseNote}"`
+    ).toContain(version);
   });
 });

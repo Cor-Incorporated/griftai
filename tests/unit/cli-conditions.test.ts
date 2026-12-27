@@ -45,7 +45,7 @@ describe('Grift CLI の計測・検算とデータの扱い', () => {
     for (const text of [main, ...answers]) {
       expect(text).not.toMatch(unconditional);
     }
-    expect(main).toContain(griftCli.alphaNote);
+    expect(main).toContain(griftCli.releaseNote);
     expect(main).toContain('企業向けの正式版');
     expect(answers.join('')).toContain('企業向けの正式版');
   });

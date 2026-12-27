@@ -65,7 +65,7 @@ const pricingCards: PricingCard[] = [
   {
     name: 'Grift CLI',
     price: '無償（MITライセンス）',
-    description: griftCli.alphaNote,
+    description: griftCli.releaseNote,
     href: griftCli.github,
     cta: 'GitHubでGrift CLIを見る',
   },
@@ -87,45 +87,42 @@ const pricingCards: PricingCard[] = [
   },
 ];
 
-// CLI の README にある架空の履歴。要約の棒と明細表で同じ件数を使う。
+// 架空のリポジトリ my-app で v1.1.1 の grift me を実行した結果（tests/fixtures/grift-me-sample/me.md.txt）。
+// 値と見出しは実物の行の写し。合っているかは tests/unit/cli-output-label.test.ts が実物と照らす。
+// 要約の棒は、本人の変更 58 件の内訳（サーバー側の処理 28・テストだけの変更 23・文書 7）。
 const areas = [
-  { label: 'サーバー側', detailLabel: 'サーバー側の処理', count: 28, total: 51 },
-  { label: 'テスト', detailLabel: 'テスト', count: 23, total: 23 },
-  { label: '文書', detailLabel: '文書', count: 7, total: 7 },
+  { label: 'サーバー側', count: 28 },
+  { label: 'テスト', count: 23 },
+  { label: '文書', count: 7 },
 ];
-const total = areas.reduce((sum, area) => sum + area.total, 0);
+/** 集計内訳の「検出」の件数。merge・生成物・重複した差分などを除く前の数 */
+const total = 58;
 const viewpoint = '長期保守の中で優先していた品質維持・リファクタリングの方針';
-// 行の項目名と値は、v1.0.2a2 の grift me の「プロジェクトごとの関わり方（縦軸）」の表と同じ。
-const outputExample: OutputRow[] = [
-  { label: 'プロジェクト', value: 'my-app', strong: true },
-  { label: '主な言語', value: 'py' },
+const outputFunnel = '集計内訳: 検出 58 commit → 本人実変更 58 件（除外なし）';
+const outputSummaryHeading = '1. 開発実績・スタイルの要約';
+const outputSummary: OutputRow[] = [
+  { label: '主な言語・作業領域', value: 'py / サーバー処理（28件・48%）、文書（7件・12%）' },
+  { label: 'テストと検証', value: '同一コミット併修 0%（0/28 件）・単独テスト 23 件' },
   {
-    label: '本人変更 / 全体',
-    value: `${areas.reduce((sum, area) => sum + area.count, 0)} / ${total}`,
-    nowrap: true,
+    label: '公開検証データ参考値（repo単位・v2026.11・117件中計測対象68件）',
+    value: '全体中央値 14%（四分位範囲 5〜28%） / 検証文化のある公開OSS群（A群, n=18）中央値 24%',
   },
   {
-    label: '担った領域（本人 / 全体）',
-    value: areas.map((area) => `${area.detailLabel} ${area.count} / ${area.total}`).join('・'),
+    label: '変更粒度・改修傾向',
+    value:
+      '中央値 18 行（IQR 12）・2 file（IQR 1） | 既存改修 84%・新規追加 31% | 21日内fix更新 0%・再編集（磨き直し）21%（n=28）',
   },
-  { label: '期間', value: '2024-01〜2025-11', nowrap: true },
-  { label: 'テスト併修（同一コミット）', value: '0%（0/28 件）', nowrap: true },
-  { label: '単独テスト変更', value: '23 件', nowrap: true },
-  { label: '変更粒度（行数/ファイル数 中央値）', value: '18.0 行（IQR 12.0） / 2.0 件' },
-  { label: '履歴構造（取り込み方）', value: '履歴が一直線' },
 ];
-// 同じ出力の「見られる傾向」と「推定される特性（仮説）」から 1 つずつ。
+const outputTraitsHeading = '2. 条件合致した行動特性（固定閾値による機械抽出）';
+// 根拠・確度・直近1年・基準は、実物では「 | 」でつないだ 1 行。ここでは項目ごとに分けて並べる。
 const factSheets = [
   {
     title: '[複合観測] 長期・定期的な継続保守',
     rows: [
-      [
-        '根拠',
-        '2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更、変更 58 件 / 対象期間: 2024-01-05〜2025-11-06 / 直近1年（2024-11-13〜2025-11-12）: 31/58 件（53%）',
-      ],
-      ['統計確度', '低（n=58, n<100）'],
-      ['判定条件', '変更 ≥ 20 件、期間 ≥ 12 か月、活動月比率 ≥ 50%'],
-      ['確認観点', viewpoint],
+      ['根拠', '2024-01〜2025-11 の 23 か月のうち 23 か月（100%）で変更、変更 58 件'],
+      ['確度', '低（n=58）'],
+      ['直近1年', '31/58 件（53%）'],
+      ['基準', '変更 ≥ 20 件、期間 ≥ 12 か月、活動月比率 ≥ 50%'],
     ],
   },
   {
@@ -133,14 +130,34 @@ const factSheets = [
       '[単一観測] 同一コミットでのテスト更新が低比率（比率 ≤ 5%：テスト分離更新または別手段での検証）',
     rows: [
       ['根拠', '同一コミットでのテスト更新 0/28 件（0%） / 単独テスト変更 23 件'],
-      ['統計確度', '低（n=28, n<100）'],
-      ['判定条件', '本番コード変更に対する同一コミットでのテスト更新比率 ≤ 5%（本番変更 ≥ 20 件）'],
-      [
-        '確認観点',
-        '別コミットでのテスト追加有無、または自動テスト以外の検証手段（手動 QA・型検査・監視等）',
-      ],
+      ['確度', '低（n=28）'],
+      ['基準', '本番コード変更に対する同一コミットでのテスト更新比率 ≤ 5%（本番変更 ≥ 20 件）'],
     ],
   },
+  {
+    title: '[単一観測] 既存ファイル改修中心の変更（改修比率 ≥ 70%）',
+    rows: [
+      ['根拠', '既存ファイル改修 49/58 件（84%）'],
+      ['確度', '低（n=58）'],
+      ['基準', '既存ファイル改修コミット比率 ≥ 70%（母数 ≥ 20）'],
+    ],
+  },
+];
+const outputTableHeading = '3. 対象プロジェクト一覧';
+const outputExample: OutputRow[] = [
+  { label: 'リポジトリ', value: 'my-app', strong: true },
+  { label: '言語', value: 'py' },
+  { label: '実変更(期間)', value: '58 (24-01..25-11)', nowrap: true },
+  { label: '主要領域(2区分)', value: 'サーバー処理(48%), 文書(12%)' },
+  { label: 'テスト併修(+単独)', value: '0%(+23)', nowrap: true },
+  { label: '粒度中央値 / 既存改修', value: '18行・2file / 改修84%' },
+  { label: '履歴構造', value: 'linear' },
+];
+const outputViewpointsHeading = '4. 面談・自己振り返りでの確認観点';
+const outputViewpoints = [
+  viewpoint,
+  '別コミットでのテスト追加有無、または自動テスト以外の検証手段（手動 QA・型検査・監視等）',
+  '既存コード保守・改善における技術的負債対応やリファクタリングの進め方',
 ];
 
 export const home = {
@@ -157,8 +174,15 @@ export const home = {
   areas,
   total,
   viewpoint,
-  outputExample,
+  outputFunnel,
+  outputSummaryHeading,
+  outputSummary,
+  outputTraitsHeading,
   factSheets,
+  outputTableHeading,
+  outputExample,
+  outputViewpointsHeading,
+  outputViewpoints,
   deckCta: (format: string, pages: number): string =>
     `資料をダウンロード（${format}・${pages}ページ）`,
   title: 'Grift｜git履歴から確かめられる事実を取り出すOSS',
@@ -180,19 +204,24 @@ export const home = {
     'レポートに、面談で確認したいことが「確認観点」として並びます。本人が名乗ったIDに同意の記録がある場合に限ります。',
   cliDetailSummary: 'grift me の実行結果とコマンドを見る',
   cliFigureLabel: 'Grift CLI の使い方の例',
-  cmdInstall: '# インストール（alpha の版を指定）',
+  cmdInstall: '# インストール',
   cmdFirst: '# 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）',
-  cmdMulti: '# 複数のリポジトリをまとめて振り返る',
+  cmdTry: '# インストールも PATH の設定もせずに、今すぐ1回だけ試す',
+  cmdMulti: '# 複数のリポジトリをまとめて振り返る（親のフォルダを渡す）',
+  cmdCsv: '# 全プロジェクトの表を CSV に書き出す',
   cmdSave: '# 渡すために保存する',
   cmdAnon: '# リポジトリ名や作者名を伏せて保存する',
+  cmdDisclosure: '# 出す項目を絞って保存する（minimal・standard・full）',
+  cmdContribute: '# 研究用のデータとして出す前に、送る中身を画面で確かめる（送信はしない）',
   cmdVerify:
     '# 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）',
   outputLabel: 'grift me の実行結果',
   outputHeading: 'サンプルリポジトリで grift me を実行した結果',
-  outputIntro: '傾向は文章で言い切らず、根拠・統計確度・判定条件・確認観点で示します。',
+  outputIntro:
+    '数えるのは、merge・生成物や vendor・fork から引き継いだ記録・ほかのリポジトリと重なる差分を除いた、本人の変更です。除いた数は「集計内訳」の行に出ます。行動特性は文章で言い切らず、[複合観測]・[単一観測]・[横断観測] の印に、根拠（何件のうち何件か）・確度・直近1年の件数・固定の基準を添えて示します。[横断観測] は、複数のリポジトリをまとめて読んだときに出ます。',
   outputTableLabel: 'grift me の実行結果の表',
   outputReading:
-    '「テスト併修（同一コミット）」は、本番のコードを変えた28件のうち、同じコミットでテストも変えた件数です。0%でも、テストを書いていないとは限りません。この例では「単独テスト変更」が23件あり、テストは別のコミットで変えています。「変更粒度」は変更1件の大きさで、IQR（四分位範囲）は真ん中の半分の散らばりです。',
+    '「テスト併修」は、本番のコードを変えた28件のうち、同じコミットでテストも変えた割合です。0%でも、テストを書いていないとは限りません。この例ではテストだけを変えた「単独テスト」が23件あり、テストは別のコミットで書いています。そのため、二つの数を並べて出します。「公開検証データ参考値」は、公開リポジトリ117件のうち計測できた68件での同じ割合で、比べるための目安です。合否の線ではありません。「粒度」は変更1件の大きさで、IQR（四分位範囲）は真ん中の半分の散らばりです。「既存改修」は、すでにあるファイルを直した変更の割合です。',
   outputCaptionBefore: 'コマンドの詳細は',
   outputCaptionAfter: 'をご覧ください。',
   scenariosHeading: 'どんな場面で使うのか',

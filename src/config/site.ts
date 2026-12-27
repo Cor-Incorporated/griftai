@@ -36,13 +36,13 @@ export const social: SocialLinks = {
   github: 'https://github.com/Cor-Incorporated',
 };
 
-const cliVersion = '1.0.2a2';
-const stableVersion = '0.9.6';
+const cliVersion = '1.1.1';
 const pypi = 'https://pypi.org/project/grift-cli/';
 
 /**
  * Grift CLI（OSS）の公開情報。LP・FAQ・構造化データ・llms.txt の共通の出典。
  * 版を上げたら version / releasedOn を PyPI の公開日（JST）に合わせて更新する。
+ * v1.1.1 から正式版。版を指定しない `uv tool install grift-cli` で、この版が入る（PyPI で 2026-12-27 に確かめた）。
  */
 export const griftCli = {
   github: 'https://github.com/Cor-Incorporated/grift-cli',
@@ -52,13 +52,22 @@ export const griftCli = {
   metricsGuide: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/metrics-guide.md',
   validation: 'https://github.com/Cor-Incorporated/grift-cli/blob/main/docs/validation.md',
   packageName: 'grift-cli',
-  installCommand: `uv tool install grift-cli==${cliVersion}`,
+  installCommand: 'uv tool install grift-cli',
   firstRunCommand: 'grift me',
+  /** インストールも PATH の設定もせずに、1回だけ試すとき */
+  tryCommand: 'uvx --from grift-cli grift me',
+  /** 複数のリポジトリをまとめて振り返るとき（親のフォルダを渡す） */
+  multiRepoCommand: 'grift me ~/Developer',
+  /** 全プロジェクトの表を CSV に書き出すとき */
+  csvCommand: 'grift output ~/Developer --format csv -o projects.csv',
+  /** Windows で、インストールしたあとに grift を見つけられるようにする */
+  updateShellCommand: 'uv tool update-shell',
+  /** Windows（PowerShell）で uv を入れる */
+  windowsUvCommand: 'winget install --id=astral-sh.uv -e',
   version: cliVersion,
-  releasedOn: '2026-12-23',
-  stage: 'alpha',
-  stableVersion,
-  alphaNote: `v${cliVersion} は alpha（試験版）です。版を指定しない場合は正式版の v${stableVersion} が入り、grift me は使えません。`,
+  releasedOn: '2026-12-27',
+  stage: 'stable',
+  releaseNote: `v${cliVersion}（2026年12月27日公開）は正式版です。版を指定せずにインストールすると、この版が入ります。`,
   sampleNote: `v${cliVersion} をサンプルリポジトリで実行した結果です。`,
   measurement:
     '計測にAI（LLM）は使いません。入力範囲とコミット、Grift CLIの版、計測の定義と設定をそろえると、同じ数値になります。',
@@ -66,7 +75,7 @@ export const griftCli = {
     'grift verify でレポートの数値を検算できます。面談用の文章や本人の能力は検算の対象に含みません。',
   dataHandling:
     '通常の計測は手元のPCで行い、Cor.株式会社にデータを自動送信しません。利用者が公開リポジトリの情報取得などを指定した場合は、外部との通信が発生します。',
-  // 次の 3 つは v1.0.2a2 を架空のリポジトリで実行して確かめた（2026-12-23）。
+  // 次の 3 つは v1.1.1 を架空のリポジトリで実行して確かめた（2026-12-27。--anonymize と --disclosure-level minimal の後も grift verify は VERIFIED）。
   anonymize:
     'grift me や grift repo に --anonymize を付けると、リポジトリ名、作者名、主要な公開パッケージの一覧にない依存パッケージの名前を、連番や件数に置き換えます。読むためのレポート（Markdown）と検算用のデータ（JSON）の両方に効き、置き換えたあとも grift verify で検算できます。',
   disclosure:
@@ -97,7 +106,7 @@ export const griftArticles = [
  * LP に載せている情報の基準日。内容を更新したら合わせて更新する。
  * griftCli.releasedOn より前にしない（tests/unit/content-as-of.test.ts が検査する）。
  */
-export const contentAsOf = '2026-12-23';
+export const contentAsOf = '2026-12-27';
 
 /**
  * Legal configuration for privacy policy and terms pages.

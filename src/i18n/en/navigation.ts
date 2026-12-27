@@ -16,7 +16,7 @@ export const navigationEn: Navigation = {
     ],
     cta: [
       {
-        label: 'Ask about a trial',
+        label: 'Ask about a test deployment',
         href: corCta.griftTrial('grift-nav-header', 'en'),
         variant: 'primary',
       },

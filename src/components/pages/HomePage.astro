@@ -33,8 +33,15 @@ const {
   areas,
   total,
   viewpoint,
-  outputExample,
+  outputFunnel,
+  outputSummaryHeading,
+  outputSummary,
+  outputTraitsHeading,
   factSheets,
+  outputTableHeading,
+  outputExample,
+  outputViewpointsHeading,
+  outputViewpoints,
 } = t;
 ---
 
@@ -119,14 +126,26 @@ const {
 <span class="text-secondary">$</span> cd your-repo
 <span class="text-secondary">$</span> {griftCli.firstRunCommand}
 
+<span class="text-background/85">{t.cmdTry}</span>
+<span class="text-secondary">$</span> <span class={keepTogetherClass}>{griftCli.tryCommand}</span>
+
 <span class="text-background/85">{t.cmdMulti}</span>
-<span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>~/src/app</span> <span class={keepTogetherClass}>~/src/lib</span>
+<span class="text-secondary">$</span> <span class={keepTogetherClass}>{griftCli.multiRepoCommand}</span>
+
+<span class="text-background/85">{t.cmdCsv}</span>
+<span class="text-secondary">$</span> grift output ~/Developer <span class={keepTogetherClass}>--format csv</span> <span class={keepTogetherClass}>-o projects.csv</span>
 
 <span class="text-background/85">{t.cmdSave}</span>
 <span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--save-identity me-identity.toml</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me</span>
 
 <span class="text-background/85">{t.cmdAnon}</span>
 <span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--anonymize</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me-anon</span>
+
+<span class="text-background/85">{t.cmdDisclosure}</span>
+<span class="text-secondary">$</span> grift me <span class={keepTogetherClass}>--disclosure-level standard</span> <span class={keepTogetherClass}>--format both</span> <span class={keepTogetherClass}>--out me-standard</span>
+
+<span class="text-background/85">{t.cmdContribute}</span>
+<span class="text-secondary">$</span> grift contribute <span class={keepTogetherClass}>--dry-run</span>
 
 <span class="text-background/85">{t.cmdVerify}</span>
 <span class="text-secondary">$</span> grift verify me/me.json --repo . <span class={keepTogetherClass}>--identity me-identity.toml</span></code></pre>
@@ -136,6 +155,55 @@ const {
             <p class="max-w-[40em] text-sm leading-7 text-text-muted">
               <LbText>{griftCli.sampleNote}{t.outputIntro}</LbText>
             </p>
+            <p class="font-mono text-xs leading-6 text-text" data-testid="output-funnel">
+              {outputFunnel}
+            </p>
+            <h4 class="text-sm font-semibold text-text">{outputSummaryHeading}</h4>
+            <div class="@container">
+              <dl class="grid gap-3 text-sm leading-6 text-text" data-testid="output-summary">
+                {
+                  outputSummary.map((row) => (
+                    <div class="rounded-lg border border-border bg-background px-4 py-3 @min-[32rem]:grid @min-[32rem]:grid-cols-[12rem_1fr] @min-[32rem]:items-baseline @min-[32rem]:gap-4 @min-[48rem]:grid-cols-[18rem_1fr]">
+                      <dt class="text-xs font-semibold text-text-muted">{row.label}</dt>
+                      <dd
+                        class:list={[
+                          'mt-1 @min-[32rem]:mt-0',
+                          'strong' in row && row.strong && 'font-semibold',
+                        ]}
+                      >
+                        {'nowrap' in row && row.nowrap ? (
+                          <span class={keepTogetherClass}>{row.value}</span>
+                        ) : (
+                          row.value
+                        )}
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+            <h4 class="text-sm font-semibold text-text">{outputTraitsHeading}</h4>
+            <div class="space-y-3" data-testid="fact-sheets">
+              {
+                factSheets.map((sheet) => (
+                  <div class="rounded-lg border border-border bg-background px-4 py-3 text-sm leading-7">
+                    <p class="font-semibold text-text">{sheet.title}</p>
+                    <dl class="mt-2 space-y-2">
+                      {sheet.rows.map(([label, value]) => (
+                        <div class="sm:grid sm:grid-cols-[5rem_1fr] sm:gap-4">
+                          <dt class="text-xs leading-7 font-semibold text-text-muted">{label}</dt>
+                          <dd
+                            class="min-w-0 max-w-[40em] text-text"
+                            set:html={nowrapFacts(value)}
+                          />
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))
+              }
+            </div>
+            <h4 class="text-sm font-semibold text-text">{outputTableHeading}</h4>
             <div class="@container">
               <dl class="grid gap-3 text-sm leading-6 text-text" aria-label={t.outputTableLabel}>
                 {
@@ -162,26 +230,13 @@ const {
             <p class="max-w-[40em] text-sm leading-7 text-text-muted">
               <LbText>{t.outputReading}</LbText>
             </p>
-            <div class="space-y-3" data-testid="fact-sheets">
-              {
-                factSheets.map((sheet) => (
-                  <div class="rounded-lg border border-border bg-background px-4 py-3 text-sm leading-7">
-                    <p class="font-semibold text-text">{sheet.title}</p>
-                    <dl class="mt-2 space-y-2">
-                      {sheet.rows.map(([label, value]) => (
-                        <div class="sm:grid sm:grid-cols-[5rem_1fr] sm:gap-4">
-                          <dt class="text-xs leading-7 font-semibold text-text-muted">{label}</dt>
-                          <dd
-                            class="min-w-0 max-w-[40em] text-text"
-                            set:html={nowrapFacts(value)}
-                          />
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                ))
-              }
-            </div>
+            <h4 class="text-sm font-semibold text-text">{outputViewpointsHeading}</h4>
+            <ul
+              class="list-disc space-y-1 pl-5 text-sm leading-7 text-text"
+              data-testid="output-viewpoints"
+            >
+              {outputViewpoints.map((item) => <li>{item}</li>)}
+            </ul>
           </section>
           <figcaption
             class="border-t border-border px-4 py-3 text-xs leading-6 text-text-muted sm:px-6"

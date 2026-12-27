@@ -12,11 +12,11 @@ export const description =
 
 export const author = 'Cor.Inc.';
 
-const { version, stableVersion } = griftCli;
+const { version } = griftCli;
 
 export const griftCliEn: { [K in keyof typeof griftCli]: string } = {
   ...griftCli,
-  alphaNote: `v${version} is an alpha (pre-release). If you do not pin a version, the stable v${stableVersion} is installed, and grift me is not available in it. The report is written mainly in Japanese.`,
+  releaseNote: `v${version} (released on December 27, 2026) is the stable release. If you install without a version, you get this one. The report is written mainly in Japanese.`,
   sampleNote: `This is the result of running v${version} on a sample repository. The output is translated from Japanese.`,
   measurement:
     'No AI (LLM) is used in measurement. With the same input range and commits, Grift CLI version, metric definitions and settings, the numbers come out the same. ',

@@ -14,7 +14,7 @@ const offerings = [
     description: `A command-line tool that extracts verifiable facts from git history. ${griftCli.dataHandling}`,
     features: [
       `Install it with ${griftCli.installCommand} and try it with ${griftCli.firstRunCommand}`,
-      griftCli.alphaNote,
+      griftCli.releaseNote,
       griftCli.measurement,
       griftCli.verification,
       'Metric definitions, validation results and usage norms are public',

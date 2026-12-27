@@ -218,8 +218,10 @@ const corHomeUrl = siteLinksFor(locale).find((site) => site.id === 'cor')?.href;
     container: site-header / inline-size;
   }
   /* 広い画面で文字を大きくすると、横並びが収まらない。主要なリンクを次の行へ送る。
-     幅を文字の大きさ（rem）と比べ、既定の文字では当たらない。 */
-  @container site-header (width >= 1024px) and (width < 64rem) {
+     幅を文字の大きさ（rem）と比べ、既定の文字では当たらない（62.5rem は既定の文字で 1000px）。
+     下限は 1024px ではなく 1000px。幅を取るスクロールバーのある環境（Linux・Windows）では、
+     画面が 1024px でもヘッダーは約 1009px になり、1024px の下限では当たらなかった（2026-12-28、PR #218）。 */
+  @container site-header (width >= 1000px) and (width < 62.5rem) {
     #site-header > nav {
       flex-wrap: wrap;
       height: auto;
@@ -232,7 +234,7 @@ const corHomeUrl = siteLinksFor(locale).find((site) => site.id === 'cor')?.href;
       flex-wrap: wrap;
     }
     /* 相談のボタンも 2 行に折る。文言を「テスト導入を相談する」に長くしたら、1024px・文字 200% で
-       右の塊が頁の幅を超え、横スクロールが出た（2026-12-28、CI の Linux のフォント。PR #218）。 */
+       右の塊が頁の幅を超え、横スクロールが出た（2026-12-28、PR #218）。 */
     #site-header .header-cta {
       white-space: normal;
       max-width: 7em;

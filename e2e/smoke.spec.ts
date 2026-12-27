@@ -1863,7 +1863,7 @@ test.describe('共通の header と下の帯', () => {
     expect(backBox).not.toBeNull();
     expect(backBox!.height).toBeGreaterThanOrEqual(44);
 
-    await expect(header.getByRole('link', { name: '導入を相談する' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'テスト導入を相談する' })).toBeVisible();
   });
 
   test('390px: header は 56px で、menu の先頭に戻る link が在る', async ({ page }) => {
@@ -2076,7 +2076,7 @@ const PRICING_TAP_TARGETS: Array<{
   },
   { name: 'GitHubでGrift CLIを見る（エンジニアの方）', href: GITHUB_CLI },
   { name: '紹介会社・SESの営業の方へ', href: '/#for-sales' },
-  { name: '導入を相談する', menu: true, href: /source=grift-nav-header/ },
+  { name: 'テスト導入を相談する', menu: true, href: /source=grift-nav-header/ },
   { name: '料金', exact: true, menu: true, href: '/pricing' },
   { name: 'Cor. のサイトへ', menu: true, href: 'https://cor-jp.com/' },
 ];
@@ -2443,8 +2443,22 @@ test.describe('Value band: the links to the philosophy articles stay inside the 
           if (rect.right > innerWidth + 0.5)
             problems.push(`link が画面の右に出る: ${link.textContent?.trim()}`);
         }
-        if (document.documentElement.scrollWidth > innerWidth + 1)
-          problems.push('横スクロールが出る');
+        if (document.documentElement.scrollWidth > innerWidth + 1) {
+          // どの要素が画面の右に出たかを、右端の位置と一緒に挙げる（CI でだけ出るときの手がかり）
+          const wide = [...document.body.querySelectorAll('*')]
+            .map((node) => ({ node, rect: node.getBoundingClientRect() }))
+            .filter(({ rect }) => rect.width > 0 && rect.right > innerWidth + 1)
+            .sort((a, b) => b.rect.right - a.rect.right)
+            .slice(0, 3)
+            .map(({ node, rect }) => {
+              const name = `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ''}`;
+              const text = (node.textContent ?? '').trim().slice(0, 20);
+              return `${name}「${text}」right=${Math.round(rect.right)}`;
+            });
+          problems.push(
+            `横スクロールが出る（scrollWidth=${document.documentElement.scrollWidth}、innerWidth=${innerWidth}）: ${wide.join(' / ')}`
+          );
+        }
         return {
           direction: getComputedStyle(element).flexDirection,
           links: links.length,

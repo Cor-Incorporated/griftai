@@ -14,8 +14,11 @@ export const founder = {
   name: '寺田 康佑',
   alternateNames: ['寺田康佑', 'Kousuke Terada', 'Kosuke Terada', 'terisuke'],
   jobTitle: '代表取締役',
-  /** 著者欄の写真（cor-jp.com の k-terada-128.avif と同じ画像。64px 表示の 2 倍） */
-  avatar: '/images/k-terada-128.avif',
+  /**
+   * 著者欄の写真（cor-jp.com の k-terada-2026-128.avif と同じ画像。64px 表示の 2 倍）。
+   * 2026-12-28 に、前のイラストから新しい写真に替えた（Cor-Incorporated/corsweb2024#812 の 9b0a4068 の版）。
+   */
+  avatar: '/images/k-terada-2026-128.avif',
   /** 構造化データ用の写真（原寸） */
   image: 'https://cor-jp.com/assets/k-terada.avif',
   profileUrl: 'https://cor-jp.com/about/#founder-story',

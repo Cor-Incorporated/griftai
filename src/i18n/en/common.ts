@@ -43,7 +43,7 @@ export const common: typeof commonJa = {
     viewpointLabel: 'Point to confirm in the interview',
     period: 'There are recorded changes in all 23 months from January 2024 to November 2025.',
     changesBefore: "The person's changes",
-    changesAfter: (total) => ` of ${total}`,
+    changesAfter: (total) => ` of ${total} found`,
     area: (label, count) => `${label} ${count}`,
     limitsSummary: 'What this record alone cannot tell you',
     limits:

@@ -171,9 +171,9 @@ describe('英語の資料', () => {
   });
 
   it('英語の PDF の説明は実測値と同じで、前の URL は英語の資料のページへ転送する', () => {
-    // Grift Product Guide（英語）: 14 ページ・14,241,578 byte・SHA-256 05c11426…（2026-12-27 に pdfinfo で確認）
+    // Grift Product Guide（英語）: 14 ページ・14,539,187 byte・SHA-256 f960d0fa…（2026-12-28 に pdfinfo で確認）
     expect(griftCliDeckEn.pages).toBe(14);
-    expect(griftCliDeckEn.sizeLabel).toBe(`about ${Math.round(14241578 / 1024 / 1024)} MB`);
+    expect(griftCliDeckEn.sizeLabel).toBe(`about ${Math.round(14539187 / 1024 / 1024)} MB`);
     const redirects = readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8');
     expect(redirects).toContain(`${griftCliDeckEn.legacyHref} /en/materials/?from=legacy-pdf 302`);
     expect(siteContent('en').deck).toBe(griftCliDeckEn);

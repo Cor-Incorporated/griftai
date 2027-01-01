@@ -18,7 +18,7 @@ Mei, the tech lead, tried the rule on a public project of her own. She would hav
 
 Mei opened a Grift CLI summary a candidate had chosen to share. The recruiter read the dates aloud. The record covered one repository from January 2024 to November 2025.
 
-Of 28 production code changes, zero included a test change in the same commit. The next figure showed 23 separate test changes. The counts alone couldn’t tell them which fixes those tests covered. They had no record of the candidate’s design reviews or incident calls, either.
+Of 28 production code changes, zero included a test change in the same commit. The next figure showed 23 commits that changed tests without changing production code. The counts alone couldn’t tell them which fixes those tests covered. They had no record of the candidate’s design reviews or incident calls, either.
 
 ## One question for every interview
 

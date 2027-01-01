@@ -12,7 +12,7 @@ publishedDate: 2027-01-01
 
 “Do you write tests?” had produced four yeses in a row. Sam left a message for Elise in Sydney before going home.
 
-One applicant had chosen to share part of a Grift CLI summary for a personal project. The applicant had selected `[1]` in the interactive menu to read the reasons behind an observation and the suggested interview topics. Their note mentioned a fix for a date picker. The test came later.
+One applicant had chosen to share part of a Grift CLI summary for a personal project. The applicant had selected `[1]` in the interactive menu to read the reasons behind an observation and the suggested interview topics. In a separate note, the applicant explained that they had added a test after fixing a date picker.
 
 Sam asked Elise, “What would you want to know about that gap?”
 

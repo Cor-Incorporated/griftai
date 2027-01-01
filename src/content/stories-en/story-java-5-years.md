@@ -21,7 +21,7 @@ uv tool install grift-cli
 grift me
 ```
 
-The summary showed changes to tests in separate commits. In the interactive menu, Ken chose `[2]` to check the dates in the project table. He went back to Git and found the test he had added the evening before the fix.
+After Ken confirmed which changes to count, the summary showed how often he changed tests alongside production code. It also counted commits that changed tests without changing production code. In the interactive menu, Ken chose `[2]` and then `[s]` to check the dates in the project table. He went back to Git and found the test he had added the evening before the fix.
 
 ## Two lines on an English résumé
 

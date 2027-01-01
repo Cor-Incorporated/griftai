@@ -16,7 +16,7 @@ Jules was presenting two engineers for a database migration. He had put their pu
 
 ## A rehearsal with two different jobs
 
-Linh volunteered to run `grift me` on an open source migration tool she maintained. The summary separated her changes from merges and commits with no file changes. She chose to show Jules the part about the test files.
+Linh volunteered to run `grift me` on an open source migration tool she maintained. The summary separated her changes from merges and commits with no file changes. She chose to share the counts for tests changed alongside production code and tests changed separately.
 
 “I used a coding assistant to draft some sample rows,” she said. “I added the blank customer IDs myself. The old database allowed them.”
 

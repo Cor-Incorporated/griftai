@@ -1,0 +1,18 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import StoryPage from '@/components/pages/StoryPage.astro';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('storiesEn');
+  return stories.map((story: CollectionEntry<'storiesEn'>) => ({
+    params: { slug: story.id },
+    props: { story },
+  }));
+}
+
+interface Props {
+  story: CollectionEntry<'storiesEn'>;
+}
+---
+
+<StoryPage story={Astro.props.story} />

@@ -1,0 +1,30 @@
+---
+import NextStep from '@/components/common/NextStep.astro';
+import { getCurrentLocale } from '@/i18n';
+import { siteContent } from '@/i18n/content';
+import { storyCopy, materialsCopy } from '@/i18n/copy';
+import { corCta } from '@/lib/cor-cta';
+
+interface Props {
+  source: string;
+}
+
+const locale = getCurrentLocale(Astro.url);
+const t = storyCopy(locale);
+const { source } = Astro.props;
+// 日本語の詳細には既存の請求フォームがある。英語では資料ページに集約する。
+const secondary =
+  locale === 'en'
+    ? { label: materialsCopy(locale).h1, href: '/en/materials/' }
+    : { label: t.github, href: siteContent(locale).griftCli.github, isExternal: true };
+---
+
+<NextStep
+  heading={t.nextHeading}
+  lead={t.nextLead}
+  ctas={[
+    { label: t.trial, href: corCta.griftTrial(source, locale), primary: true, isExternal: true },
+    secondary,
+  ]}
+  width="reading"
+/>

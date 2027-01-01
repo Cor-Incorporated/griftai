@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { griftCliDeckEn } from '../../src/config/documents';
 import { isDocumentRequestEntryPath } from '../../src/config/document-request';
@@ -17,6 +17,7 @@ import {
   faqCopy,
   homeCopy,
   pricingCopy,
+  storyCopy,
   tepCopy,
 } from '../../src/i18n/copy';
 import { corCta, getCorUrl } from '../../src/lib/cor-cta';
@@ -28,6 +29,7 @@ const copies = {
   home: homeCopy,
   tep: tepCopy,
   pricing: pricingCopy,
+  story: storyCopy,
   faq: faqCopy,
   contact: contactCopy,
 };
@@ -54,7 +56,8 @@ describe('言語ごとの URL', () => {
     expect(getLocalizedUrl('/pricing', 'en')).toBe('/en/pricing/');
     expect(getLocalizedUrl('/tep/#what-test', 'en')).toBe('/en/tep/#what-test');
     expect(getLocalizedUrl('/#product-demo', 'en')).toBe('/en/#product-demo');
-    expect(getLocalizedUrl('/column/', 'en')).toBe('/column/');
+    expect(getLocalizedUrl('/column/', 'en')).toBe('/en/column/');
+    expect(getLocalizedUrl('/ai-estimate-automation/', 'en')).toBe('/ai-estimate-automation/');
     expect(getLocalizedUrl('https://example.com/faq/', 'en')).toBe('https://example.com/faq/');
   });
 
@@ -64,14 +67,35 @@ describe('言語ごとの URL', () => {
       expect(pair, path).not.toBeNull();
       expect(getAlternates(pair!.en), path).toEqual(pair);
     }
-    expect(getAlternates('/column/')).toBeNull();
+    expect(getAlternates('/ai-estimate-automation/')).toBeNull();
     expect(getAlternates('/en/404/')).toBeNull();
   });
 
   it('言語の切り替えは同じページへ、無ければその言語のトップへ移す', () => {
     expect(getSwitchUrl('/faq/', 'en')).toBe('/en/faq/');
     expect(getSwitchUrl('/en/faq/', 'ja')).toBe('/faq/');
-    expect(getSwitchUrl('/column/', 'en')).toBe('/en/');
+    expect(getSwitchUrl('/column/', 'en')).toBe('/en/column/');
+    expect(getSwitchUrl('/ai-estimate-automation/', 'en')).toBe('/en/');
+  });
+
+  it('推薦・採用の5本は日英の原稿・言語切替・トップのリンクがそろう', () => {
+    const paths = (dir: string) =>
+      readdirSync(new URL(`../../src/content/${dir}/`, import.meta.url))
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => `/column/${file.slice(0, -3)}/`)
+        .sort();
+    const ja = paths('stories');
+    expect(ja).toHaveLength(5);
+    expect(paths('stories-en')).toEqual(ja);
+    expect(LOCALIZED_PATHS.filter((path) => path.startsWith('/column/story-')).sort()).toEqual(ja);
+    for (const locale of ['ja', 'en'] as const) {
+      const { audiences, otherStories } = homeCopy(locale);
+      const links = [
+        ...audiences.map(({ story }) => story),
+        ...otherStories.map(({ href }) => href),
+      ];
+      expect(links.sort()).toEqual(ja.map((path) => getLocalizedUrl(path, locale)));
+    }
   });
 
   it('英語のページの相談先とコーポレートサイトは英語で開き、日本語の URL は変えない', () => {
@@ -101,10 +125,11 @@ describe('英語の文', () => {
     expect(left).toEqual([]);
   });
 
-  it('同じ数の項目を持つ（物語など、英語に無いと決めたものは除く）', () => {
+  it('同じ数の項目を持つ', () => {
     const [jaHome, enHome] = [homeCopy('ja'), homeCopy('en')];
     for (const key of [
       'audiences',
+      'otherStories',
       'flowSteps',
       'faqPreview',
       'pricingCards',
@@ -164,16 +189,25 @@ describe('英語の文', () => {
 
 describe('英語の資料', () => {
   it('英語のページからの請求を受け付ける', () => {
-    for (const path of ['/en/', '/en/tep/', '/en/pricing/', '/en/faq/', '/en/contact/']) {
+    for (const path of [
+      '/en/',
+      '/en/tep/',
+      '/en/pricing/',
+      '/en/faq/',
+      '/en/contact/',
+      '/en/materials/',
+    ]) {
       expect(isDocumentRequestEntryPath(path), path).toBe(true);
     }
     expect(isDocumentRequestEntryPath('/en/privacy/')).toBe(false);
   });
 
   it('英語の PDF の説明は実測値と同じで、前の URL は英語の資料のページへ転送する', () => {
-    // Grift Product Guide（英語）: 14 ページ・14,539,187 byte・SHA-256 f960d0fa…（2026-12-28 に pdfinfo で確認）
+    // Grift Product Guide（英語）: 14 ページ・5,362,832 byte・SHA-256 c51242af…
+    expect(griftCliDeckEn.preparedOn).toBe('2026-12-29');
+    expect(griftCliDeckEn.note).toContain('Grift CLI v1.1.2 as of December 29, 2026');
     expect(griftCliDeckEn.pages).toBe(14);
-    expect(griftCliDeckEn.sizeLabel).toBe(`about ${Math.round(14539187 / 1024 / 1024)} MB`);
+    expect(griftCliDeckEn.sizeLabel).toBe(`about ${Math.round(5362832 / 1024 / 1024)} MB`);
     const redirects = readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8');
     expect(redirects).toContain(`${griftCliDeckEn.legacyHref} /en/materials/?from=legacy-pdf 302`);
     expect(siteContent('en').deck).toBe(griftCliDeckEn);

@@ -14,6 +14,7 @@ const SCAN_ROOTS = [
   join(ROOT, 'src/config'),
   join(ROOT, 'src/i18n'),
   join(ROOT, 'src/content/stories'),
+  join(ROOT, 'src/content/stories-en'),
   join(ROOT, 'src/content/articles'),
   join(ROOT, 'src/content/news'),
 ];

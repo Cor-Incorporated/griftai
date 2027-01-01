@@ -65,7 +65,7 @@ for (const path of LOCALIZED_PATHS) {
 }
 
 test('英語の無いページは hreflang を出さず、切り替えは英語のトップへ移す', async ({ page }) => {
-  await page.goto('/column/');
+  await page.goto('/ai-estimate-automation/');
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
   await expect(page.locator('#english-notice')).toHaveCount(0);
   await expect(page.locator('[data-language-switch] a:visible')).toHaveAttribute('href', '/en/');
@@ -141,4 +141,68 @@ test.describe('英語のブラウザ', () => {
 test('日本語のブラウザには、英語への案内を出さない', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#english-notice')).toBeHidden();
+});
+
+const guides = LOCALIZED_PATHS.filter((path) => path.startsWith('/column/story-')).map(
+  (path) => `/en${path}`
+);
+
+test('英語の一覧は推薦・採用の5本だけを載せ、相談と資料に進める', async ({ page }) => {
+  await page.goto('/en/column/');
+  const paths = await page
+    .locator('main a[href^="/en/column/story-"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(paths).toEqual(guides);
+  await expect(page.locator('main a[href*="intent=contract-dev"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/en/materials/"]')).toBeVisible();
+  await expect(page.locator('main a[href*="source=grift-guides-index"]')).toHaveAttribute(
+    'href',
+    /locale=en/
+  );
+  const collection = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((nodes) =>
+      nodes
+        .map((node) => JSON.parse(node.textContent ?? '{}'))
+        .find((item) => item['@type'] === 'CollectionPage')
+    );
+  expect(collection.hasPart.map(({ url }: { url: string }) => new URL(url).pathname)).toEqual(
+    guides
+  );
+});
+
+for (const guide of guides) {
+  test(`${guide} は架空例と明記し、関連記事・資料・相談を英語で開く`, async ({ page }) => {
+    await page.goto(guide);
+    await expect(page.locator('article header')).toContainText('fictional');
+    await expect(page.getByTestId('article-author')).toBeVisible();
+    await expect(page.locator('article a[href="/en/column/"]')).toBeVisible();
+    await expect(page.locator('[data-document-request]')).toHaveCount(0);
+    const others = await page
+      .locator('article a[href^="/en/column/story-"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(others).toEqual(guides.filter((path) => path !== guide));
+    const trial = page.locator('article a[href*="intent=grift-team-beta"]');
+    await expect(trial).toHaveAccessibleName('Ask about a test deployment');
+    const params = new URL((await trial.getAttribute('href'))!).searchParams;
+    expect(params.get('source')).toBe(`grift-story-${guide.split('/')[3]}`);
+    expect(params.get('locale')).toBe('en');
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((nodes) => nodes.map((node) => JSON.parse(node.textContent ?? '{}')));
+    expect(blocks.find((block) => block['@type'] === 'Article')?.inLanguage).toBe('en');
+    const breadcrumbs = blocks.filter((block) => block['@type'] === 'BreadcrumbList');
+    expect(breadcrumbs).toHaveLength(1);
+    expect(
+      breadcrumbs[0].itemListElement.map(({ item }: { item: string }) => new URL(item).pathname)
+    ).toEqual(['/en/', '/en/column/', guide]);
+    await page.locator('article a[href="/en/materials/"]').click();
+    await expect(page.locator('[data-document-request]')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+}
+
+test('英語の採用コラム一覧と各話がサイトマップに載る', async ({ request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  for (const path of ['/en/column/', ...guides]) expect(xml).toContain(`${path}</loc>`);
 });

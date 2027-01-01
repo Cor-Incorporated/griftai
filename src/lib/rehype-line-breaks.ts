@@ -2,8 +2,8 @@
  * Markdown の本文に、文と塊の印（span.lb-sentence / span.lb-clause）を付ける rehype の部品。
  * 決まりは docs/design/layout-rules.md の R1。文字は 1 字も変えない（印と class だけを足す）。
  *
- * 対象: src/content/{articles,news,stories}/ の本文の p・li（直下の文）・h1〜h3。
- * このサイトは日本語だけなので、言語は ja で固定する。
+ * 対象: src/content/{articles,news,stories,stories-en}/ の本文の p・li（直下の文）・h1〜h3。
+ * 英語のコラムは見出しの改行だけを扱い、段落は英語のまま折り返す。
  *
  * 飛ばす物: pre・code（code block）・table・数式・画像だけの段落・見出しの後ろの
  * 見出しの link（heading-link）・脚注の一覧。a・strong・em・行の中の code は
@@ -21,7 +21,7 @@ type HastNode = {
 };
 type AstroVFile = { path?: string; history?: string[] };
 
-const CONTENT_FILE = /[\\/]src[\\/]content[\\/](articles|news|stories)[\\/].+\.mdx?$/;
+const CONTENT_FILE = /[\\/]src[\\/]content[\\/](articles|news|stories|stories-en)[\\/].+\.mdx?$/;
 const HEADINGS = new Set(['h1', 'h2', 'h3']);
 const BLOCKS = new Set([
   'p',
@@ -43,9 +43,11 @@ const BLOCKS = new Set([
 // 中に印を付けない入れ物。脚注は section、数式の表示は katex-display。
 const SKIP_CLASSES = ['katex-display', 'math-display', 'footnotes'];
 
-/** content の file の path が対象（articles・news・stories）か。このサイトは ja で固定 */
+/** 対象のコレクション名から Markdown の言語を選ぶ。 */
 export function lineBreakLocaleOf(filePath: string | undefined): string | null {
-  return CONTENT_FILE.test(filePath ?? '') ? 'ja' : null;
+  const collection = CONTENT_FILE.exec(filePath ?? '')?.[1];
+  if (!collection) return null;
+  return collection === 'stories-en' ? 'en' : 'ja';
 }
 
 function classesOf(node: HastNode): string[] {

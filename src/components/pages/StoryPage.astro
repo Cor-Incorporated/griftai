@@ -1,0 +1,175 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import StoryCard from '@/components/common/StoryCard.astro';
+import ArticleAuthor from '@/components/common/ArticleAuthor.astro';
+import DocumentDownload from '@/components/common/DocumentDownload.astro';
+import LbHeading from '@/components/common/LbHeading.astro';
+import LbText from '@/components/common/LbText.astro';
+import { siteConfig } from '@/config';
+
+import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
+import { siteContent } from '@/i18n/content';
+import { commonCopy, storyCopy } from '@/i18n/copy';
+import StoryNextStep from '@/components/common/StoryNextStep.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+
+interface Props {
+  story: CollectionEntry<'stories'> | CollectionEntry<'storiesEn'>;
+}
+
+const { story } = Astro.props;
+const locale = getCurrentLocale(Astro.url);
+const english = locale === 'en';
+const t = storyCopy(locale);
+const { griftArticles, griftCli } = siteContent(locale);
+const { Content } = await render(story);
+const stories: Props['story'][] = english
+  ? await getCollection('storiesEn')
+  : await getCollection('stories');
+const otherStories = stories
+  .filter((other) => other.id !== story.id)
+  .sort((a, b) => a.data.order - b.data.order);
+const home = getLocalizedUrl('/', locale);
+const index = getLocalizedUrl('/column/', locale);
+const pageUrl = `${siteConfig.url}${index}${story.id}/`;
+const source = `grift-story-${story.id}`;
+
+// SEO.astro の自動 breadcrumb（2階層）は /column/ 配下では出さず、ここで3階層を出す。
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  '@id': `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: commonCopy(locale).breadcrumbHome,
+      item: `${siteConfig.url}${home}`,
+    },
+    { '@type': 'ListItem', position: 2, name: t.index, item: `${siteConfig.url}${index}` },
+    { '@type': 'ListItem', position: 3, name: story.data.title, item: pageUrl },
+  ],
+};
+---
+
+<MarketingLayout
+  title={story.data.title}
+  titleTag={`${story.data.title}${english ? ' | ' : '｜'}Grift`}
+  description={story.data.description}
+  type="article"
+  publishedDate={story.data.publishedDate}
+  tags={['Grift', t.tag, story.data.who]}
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  <BreadcrumbNav
+    items={[{ label: t.index, href: index }, { label: story.data.title }]}
+    width="reading"
+  />
+  <article class="pt-8 pb-section wrap-anywhere">
+    <div class="mx-auto max-w-reading px-4 sm:px-6 lg:px-8">
+      <header class="space-y-4">
+        <p class="text-sm font-semibold text-primary">
+          {story.data.who}
+        </p>
+        <LbHeading
+          as="h1"
+          class="text-3xl font-bold text-balance text-text sm:text-4xl"
+          text={story.data.title}
+        />
+        <p class="text-lg leading-8 text-text-muted text-pretty">
+          <LbText>{story.data.lead}</LbText>
+        </p>
+        <p class="text-sm text-text-muted">{t.fiction}</p>
+      </header>
+
+      <div
+        class="prose sm:prose-lg mt-10 max-w-none dark:prose-invert prose-headings:text-text prose-a:text-primary prose-pre:break-words prose-pre:whitespace-pre-wrap"
+      >
+        <Content />
+      </div>
+      <p class="mt-8 text-sm leading-7 text-text-muted">
+        <LbText>{t.version(griftCli.version)}</LbText>
+      </p>
+    </div>
+    {english && <StoryNextStep source={source} />}
+    <div class="mx-auto max-w-reading px-4 sm:px-6 lg:px-8">
+      <div class:list={[!english && 'mt-14']}>
+        <ArticleAuthor heading={t.author} />
+      </div>
+
+      <section class="mt-14 rounded-2xl border border-border bg-surface p-4 sm:p-6">
+        <LbHeading as="h2" class="text-lg font-semibold text-text" text={t.background} />
+        <p class="mt-2 text-sm leading-7 text-text-muted text-pretty">
+          <LbText>{story.data.problem}</LbText>
+        </p>
+        <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <li>
+            <a
+              href={`${home}#problem`}
+              class="flex h-full items-center justify-between gap-1 sm:gap-3 rounded-xl border border-border bg-background p-2 sm:p-4 text-sm font-semibold text-text no-underline transition hover:border-primary/45 hover:text-primary"
+            >
+              <span class="min-w-0 wrap-anywhere">{t.problem}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${home}#value`}
+              class="flex h-full items-center justify-between gap-1 sm:gap-3 rounded-xl border border-border bg-background p-2 sm:p-4 text-sm font-semibold text-text no-underline transition hover:border-primary/45 hover:text-primary"
+            >
+              <span class="min-w-0 wrap-anywhere">{t.promises}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+          {
+            griftArticles.map((article) => (
+              <li>
+                <a
+                  href={article.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="flex h-full items-center justify-between gap-1 sm:gap-3 rounded-xl border border-border bg-background p-2 sm:p-4 text-sm font-semibold text-text no-underline transition hover:border-primary/45 hover:text-primary"
+                >
+                  <span class="min-w-0 wrap-anywhere">{t.article(article.platform)}</span>{' '}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="mt-14">
+        <LbHeading as="h2" class="text-2xl font-semibold text-text" text={t.related} />
+        <ul class="mt-6 grid gap-4 grid-cols-1">
+          {
+            otherStories.map((other) => (
+              <li>
+                <StoryCard
+                  href={`${index}${other.id}/`}
+                  cta={t.more}
+                  who={other.data.who}
+                  title={other.data.title}
+                />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-6 text-sm">
+          <a href={index} class="font-semibold text-primary hover:underline">{t.all} →</a>
+        </p>
+      </section>
+
+      {
+        !english && (
+          <div class="mt-14">
+            <DocumentDownload />
+          </div>
+        )
+      }
+    </div>
+  </article>
+
+  {!english && <StoryNextStep source={source} />}
+</MarketingLayout>

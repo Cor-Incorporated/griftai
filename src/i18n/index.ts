@@ -2,8 +2,8 @@
  * 言語の決まり（docs/adr/ADR-0009-bilingual-site.md）。
  *
  * - 日本語はルート直下、英語は `/en/`。日本語の URL は変えない。
- * - 正本は日本語。英語があるページは LOCALIZED_PATHS に書く。hreflang、言語の切り替え、サイトマップ、
- *   資料請求の入口はこの一覧から作るので、英語のページを足したらここにも足す。
+ * - 正本は日本語。英語があるページは LOCALIZED_PATHS に書く。hreflang、言語の切り替え、サイトマップは
+ *   この一覧から作るので、英語のページを足したらここにも足す。
  */
 export const LOCALES = ['ja', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -17,6 +17,12 @@ export const LOCALIZED_PATHS: readonly string[] = [
   '/faq/',
   '/contact/',
   '/materials/',
+  '/column/',
+  '/column/story-recommendation-reason/',
+  '/column/story-java-5-years/',
+  '/column/story-ai-activity/',
+  '/column/story-score-cutoff/',
+  '/column/story-inhouse-hiring-interview/',
   '/privacy/',
   '/terms/',
 ];

@@ -37,11 +37,14 @@ const contactUrl = corCta.griftTrial('grift-pricing', locale);
   <section class="border-b border-border bg-background">
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <LbHeading as="h2" class="text-xl font-bold text-text" text={t.summaryHeading} />
-      <dl class="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
+      <dl class="mt-4 grid gap-4 md:grid-cols-3">
         {
-          offerings.map((item) => (
-            <div class="min-w-0 rounded-2xl border border-border bg-background p-4 sm:p-6">
-              <dt class="font-semibold text-text">{item.name}</dt>
+          [...offerings, t.upcoming].map((item) => (
+            <div class="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6">
+              <dt class="font-semibold wrap-anywhere text-text">
+                <span class="mb-2 block text-sm font-medium text-primary">{item.status}</span>
+                {item.name}
+              </dt>
               <dd class="mt-2 text-2xl font-bold wrap-anywhere text-text">{item.price}</dd>
               <dd class="mt-2 text-sm wrap-anywhere text-text-muted">{item.target}</dd>
             </div>

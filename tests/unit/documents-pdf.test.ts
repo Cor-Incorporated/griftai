@@ -2,35 +2,34 @@ import { describe, expect, it } from 'vitest';
 import { griftCliDeck } from '../../src/config/documents';
 
 // 資料の本体（PDF）は非公開の R2 に置き、受付のあとに期限つきのリンクで渡す（src/lib/document-request/link.ts）。
-// このテストは、説明（documents.ts）が承認済み PDF の実測値からずれたら落ちるようにする。
-// 実測値は 2026-12-28 に、Canva から書き出した元ファイル（
-// 15,826,479 byte・SHA-256 b223c286…）へ pdfinfo を実行して確かめた。
-const approvedPdf = {
-  bytes: 15826479,
+// 14 ページの企業向け資料。基準日は表紙の記載。SHA-256 1593705d…
+const productGuide = {
+  bytes: 6334508,
   pages: 14,
-  preparedOn: '2026-12-28',
+  preparedOn: '2026-12-29',
 } as const;
 
-describe('griftCliDeck と、承認済み PDF', () => {
+describe('griftCliDeck と、配布用 PDF', () => {
   it('legacyHref は、外部の記事がリンクしている URL のまま', () => {
     expect(griftCliDeck.legacyHref).toBe('/downloads/grift-cli-overview.pdf');
   });
 
-  it('pages は、承認済み PDF のページ数と同じ', () => {
+  it('pages は、配布用 PDF のページ数と同じ', () => {
     expect(griftCliDeck.pages, `documents.ts の pages は ${griftCliDeck.pages}`).toBe(
-      approvedPdf.pages
+      productGuide.pages
     );
   });
 
-  it('sizeLabel は、承認済み PDF の大きさ（MB に丸めた値）と同じ', () => {
-    const actual = `約${Math.round(approvedPdf.bytes / 1024 / 1024)}MB`;
+  it('sizeLabel は、配布用 PDF の大きさ（MB に丸めた値）と同じ', () => {
+    const actual = `約${Math.round(productGuide.bytes / 1024 / 1024)}MB`;
     expect(
       griftCliDeck.sizeLabel,
-      `documents.ts の sizeLabel は ${griftCliDeck.sizeLabel}、承認済み PDF の大きさは ${approvedPdf.bytes} byte（${actual}）`
+      `documents.ts の sizeLabel は ${griftCliDeck.sizeLabel}、配布用 PDF の大きさは ${productGuide.bytes} byte（${actual}）`
     ).toBe(actual);
   });
 
-  it('preparedOn は、承認済み PDF の作成日（pdfinfo の CreationDate）と同じ', () => {
-    expect(griftCliDeck.preparedOn).toBe(approvedPdf.preparedOn);
+  it('preparedOn は、配布用 PDF の基準日と同じ', () => {
+    expect(griftCliDeck.note).toContain('2026年12月29日時点（Grift CLI v1.1.2）');
+    expect(griftCliDeck.preparedOn).toBe(productGuide.preparedOn);
   });
 });

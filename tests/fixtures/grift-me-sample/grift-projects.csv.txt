@@ -1,0 +1,2 @@
+project,tier,main_language,person_commits,project_commits,production_commits,production_with_tests,test_cochange_pct,test_only_commits,top_areas,first_date,last_date,active_months,integration_style,shallow,lines_median,lines_iqr,files_median,files_iqr,file_mode_denominator,modify_existing_commits,modify_existing_pct,new_file_commits,new_file_pct
+my-app,major,py,58,81,28,0,0,23,"サーバー処理(48%), 文書(12%)",2024-01-05,2025-11-06,23,linear,false,18,12,2,1,58,49,84,18,31

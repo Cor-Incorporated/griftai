@@ -1,86 +1,143 @@
 ---
+import { Icon } from 'astro-icon/components';
 import LbHeading from '@/components/common/LbHeading.astro';
 import { getCurrentLocale, getLocalizedUrl } from '@/i18n';
-import { commonCopy } from '@/i18n/copy';
+import { commonCopy, homeCopy } from '@/i18n/copy';
 import { siteContent } from '@/i18n/content';
 
-// 項目名は /tep/ と共通。ここでは1件の履歴をどう読むかだけを示す。
 const locale = getCurrentLocale(Astro.url);
 const t = commonCopy(locale).showcase;
+const { demo, areas, total, viewpointNote } = homeCopy(locale);
 const { griftCli, tep } = siteContent(locale);
-const testGroup = tep.observationGroups.find((group) => group.id === 'test');
-const testObservation = testGroup?.observations[0];
+const testObservation = tep.observationGroups.find((group) => group.id === 'test')?.observations[0];
 if (!testObservation) throw new Error('TEPのテストの観測項目がありません');
-const testLabel = tep.label(testObservation);
-interface Props {
-  areas: readonly { label: string; count: number }[];
-  total: number;
-  /** 出力の「確認観点」の文。面談で本人に聞くこと */
-  viewpoint: string;
-}
-const { areas, total, viewpoint } = Astro.props;
 const changes = areas.reduce((sum, item) => sum + item.count, 0);
+// my-app の本番変更はサーバー側のみ。テストだけを変えた件数は併修率の分母に入れない。
+const [production, testsOnly] = areas;
 ---
 
 <article id="product-demo" aria-label={t.label} class="record min-w-0 scroll-mt-24">
   <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-    <span>{t.heading}</span>
-    <span class="text-sky-200">{t.badge}</span>
+    <span class="inline-flex items-center gap-2">
+      <Icon name="lucide:git-branch" size={18} aria-hidden="true" />my-app
+    </span>
+    <span>{t.badge}</span>
   </div>
-  <p class="mt-6 text-sm text-sky-200">{t.viewpointLabel}</p>
-  <LbHeading as="h2" class="mt-1 font-bold text-white" text={viewpoint} />
-  <p class="mt-4">{t.period}</p>
-  <p class="mt-4 flex flex-wrap items-baseline gap-x-2 text-sm">
-    {t.changesBefore}
-    <strong class="text-5xl font-bold tabular-nums">{changes}</strong>{t.changesAfter(total)}
-  </p>
-  <ul class="mt-3 grid gap-1 text-sm tabular-nums">
-    {
-      areas.map((area) => (
-        <li style={`--share:${(area.count / changes) * 100}%`}>{t.area(area.label, area.count)}</li>
-      ))
-    }
+  <p class="mt-5 text-sm">{t.changesBefore} <strong>{changes}</strong>{t.changesAfter(total)}</p>
+  <div class="mt-2 flex h-2 gap-1 overflow-hidden rounded-sm" aria-hidden="true">
+    {areas.map((area) => <span style={`flex:${area.count}`} />)}
+  </div>
+  <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    {areas.map((area) => <li>{t.area(area.label, area.count)}</li>)}
   </ul>
-  <slot />
-  <p class="mt-3 text-xs text-slate-200">{griftCli.sampleNote}</p>
-  <details class="mt-5 border-t border-white/30 pt-4">
-    <summary class="cursor-pointer font-semibold">{t.limitsSummary}</summary>
-    <p class="mt-3 text-sm">
-      {t.limits}
-    </p>
+  <dl class="results">
+    <div>
+      <dt>{demo.together}</dt>
+      <dd><strong>0</strong> / {production.count}{demo.unit}</dd>
+    </div>
+    <div>
+      <dt>{demo.separate}</dt>
+      <dd><strong>{testsOnly.count}</strong>{demo.unit}</dd>
+    </div>
+  </dl>
+  <p class="mt-3 text-sm">{demo.reading}</p>
+  <div class="mt-5 border-l-2 border-current pl-4">
+    <p class="text-sm">{demo.questionLabel}</p>
+    <LbHeading as="h2" class="mt-1 font-bold" text={demo.question} />
+  </div>
+  <details class="mt-5 border-t border-white/30 pt-3 text-sm">
+    <summary class="cursor-pointer py-2 font-semibold">{t.limitsSummary}</summary>
+    <p class="mt-2">{t.period}{locale === 'en' ? ' ' : ''}{t.limits}</p>
+    <div class="mt-3">{viewpointNote}</div>
     <a
-      class="mt-2 inline-block text-sm underline underline-offset-4"
-      href={getLocalizedUrl('/tep/#what-test', locale)}>{t.readMore(testLabel)}</a
+      class="mt-2 inline-block py-2 underline underline-offset-4"
+      href={getLocalizedUrl('/tep/#what-test', locale)}
     >
+      {t.readMore(tep.label(testObservation))}
+    </a>
   </details>
+  <p class="mt-1 text-sm">{griftCli.sampleNote}</p>
 </article>
 
 <style>
   .record {
+    --production: var(--color-on-band-link);
+    --testing: #77e1cc;
+    --docs: var(--color-on-band);
     background: var(--color-band);
-    color: #fff;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
-    border-radius: 1.25rem;
+    color: var(--color-on-band);
+    padding: clamp(18px, 2.5vw, 36px);
+    border-radius: var(--radius-panel);
     overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
   .record :global(h2) {
-    font-size: clamp(1.25rem, 2.2vw, 1.875rem);
-    line-height: 1.55;
+    color: var(--color-on-band);
+    font-size: clamp(1.2rem, 1.85vw, 1.625rem);
+    line-height: 1.5;
   }
-  .record li {
-    display: grid;
-    grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr);
-    align-items: center;
-    column-gap: 0.5em;
+  .record > p:last-child,
+  .record > div:first-child > span:last-child,
+  .record dt {
+    color: var(--color-on-band-muted);
   }
-  .record li::after {
+  .record :is(a, summary),
+  .record > div:has(h2) {
+    color: var(--color-on-band-link);
+  }
+  [aria-hidden] > span:nth-child(1),
+  li:nth-child(1)::before {
+    background: var(--production);
+  }
+  [aria-hidden] > span:nth-child(2),
+  li:nth-child(2)::before {
+    background: var(--testing);
+  }
+  [aria-hidden] > span:nth-child(3),
+  li:nth-child(3)::before {
+    background: var(--docs);
+  }
+  li::before {
     content: '';
-    width: var(--share);
-    height: 0.5rem;
+    display: inline-block;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    margin-right: 0.5em;
     border-radius: 2px;
-    background: var(--color-on-band-link);
+  }
+  .results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.25rem;
+    border-block: 1px solid rgb(255 255 255 / 0.28);
+    padding-block: 1rem;
+  }
+  .results > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-inline-end: 12px;
+  }
+  .results > div + div {
+    border-inline-start: 1px solid rgb(255 255 255 / 0.28);
+    padding-inline: 16px 0;
+  }
+  dt {
+    font-size: 0.875rem;
+  }
+  dd {
+    margin-top: 0.5rem;
+    font-size: 1.125rem;
+  }
+  dd strong {
+    margin-right: 0.1em;
+    font-size: clamp(2.25rem, 3.8vw, 3.375rem);
+    line-height: var(--leading-figure);
+  }
+  .results > div + div strong {
+    color: var(--testing);
   }
   .record :focus-visible {
-    outline-color: #fff;
+    outline-color: var(--color-on-band);
   }
 </style>

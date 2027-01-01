@@ -21,24 +21,24 @@ const audiences = [
   {
     id: 'for-sales',
     label: '人材紹介会社・SESの営業の方へ',
-    title: '推薦の理由を伝える',
-    body: '案件で求められる仕事と、本人が担った範囲を並べます。企業に伝えることと、本人に聞くことを分けて整理できます。',
+    title: '「保守の経験あり」をどう伝えるか',
+    body: '既存ファイルを直した記録を本人と見ます。どの機能を任されていたかを聞き、推薦の理由に添えます。',
     linkLabel: '推薦の理由を聞き返された営業の話を読む →',
     story: '/column/story-recommendation-reason/',
   },
   {
     id: 'for-hiring',
     label: '自社開発企業の採用担当・内製化を進める企業の推進担当の方へ',
-    title: '面談の準備をする',
-    body: '保守やテストの記録を見ながら、入社後に任せたい仕事について本人と話せます。',
+    title: '入社後の仕事に合わせて聞く',
+    body: 'テストの整備を任せたいときは、テストを追加した記録を見ます。どんな不具合を防ぎたかったのかを聞きます。',
     linkLabel: '面接で何を聞くか迷った採用担当の話を読む →',
     story: '/column/story-inhouse-hiring-interview/',
   },
   {
     id: 'for-engineers',
     label: 'エンジニアの方へ',
-    title: '経歴書に仕事の記録を添える',
-    body: '自分の仕事を手元で確かめます。どの記録を共有するかは、ご自身で決められます。',
+    title: '「Java経験5年」に何を添えるか',
+    body: '自分で公開できる仕事を選び、変更の記録を添えます。設計の判断やレビューでの役割は、自分の言葉で補います。',
     linkLabel: '経歴書に仕事の仕方を書き足した話を読む →',
     story: '/column/story-java-5-years/',
   },
@@ -78,7 +78,7 @@ const pricingCards: PricingCard[] = [
     cta: 'テスト導入を相談する',
   },
   {
-    name: '企業向けの正式版',
+    name: '営業・採用向けの画面',
     price: '準備中',
     description:
       'テスト導入の結果を踏まえ、2027年の提供開始を目指しています。価格は決まっていません。',
@@ -87,7 +87,7 @@ const pricingCards: PricingCard[] = [
   },
 ];
 
-// 架空のリポジトリ my-app で v1.1.1 の grift me を実行した結果（tests/fixtures/grift-me-sample/me.md.txt）。
+// 架空のリポジトリ my-app で v1.1.2 の grift me を実行した結果（tests/fixtures/grift-me-sample/me.md.txt）。
 // 値と見出しは実物の行の写し。合っているかは tests/unit/cli-output-label.test.ts が実物と照らす。
 // 要約の棒は、本人の変更 58 件の内訳（サーバー側の処理 28・テストだけの変更 23・文書 7）。
 const areas = [
@@ -96,9 +96,10 @@ const areas = [
   { label: '文書', count: 7 },
 ];
 /** 集計内訳の「検出」の件数。merge・生成物・重複した差分などを除く前の数 */
-const total = 58;
+const total = 60;
 const viewpoint = '長期保守の中で優先していた品質維持・リファクタリングの方針';
-const outputFunnel = '集計内訳: 検出 58 commit → 本人実変更 58 件（除外なし）';
+const outputFunnel =
+  '集計内訳: 検出 60 commit → 本人実変更 58 件（除外: merge 1 件 / ファイル変更なし等 1 件）';
 const outputSummaryHeading = '1. 開発実績・スタイルの要約';
 const outputSummary: OutputRow[] = [
   { label: '主な言語・作業領域', value: 'py / サーバー処理（28件・48%）、文書（7件・12%）' },
@@ -160,6 +161,20 @@ const outputViewpoints = [
   '既存コード保守・改善における技術的負債対応やリファクタリングの進め方',
 ];
 
+const comparison: OutputRow[] = [
+  { label: 'プロジェクト', value: 'my-app' },
+  { label: '区分', value: '主要' },
+  { label: '主な言語', value: 'py' },
+  { label: '本人変更 / 全体', value: '58 / 81' },
+  { label: '主要領域（2区分）', value: 'サーバー処理(48%), 文書(12%)' },
+  { label: 'テスト併修（同一コミット）', value: '0%（0/28 件）' },
+  { label: '単独テスト変更', value: '23 件' },
+  { label: '変更粒度（中央値・IQR）', value: '18行 (IQR 12) / 2file (IQR 1)' },
+  { label: '既存改修 / 新規追加', value: '改修 84% / 新規 31%' },
+  { label: '期間', value: '2024-01〜2025-11' },
+  { label: '履歴構造', value: '履歴が一直線' },
+];
+
 export const home = {
   audiences,
   /** 「ほかの物語」の行。物語の無い言語では空にする */
@@ -181,79 +196,110 @@ export const home = {
   factSheets,
   outputTableHeading,
   outputExample,
+  comparison,
   outputViewpointsHeading,
   outputViewpoints,
   deckCta: (format: string, pages: number): string =>
     `資料をダウンロード（${format}・${pages}ページ）`,
-  title: 'Grift｜git履歴から確かめられる事実を取り出すOSS',
-  titleTag: 'Grift｜git履歴から推薦・採用の根拠を確かめる',
-  ogTitle: 'git履歴から推薦・採用の根拠を確かめる｜Grift',
+  title: 'Grift｜Gitの記録を面談の質問と推薦文に活かす',
+  titleTag: 'Grift｜Gitの記録を面談の質問と推薦文に活かす',
+  ogTitle: 'Gitの記録を面談の質問と推薦文に活かす｜Grift',
   kicker: '人材紹介会社・SESの営業や自社の採用担当の方へ',
-  h1: 'gitの変更履歴から、推薦・採用の根拠を確かめる',
-  lead: '経歴書に、推薦する理由を添えたい。候補者本人が共有した記録から、変えた箇所やテストの付け方を確かめ、面談で聞くことを整理できます。',
-  leadLink: '出力の読み方を見る',
+  h1: '経歴書を読み返しても、推薦理由が書けない',
+  lead: '「保守を担当」とある人に、面談で何を聞くか。候補者がGriftで開発履歴（Git）を集計し、共有する記録を選びます。テストの変更件数を見て、どんな不具合を防ごうとしたのかを聞けば、本人の工夫を推薦文に添えられます。',
+  leadLink: 'テストの記録と質問例を見る',
   cliPrice: '無償',
   cliPriceNote: '本人が手元で実行',
   trialName: 'テスト導入（PoC）',
   trialPrice: '個別にご案内',
-  trialPriceNote: '営業向け画面は準備中',
+  trialPriceNote: '営業・採用向け画面は準備中',
   trialCta: 'テスト導入を相談する',
   receptionNote: 'ご相談はCor.株式会社のAI受付で承ります。',
-  githubCta: 'GitHubでGrift CLIを見る（エンジニアの方）',
+  githubCta: 'GitHubでGrift CLIを見る',
+  demo: {
+    together: '本番コードと一緒にテストを変更',
+    separate: 'テストだけを変更',
+    unit: '件',
+    questionLabel: '面談での質問例',
+    question: 'このテストでは、どんな不具合を防ごうとしましたか？',
+    reading: '同時に変えた記録が0件でも、テストを書いていないとは限りません。',
+  },
   viewpointNote:
-    'レポートに、面談で確認したいことが「確認観点」として並びます。本人が名乗ったIDに同意の記録がある場合に限ります。',
-  cliDetailSummary: 'grift me の実行結果とコマンドを見る',
-  cliFigureLabel: 'Grift CLI の使い方の例',
-  cmdInstall: '# インストール',
-  cmdFirst: '# 自分の記録を1枚にまとめる（メールと件数を確かめて yes と入力）',
-  cmdTry: '# インストールも PATH の設定もせずに、今すぐ1回だけ試す',
-  cmdMulti: '# 複数のリポジトリをまとめて振り返る（親のフォルダを渡す）',
-  cmdCsv: '# 全プロジェクトの表を CSV に書き出す',
-  cmdSave: '# 渡すために保存する',
-  cmdAnon: '# リポジトリ名や作者名を伏せて保存する',
-  cmdDisclosure: '# 出す項目を絞って保存する（minimal・standard・full）',
-  cmdContribute: '# 研究用のデータとして出す前に、送る中身を画面で確かめる（送信はしない）',
-  cmdVerify:
-    '# 受け取った側は、同じリポジトリで再計算して検算する（VERIFIED と出れば、数字が計算し直した値と一致）',
+    '面談で確認したいことを「確認観点」として表示するのは、本人が名乗ったIDに同意の記録がある場合に限ります。',
+  cliDetailSummary: 'Grift CLIを試す手順と実行結果を見る',
+  cliFigureLabel: 'Grift CLIの使い方と出力例',
+  cmdInstall:
+    'uvを用意し、対象のリポジトリで実行します。メールアドレスと件数を確かめてから yes と入力します。',
+  cmdTry: 'インストールやPATH設定なしで1回試す',
+  cmdMulti: '親フォルダ内の複数のリポジトリをまとめて調べる',
+  windows: 'Windowsでの導入手順とPowerShellのよくある質問',
   outputLabel: 'grift me の実行結果',
-  outputHeading: 'サンプルリポジトリで grift me を実行した結果',
+  outputHeading: '最初に約15行の要点を表示します',
   outputIntro:
-    '数えるのは、merge・生成物や vendor・fork から引き継いだ記録・ほかのリポジトリと重なる差分を除いた、本人の変更です。除いた数は「集計内訳」の行に出ます。行動特性は文章で言い切らず、[複合観測]・[単一観測]・[横断観測] の印に、根拠（何件のうち何件か）・確度・直近1年の件数・固定の基準を添えて示します。[横断観測] は、複数のリポジトリをまとめて読んだときに出ます。',
+    '対話式の端末では、要点の下で番号を選べます。[1]・[2]・[4] は同じ集計を使います。[3] は選んだリポジトリを別に集計します。',
+  menuLabel: '番号を選んで表示例を切り替える',
+  menu: ['根拠と確認観点', 'プロジェクト比較表', '匿名統計の確認と提供', '全文の表示'],
+  outputEvidence:
+    '条件に合う記録には、根拠と確度、該当する場合は直近1年の件数が付きます。[単一観測] は一つの指標、[複合観測] は複数の指標、[横断観測] は複数のリポジトリに基づきます。',
+  outputFull:
+    '全文を一度に見るには grift me --full を使います。行数は記録によって変わります。約45行のレポートから、4つの節を抜き出しました。',
+  outputFilter:
+    'マージを除き、設定に応じて自動生成ファイルや外部ライブラリも除きます。分岐元から引き継いだ履歴や重複する差分は、判別できた分を除きます。',
   outputTableLabel: 'grift me の実行結果の表',
   outputReading:
-    '「テスト併修」は、本番のコードを変えた28件のうち、同じコミットでテストも変えた割合です。0%でも、テストを書いていないとは限りません。この例ではテストだけを変えた「単独テスト」が23件あり、テストは別のコミットで書いています。そのため、二つの数を並べて出します。「公開検証データ参考値」は、公開リポジトリ117件のうち計測できた68件での同じ割合で、比べるための目安です。合否の線ではありません。「粒度」は変更1件の大きさで、IQR（四分位範囲）は真ん中の半分の散らばりです。「既存改修」は、すでにあるファイルを直した変更の割合です。',
+    '公開リポジトリの値は参考用です。採用の基準には使えません。変更粒度は変更1件の大きさで、IQRは中央の50%が占める幅です。',
+  comparisonHeading: '11列の比較表を保存する',
+  comparisonBody:
+    'メニューからMarkdown、CSV、JSONで保存できます。ここではMarkdownの1行分を縦に並べました。同じ期間の全員の変更81件のうち、本人の変更は58件です。',
+  mdLabel: 'Markdownで保存（grift-projects.md）',
+  csvLabel: '24列のCSVで保存（grift-projects.csv）',
+  contributeHeading: '匿名統計を送る前に手元で確認する',
+  contributeBody:
+    '統計の提供は任意です。事前にレポートを作る必要はありません。指標の割合は10ポイント刻みで、件数は対数で区切った範囲で示します。集計対象の人数とコミット総数は実数で残ります。',
+  checksHeading: '次の5項目が含まれないかを検査します',
+  checks: ['コード本文', 'ファイルパス', 'メールアドレス', 'リポジトリ名とURL', '作者名'],
+  previewNote:
+    'この操作では送信しません。内容を確認してから提供するかを決めます。結果が実感に合うかを任意で3択から答えられます。',
+  sharing: '共有する項目を選び、数値を検算する',
+  glossaryLink: '匿名統計と開示範囲の用語を見る',
+  cmdVerifyReport: 'リポジトリ用のJSONを元のリポジトリで検算する',
+  cmdSave: '本人のIDの設定とレポートを別に保存する',
+  cmdVerify: '同じリポジトリと本人の設定を使って再計算する',
   outputCaptionBefore: 'コマンドの詳細は',
   outputCaptionAfter: 'をご覧ください。',
-  scenariosHeading: 'どんな場面で使うのか',
+  scenariosHeading: '経歴書に何を添え、面談で何を聞くか',
   scenariosWho1: 'Griftを使うのは、営業や採用担当の方、',
   scenariosWho2: '内製化を進める企業の推進担当の方、',
   scenariosWho3: 'エンジニア本人です。',
   scenariosNavLabel: '立場別の使い方',
-  statusHeading: '今使える機能と準備中の機能',
-  statusNow: '提供中',
-  statusNowBody: 'エンジニアが手元の履歴から数値を取り出すツールです。計測に生成AIは使いません。',
-  statusNowLink: '各指標の数え方と限界を見る →',
-  statusNowGithub: '→ GitHubでGrift CLIを見る',
+  statusHeading: 'Griftの提供状況とテスト導入の例',
+  statusNow: '無償公開中',
+  statusNowBody:
+    'エンジニアが自分のPCで変更を集計し、開示する項目を選びます。計測に生成AIは使いません。',
+  statusNowLink: '指標の数え方と限界を見る',
+  statusNowGithub: 'GitHubで使い方を読む',
+  statusTrial: '個別相談受付中',
+  statusTrialBody:
+    '例えば保守担当の募集なら、案件の条件と本人が共有した記録を見比べます。推薦文や面談の質問を一緒に検討します。',
   statusNext: '準備中',
-  statusNextName: '営業向けの画面',
+  statusNextName: '営業・採用向けの画面',
   statusNextBody:
-    '営業や人事の方が記録を読み解き、案件で求められる経験と照らし合わせるための画面を準備しています。',
-  statusNextLink: 'テスト導入の対象と費用を見る →',
-  statusNextContact: 'Cor.のAI受付で相談する →',
+    '案件に必要な経験と本人の記録を見比べる画面です。テスト導入の結果を踏まえ、2027年の提供開始を目指します。',
+  statusNextLink: '対象と費用を見る',
   whoTerm: '誰が使うか',
   whoBody:
     '人材紹介会社・SESの営業、自社開発企業の採用担当、内製化を進める企業の推進担当、エンジニア本人です。',
   whoPhrase: '内製化を進める企業の推進担当',
   valueNote:
     'Cor.の価値観のひとつは「事実を間に置く」です。Griftでは、本人と話すきっかけになる記録を示します。',
-  compareHeading: '経歴書と一緒に見るとき',
+  compareHeading: '履歴に残らない仕事は、本人に聞く',
   compareBody:
-    '会議での判断や、記録に残らなかった仕事は分かりません。観測できない項目をゼロ点として扱いません。',
+    '設計会議での判断や口頭のレビューは、Gitの記録だけでは分かりません。記録のない仕事を経験ゼロとは扱いません。',
   compareResume: '経歴書',
-  compareResumeBody: '担当した役割と背景を読みます。',
+  compareResumeBody: '「決済システムの保守を担当」という記載から役割を知ります。',
   compareTest: '実技テスト',
-  compareTestBody: '課題への取り組み方を見ます。',
-  compareGriftBody: '日々の変更と保守の記録をたどります。',
+  compareTestBody: '指定した課題で、不具合をどう調べるかを見ます。',
+  compareGriftBody: '日々の修正とテストの記録を見て、検証の進め方を聞きます。',
   flowHeading: '記録を推薦につなげるまで',
   proofHeadingBefore: '公開リポジトリ',
   proofHeadingAfter: '件で確かめたこと',
@@ -268,17 +314,16 @@ export const home = {
   promisesHeading: 'Griftの3つの約束',
   promise1: '点数を付けません。',
   promise1Body: '本人に聞くことを具体的にします。',
-  promise2: '数値を検算できます。',
-  promise2Body: '入力範囲とコミット、CLIの版、計測の定義と設定をそろえます。',
-  promise3: '共有は本人が決めます。',
-  promise3Body:
-    '通常の計測で、当社に記録を自動送信することはありません。名前を伏せたり、項目を絞ったりして渡せます。',
+  promise2: '同じ条件なら同じ数値です。',
+  promise2Body: '対象とコミット、CLIの版、定義と設定をそろえ、grift verify で検算できます。',
+  promise3: '通常の計測では送信しません。',
+  promise3Body: '名前を伏せるか、どの項目を誰に渡すかは、本人が決めます。',
   pricingHeading: '料金と提供状況',
   pricingLink: '料金とテスト導入の進め方を見る →',
   pypiLink: 'PyPIで配布版を見る →',
   faqHeading: 'よくある質問',
   faqLink: 'FAQをすべて見る',
-  ctaHeading: '推薦で困っていることを相談する',
+  ctaHeading: '推薦や面談の準備を試したい方へ',
   ctaBody:
     '運営会社のCor.株式会社がAI受付で承ります。最初のご相談に、候補者の個人情報や実際のコード、機密資料、認証情報は不要です。',
   ctaContactLink: '相談前のご案内',

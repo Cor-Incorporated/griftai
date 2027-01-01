@@ -1,4 +1,4 @@
-import { readdirSync, renameSync, rmdirSync } from 'node:fs';
+import { renameSync, rmdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
@@ -12,11 +12,6 @@ import { rehypeLineBreaks } from './src/lib/rehype-line-breaks';
 import { publishedSlugs } from './scripts/lib/cms-publish.mjs';
 
 const siteUrl = process.env.SITE_URL || siteConfig.url;
-
-// Grift のストーリー（/column/<id>/）。src/content/stories の .md と1対1。
-const storyPaths = readdirSync(new URL('./src/content/stories/', import.meta.url))
-  .filter((file) => file.endsWith('.md'))
-  .map((file) => `/column/${file.replace(/\.md$/, '')}/`);
 
 const contentPaths = (dir, prefix) =>
   publishedSlugs(fileURLToPath(new URL(dir, import.meta.url))).map((slug) => `${prefix}${slug}/`);
@@ -56,7 +51,6 @@ export default defineConfig({
           // 日本語と英語の両方があるページ
           ...LOCALIZED_PATHS.flatMap((path) => Object.values(getAlternates(path) ?? {})),
           // 納品された SEO コンテンツ（コラム）
-          '/column/',
           '/ai-estimate-automation/',
           '/ai-tool-requirement-definition/',
           '/automation-ai-develop-estimate/',
@@ -69,7 +63,6 @@ export default defineConfig({
           '/tool-upstream-process-ai/',
           '/articles/',
           '/news/',
-          ...storyPaths,
           ...contentPaths('./src/content/articles/', '/articles/'),
           ...contentPaths('./src/content/news/', '/news/'),
         ]);
@@ -82,7 +75,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  // markdown の本文（articles・news・stories）に、文と塊の印を付ける（docs/design/layout-rules.md の R1）。
+  // markdown の本文（articles・news・stories・stories-en）に、文と塊の印を付ける（docs/design/layout-rules.md の R1）。
   markdown: {
     processor: unified({ rehypePlugins: [rehypeLineBreaks] }),
   },

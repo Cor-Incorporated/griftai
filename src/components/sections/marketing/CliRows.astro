@@ -1,0 +1,30 @@
+---
+import { keepTogetherClass } from '@/lib/nowrap-pins';
+import type { home } from '@/i18n/ja/home';
+
+interface Props {
+  rows: typeof home.outputExample;
+  label?: string;
+  testId?: string;
+}
+const { rows, label, testId } = Astro.props;
+---
+
+<div class="@container">
+  <dl
+    class="divide-y divide-border border-y border-border text-sm leading-6"
+    aria-label={label}
+    data-testid={testId}
+  >
+    {
+      rows.map((row) => (
+        <div class="py-3 @min-[32rem]:grid @min-[32rem]:grid-cols-[12rem_1fr] @min-[32rem]:items-baseline @min-[32rem]:gap-4 @min-[48rem]:grid-cols-[18rem_1fr]">
+          <dt class="font-semibold text-text-muted">{row.label}</dt>
+          <dd class:list={['mt-1 min-w-0 @min-[32rem]:mt-0', row.strong && 'font-semibold']}>
+            {row.nowrap ? <span class={keepTogetherClass}>{row.value}</span> : row.value}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>

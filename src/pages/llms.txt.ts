@@ -65,13 +65,13 @@ ${griftCli.verification}
 
 - 由来: Cor.株式会社のバリュー「事実を間に置く」から生まれた自社プロダクト
 - 対象: 人材紹介会社・SESの営業（推薦の理由を根拠とともに伝える）、自社開発企業の採用担当（候補者本人が共有した記録から、どんな仕事をしてきたかを確かめる）、内製化を進める企業の推進担当（内製化で社内エンジニアを採用する際にも活用できる）、エンジニア本人（経歴書に検算できる事実を添える）
-- 提供状況: CLIは公開中（PyPI「${griftCli.packageName}」、v${griftCli.version}は${griftCli.releasedOn}公開、${griftCli.license}ライセンス、Python ${griftCli.pythonRequires}）。${griftCli.releaseNote}紹介会社さま向けの画面はテスト導入（PoC）に向けて準備中です。
+- 提供状況: CLIは公開中（PyPI「${griftCli.packageName}」、v${griftCli.version}は${griftCli.releasedOn}公開、${griftCli.license}ライセンス、Python ${griftCli.pythonRequires}）。${griftCli.releaseNote}営業・採用向けの読み解き画面は準備中です。
 - 料金: CLIは無償です。人材紹介会社・SES企業・自社開発企業からテスト導入（PoC）の相談を受け付けています。対象と件数に応じて費用を個別にご案内します。企業向けの正式版は2027年の提供開始を目指しています。価格は未定です。
 - データの扱い: ${griftCli.dataHandling}どの記録を共有するかは本人が決めます。
 - 共有する前の配慮: ${griftCli.anonymize}${griftCli.disclosure}${griftCli.contributeDryRun}
 - 検算: grift verify は、一致（VERIFIED）・不一致（MISMATCH）・検証不能（CANNOT_VERIFY）のいずれかを返します。
-- 主な観測: ${observations}。関わり方は本人の同意が記録されているときだけ出す。手戻り率と磨き直しは傾向の記録で合否に使わない。コードの新しさは指定したときだけ出し、いまのコードの行が書かれてからの新しさを表す指数で、${tepFacts.survivalTauDays}日後に残った行の割合ではない。割合は「何件のうち何件か」と併せて示す。職種や能力の判定には使わない。2〜3個の観測を組み合わせた「見られる傾向」も、根拠・統計確度・判定条件・確認観点を付けて、本人向けの1枚に出る（出ない人もいる）。CLIの出力での名前は下の「用語の対応」
-- レポートの文と確認観点: grift me と grift actor のレポートに、記録から見える仕事の進め方（変えた部分の区分・変更のペース・テストの付け方・関わり方）を、件数と期間を添えた短い文で書き、この記録では見えないことを書き、面談で確認したいことを確認観点として続ける。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出さない。grift align は要求と記録の並びに、面談で確認したいことを確認観点として添える。文と確認観点は公開した決定表で数字から選び、AIは使わない。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは文の元になった数字のほう。人についての文と確認観点は、本人が名乗ったIDに同意の記録があるときだけ出し、それ以外は出していない理由を1文で書く。複数の人をまとめて出す一覧には文を出さない
+- 主な観測: ${observations}。関わり方は本人の同意が記録されているときだけ出す。21日内fix更新と再編集（磨き直し）は傾向の記録で合否に使わない。コードの新しさは指定したときだけ出し、いまのコードの行が書かれてからの新しさを表す指数で、${tepFacts.survivalTauDays}日後に残った行の割合ではない。割合は「何件のうち何件か」と併せて示す。職種や能力の判定には使わない。行動特性は条件に合うときに根拠・統計確度・判定条件・確認観点を付けて示す。CLIの出力での名前は下の「用語の対応」
+- レポートの文と確認観点: grift me は作業領域やテストの件数を要約し、条件に合う行動特性があるときは確認観点も示す。grift actor は変更のペースやテストの付け方を件数と期間を添えて説明し、この記録では見えないことを書き、面談で確認したいことを確認観点として続ける。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出さない。grift align は要求と記録の並びに、面談で確認したいことを確認観点として添える。文と確認観点は公開した決定表で数字から選び、AIは使わない。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは文の元になった数字のほう。人についての文と確認観点は、本人が名乗ったIDに同意の記録があるときだけ出し、それ以外は出していない理由を1文で書く。複数の人をまとめて出す一覧には文を出さない
 - 案件側の宣言との並び: 案件で求める作業の区分・テストの種類・変更のペースなどを案件側が項目ごとに書き出し（grift project）、grift align が候補者の記録と項目ごとに並べる。並びは${tepComparisonSummary}で、総合点・順位・合否・推薦は計算しない。本人が名乗ったIDに同意の記録があるときだけ、面談で確認したいことを確認観点として添える。grift align --team は要求を満たす人数だけを出し、${tepFacts.minTeamSize}人未満のチームでは集計しない
 ${validationText.llms}
 - 利用規範（norms・7条）: 不在を負に読まない／単独で足切りしない／申告を負に読まない／同意なき第三者プロファイリング禁止／監視への転用は非準拠／選択性の明示／重み付け・換算の禁止
@@ -99,10 +99,14 @@ ${en.description}
 - Verification: ${en.griftCli.verification.trim()}
 - Data handling: ${en.griftCli.dataHandling.trim()}
 - Version: ${en.griftCli.releaseNote.trim()}
+- Getting started: ${griftCli.installCommand}, then ${griftCli.firstRunCommand}. ${en.griftCli.menu}For the full report, run ${griftCli.fullCommand}.
+- Exports: ${griftCli.outputCommand} for an 11-column table, ${griftCli.csvCommand} for a 24-column CSV.
+- Optional contributions: ${en.griftCli.contributeDryRun.trim()}
 - [Home](${enUrl('/')}): sample output, uses by role, what is available now, validation, pricing
 - [What is TEP?](${enUrl('/tep/')}): what is counted, what the numbers cannot tell you, rules for counting, glossary
 - [Pricing and availability](${enUrl('/pricing/')}): the CLI is free; test deployments (PoC) are quoted individually; the full version is planned for 2027
 - [FAQ](${enUrl('/faq/')}): how it measures, data and consent, pricing and getting started
+- [Referral and hiring stories](${enUrl('/column/')}): examples for engineers, recruiters and sales teams
 - [Contact](${enUrl('/contact/')}): Cor.Inc.'s AI reception and phone
 - [Product guide](${enUrl('/materials/')}): request form and contents of the PDF for companies considering Grift
 - [Privacy Policy](${enUrl('/privacy/')}) and [Terms of Use](${enUrl('/terms/')}): English translations; the Japanese versions are authoritative
@@ -134,7 +138,10 @@ ${tepTerms.map((term) => `| ${term.site} | ${term.plain} | ${tepCliText(term)} |
 
 ## 一次情報
 
-- 導入: ${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。インストールせずに1回だけ試すときは ${griftCli.tryCommand} です。複数のリポジトリは ${griftCli.multiRepoCommand}、全プロジェクトの表の CSV は ${griftCli.csvCommand} で出します。
+- 導入: ${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。uv で1回だけ試すときは ${griftCli.tryCommand} です。複数のリポジトリは ${griftCli.multiRepoCommand} でまとめて確認します。
+- 操作: ${griftCli.menu}最初から全文を読むには ${griftCli.fullCommand} を実行します。
+- 保存: ${griftCli.outputCommand} で11列の比較表、${griftCli.csvCommand} で24列のCSVを保存します。
+- [Windowsでの導入](${siteConfig.url}/faq/#windows): PowerShellの手順と、pip や PATH で困った場合の対処
 - grift me の実行結果（トップの #product-demo）: ${griftCli.sampleNote}
 - GitHub: ${griftCli.github}
 - PyPI（v${griftCli.version}）: ${griftCli.releaseUrl}

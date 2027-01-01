@@ -23,6 +23,7 @@ const SCAN_ROOTS = [
   'src/config',
   'src/i18n',
   'src/content/stories',
+  'src/content/stories-en',
   'src/content/articles',
   'src/content/news',
 ];

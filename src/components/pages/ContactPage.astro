@@ -32,12 +32,16 @@ const phoneUrl = `tel:${phone.replaceAll('-', '')}`;
   <div class="mx-auto max-w-reading space-y-10 px-4 py-10 sm:px-6 lg:px-8">
     <section>
       <LbHeading class="text-2xl font-semibold text-text" text={t.tellHeading} />
-      <ul class="mt-4 list-disc space-y-2 pl-5 leading-8 text-text-muted sm:text-lg">
-        <li>{t.tell1}</li>
-        <li>{t.tell2}</li>
-        <li>{t.tell3}</li>
-        <li>{t.tell4}</li>
-      </ul>
+      <dl class="mt-5 divide-y divide-border border-y border-border">
+        {
+          t.topics.map(({ label, detail }) => (
+            <div class="grid gap-1 py-4 sm:grid-cols-[10rem_1fr] sm:gap-5">
+              <dt class="font-semibold text-primary">{label}</dt>
+              <dd class="leading-7 text-text-muted">{detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
       <a
         href={getCorUrl('/company/', locale)}
         class="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"

@@ -50,8 +50,9 @@ describe('lineBreakLocaleOf', () => {
     ['/repo/src/content/articles/a.md', 'ja'],
     ['/repo/src/content/news/b.md', 'ja'],
     ['/repo/src/content/stories/story-x.md', 'ja'],
-  ])('%s は対象（ja で固定）', (path) => {
-    expect(lineBreakLocaleOf(path)).toBe('ja');
+    ['/repo/src/content/stories-en/story-x.md', 'en'],
+  ])('%s は %s の本文', (path, locale) => {
+    expect(lineBreakLocaleOf(path)).toBe(locale);
   });
 
   it.each(['/repo/src/pages/index.astro', '/repo/src/content/blog/a.md', '/repo/docs/a.md'])(

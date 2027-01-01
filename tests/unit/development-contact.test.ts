@@ -123,7 +123,7 @@ describe('開発コラムと製品相談の行き先', () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(DocumentDownload);
     expect(html).toContain('href="/#product-demo"');
-    expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年12月28日[^<]*最新版/);
+    expect(html).toMatch(/id="deck-version"[^>]*>[^<]*2026年12月29日時点（Grift CLI v1\.1\.2）/);
     expect(html).not.toMatch(/href="[^"]*\.pdf/);
     expect(html).toContain('data-document-request');
   });

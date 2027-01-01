@@ -64,7 +64,10 @@ const t = commonCopy(getCurrentLocale(Astro.url));
               href={cta.href}
               target={cta.isExternal ? '_blank' : undefined}
               rel={cta.isExternal ? 'noreferrer' : undefined}
-              class:list={[cta.primary ? 'cta-primary' : 'cta-secondary', 'w-full sm:w-auto']}
+              class:list={[
+                cta.primary ? 'cta-primary' : 'cta-secondary',
+                'w-full max-w-full wrap-anywhere sm:w-auto',
+              ]}
             >
               {cta.label}
             </a>

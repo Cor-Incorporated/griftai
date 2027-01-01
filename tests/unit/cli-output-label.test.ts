@@ -21,8 +21,6 @@ const SECTION_TITLE = '面談で確認したいことを';
 const OLD_FORMS = [
   // 1.0.2a2 で、本番の変更を分母にする数え方にそろった。前の版の値と文
   '23/58 件（40%）',
-  // 1.1.1 で、表は「本人変更 / 全体」をやめ、実変更と既存改修の列になった
-  '本人変更 / 全体',
   '18.0 行（IQR 12.0）',
   '統計確度: ',
   'テストのファイルも一緒に変えた変更が',
@@ -53,7 +51,7 @@ describe('サイトの出力例と grift me の実物の出力', () => {
     index.indexOf('const areas = ['),
     index.indexOf('export const home = {')
   );
-  const literal = (name: string) => block.match(new RegExp(`const ${name} = '([^']+)'`))?.[1];
+  const literal = (name: string) => block.match(new RegExp(`const ${name} =\\s*'([^']+)'`))?.[1];
   const rowsOf = (name: string) => {
     const start = block.indexOf(`const ${name}: OutputRow[] = [`);
     const body = block.slice(start, block.indexOf('\n];', start));
@@ -94,6 +92,32 @@ describe('サイトの出力例と grift me の実物の出力', () => {
     const table = rowsOf('outputExample');
     expect(table.map(([label]) => label)).toEqual(cells('| リポジトリ |'));
     expect(table.map(([, value]) => value)).toEqual(cells('| my-app |'));
+  });
+
+  it('grift output の比較表は11列で、grift me の7列と区別する', () => {
+    const markdown = read('tests/fixtures/grift-me-sample/grift-projects.md.txt');
+    const [labels, , values] = markdown
+      .split('\n')
+      .filter((line) => line.startsWith('|'))
+      .map((line) =>
+        line
+          .slice(1, -1)
+          .split('|')
+          .map((cell) => cell.trim())
+      );
+    expect(labels).toHaveLength(11);
+    expect(rowsOf('comparison')).toEqual(labels.map((label, i) => [label, values[i]]));
+    expect(rowsOf('outputExample')).toHaveLength(7);
+    expect(rowsOf('outputExample').flat()).not.toContain('本人変更 / 全体');
+  });
+
+  it('集計内訳と要点は対話モードの実行結果にも載っている', () => {
+    const terminal = read('tests/fixtures/grift-me-sample/me.tty.txt');
+    expect(terminal).toContain(literal('outputFunnel'));
+    for (const [label, value] of rowsOf('outputSummary')) {
+      expect(terminal).toContain(`${label}: ${value}`);
+    }
+    for (const option of ['[1]', '[2]', '[3]', '[4]']) expect(terminal).toContain(option);
   });
 
   it('行動特性は、印・根拠・確度・直近1年・基準が実物の 2 行と一致し、数も同じ', () => {

@@ -10,15 +10,22 @@ export const contactPage: typeof contactPageJa = {
   breadcrumb: 'Contact',
   h1: 'Ask about a Grift test deployment or the CLI',
   subtitle:
-    'For staffing firms, SES (contract engineering) firms and companies that build their own software, we suggest a scope for a test deployment (PoC) and quote it individually. You can also ask how to use the Grift CLI.',
+    'Which parts of a candidate’s work are hard to explain? Tell us the roles and volume so we can suggest a pilot and quote a price. We also answer questions about the CLI.',
   receptionNote:
-    "The AI reception opens on the website of Cor.Inc., the company behind Grift. For the first conversation, you do not need candidates' names, source code or confidential materials.",
-  receptionCta: "Go to Cor.Inc.'s AI reception",
-  tellHeading: 'What helps us when you get in touch (as far as you know)',
-  tell1: "Your company's line of business and your role",
-  tell2: 'The roles you refer or hire for, and roughly how many referrals you make per month',
-  tell3: 'How you put together the reasons for a referral today',
-  tell4:
-    'What you would like to check, such as the scope and cost of a test deployment or how to use the CLI',
+    'The AI reception opens on the Cor. Inc. website. Please leave out candidate names, source code and confidential material. We review inquiries within one business day and prioritize those that fit our support criteria.',
+  receptionCta: 'Open the AI reception at Cor. Inc.',
+  tellHeading: 'Share what you know so far',
+  topics: [
+    { label: 'Your work', detail: 'Your industry and your role in the hiring process' },
+    {
+      label: 'Roles and volume',
+      detail: 'The positions you hire for and roughly how many candidates you refer each month',
+    },
+    {
+      label: 'Current process',
+      detail: 'How you write referrals today and which parts are hard to explain',
+    },
+    { label: 'Questions', detail: 'What you want to learn about the pilot, pricing or the CLI' },
+  ],
   companyLink: 'See the company profile',
 };

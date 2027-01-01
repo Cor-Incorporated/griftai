@@ -1,0 +1,59 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import MarketingLayout from '@/layouts/MarketingLayout.astro';
+import StoryCard from '@/components/common/StoryCard.astro';
+import StoryNextStep from '@/components/common/StoryNextStep.astro';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav.astro';
+import LbHeading from '@/components/common/LbHeading.astro';
+import LbText from '@/components/common/LbText.astro';
+import { siteConfig } from '@/config';
+import { storyPage, guideIndex } from '@/i18n/en/story';
+
+const stories: CollectionEntry<'storiesEn'>[] = await getCollection('storiesEn');
+stories.sort((a, b) => a.data.order - b.data.order);
+const { title, description, lead } = guideIndex;
+const collection = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${siteConfig.url}/en/column/#webpage`,
+  inLanguage: 'en',
+  name: title,
+  description,
+  publisher: { '@id': `${siteConfig.url}/#organization` },
+  hasPart: stories.map(({ id, data }) => ({
+    '@type': 'Article',
+    headline: data.title,
+    url: `${siteConfig.url}/en/column/${id}/`,
+  })),
+};
+---
+
+<MarketingLayout title={title} description={description}>
+  <BreadcrumbNav items={[{ label: storyPage.index }]} width="reading" />
+  <div class="mx-auto max-w-reading px-4 pt-10 sm:px-6 lg:px-8">
+    <header>
+      <LbHeading as="h1" class="text-3xl font-bold text-text sm:text-4xl" text={title} />
+      <p class="mt-4 max-w-[40em] leading-8 text-text-muted sm:text-lg">
+        <LbText>{lead}</LbText>
+      </p>
+    </header>
+    <ul class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere">
+      {
+        stories.map((story) => (
+          <li>
+            <StoryCard
+              headingLevel="h2"
+              href={`/en/column/${story.id}/`}
+              who={story.data.who}
+              title={story.data.title}
+              body={story.data.lead}
+              cta={storyPage.more}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <StoryNextStep source="grift-guides-index" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(collection)} />
+</MarketingLayout>

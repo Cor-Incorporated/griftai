@@ -8,6 +8,7 @@ const contactUrl = corCta.griftTrial('grift-pricing', 'en');
 const offerings = [
   {
     name: 'Grift CLI',
+    status: `Available · v${griftCli.version}`,
     target: 'For engineers, and anyone else',
     price: 'Free',
     priceNote: 'Open source under the MIT License',
@@ -32,11 +33,12 @@ const offerings = [
       'Try it in your actual work, using records the candidates share themselves: explain why you are referring someone with evidence, or check what kind of work a candidate has done.',
     features: [
       'We decide the scope of the test together (roles, volume and period)',
-      'The screen for sales is being prepared for test deployments',
+      'The viewer for sales and hiring teams is in development',
       'The design includes how candidates give consent and share their records',
       'The cost is quoted individually once the scope is set',
     ],
     cta: 'Ask about a test deployment',
+    status: 'Open for inquiries',
     href: contactUrl,
     primary: true,
   },
@@ -94,8 +96,14 @@ export const pricing: typeof pricingJa = {
   subtitle:
     'The Grift CLI is free. Test deployments (PoC) for staffing firms, SES firms and companies that build their own software are quoted individually, based on scope and volume.',
   summaryHeading: 'Pricing at a glance',
+  upcoming: {
+    status: 'In development',
+    name: 'Report viewer for sales and hiring teams',
+    price: 'Price undecided',
+    target: 'Target release in 2027',
+  },
   summaryNote:
-    'Right now the CLI is public, and we are preparing the features for staffing firms ahead of test deployments. We aim to release the full version for companies in 2027, and will announce the price once it is set.',
+    'While we prepare the viewer, you can already talk to us about trying records shared by candidates in your referrals or interviews.',
   withdrawn:
     'The plans we used to offer (Team Beta, Paid Trial and Estimate Audit) were withdrawn in October 2026.',
   faqHeading: 'Frequently asked questions',
@@ -103,7 +111,7 @@ export const pricing: typeof pricingJa = {
   stepsHeading: 'Three steps from inquiry to test',
   ctaHeading: 'Test whether it works in your own referrals',
   ctaLead:
-    'Tell us how you refer candidates today, and we will suggest a scope for the test and quote it individually.',
+    'Tell us how you refer candidates today, and we will suggest a scope for the test and quote it individually. You do not need to share candidate names, source code, confidential documents or credentials for the first discussion.',
   trialCta: 'Ask about a test deployment',
   githubCta: 'See the Grift CLI on GitHub',
   faqCta: 'See the FAQ',

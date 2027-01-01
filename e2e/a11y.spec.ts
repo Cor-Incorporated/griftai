@@ -91,11 +91,18 @@ test.describe('Accessibility — WCAG 2 AA', () => {
 test.describe('Text resize', () => {
   const stories = readdirSync(new URL('../src/content/stories/', import.meta.url))
     .filter((file) => file.endsWith('.md'))
-    .map((file) => ({
-      path: `/column/${file.slice(0, -3)}/`,
-      label: 'この話を書いた人',
-      role: 'heading' as const,
-    }));
+    .flatMap((file) => [
+      {
+        path: `/column/${file.slice(0, -3)}/`,
+        label: 'この話を書いた人',
+        role: 'heading' as const,
+      },
+      {
+        path: `/en/column/${file.slice(0, -3)}/`,
+        label: 'About the author',
+        role: 'heading' as const,
+      },
+    ]);
 
   // 文字のみの拡大とは別に、rem 指定の余白や顔写真も拡大した状態を検査する。
   for (const { path } of stories) {
@@ -134,10 +141,11 @@ test.describe('Text resize', () => {
   }
 
   for (const { path, label, role = 'heading' } of [
-    { path: '/', label: /推薦・採用の根拠/ },
+    { path: '/', label: /推薦理由が書けない/ },
     { path: '/tep/', label: '使い方' },
     { path: '/pricing/', label: 'テスト導入を相談する', role: 'link' as const },
     { path: '/contact/', label: /電話.*で相談する/, role: 'link' as const },
+    { path: '/en/column/', label: 'Using Git history in hiring and referrals' },
     { path: '/column/', label: '事前調査を相談する', role: 'link' as const },
     { path: '/market-price-ai-develop/', label: '事前調査を相談する', role: 'link' as const },
     { path: '/faq/', label: /推薦や採用の業務で使えるか/ },
@@ -228,8 +236,8 @@ test('open mobile navigation keeps page links out of the tab order', async ({ pa
 
 test.describe('Focused links beside the fixed home CTA', () => {
   for (const { width, names } of [
-    { width: 320, names: ['テスト導入の対象と費用を見る →', '事例を読む', 'FAQをすべて見る'] },
-    { width: 1280, names: ['→ GitHubでGrift CLIを見る'] },
+    { width: 320, names: ['対象と費用を見る', '事例を読む', 'FAQをすべて見る'] },
+    { width: 1280, names: ['GitHubで使い方を読む'] },
   ]) {
     test(`${width}px: the floating CTA leaves focused links visible`, async ({ page }) => {
       await page.setViewportSize({ width, height: 850 });
@@ -273,9 +281,8 @@ test('the floating CTA can be tabbed to and dismissed without losing focus', asy
   const floatingCta = page.locator('#floating-cta');
   const contact = floatingCta.getByRole('link', { name: 'テスト導入を相談する' });
   const close = floatingCta.getByRole('button', { name: '閉じる' });
-  const previousFocus = page
-    .locator('summary')
-    .filter({ hasText: 'grift me の実行結果とコマンド' });
+  const previousFocus = page.locator('#cli-detail > summary');
+  await expect(previousFocus).toHaveAccessibleName('Grift CLIを試す手順と実行結果を見る');
 
   for (let step = 0; step < 85; step++) {
     await page.keyboard.press('Tab');

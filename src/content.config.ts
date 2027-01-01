@@ -54,19 +54,26 @@ const testimonials = defineCollection({
 
 // Grift のストーリー（よくある場面をもとにした架空の物語）。/column/<id>/ に出し、
 // トップの「課題」カードから1本ずつリンクする。架空であることはページ側で必ず表示する。
+const storySchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  /** トップの「課題」カードのラベル（例: 紹介会社・SESの営業） */
+  who: z.string(),
+  /** トップの「課題」カードの見出し */
+  problem: z.string(),
+  lead: z.string(),
+  order: z.number(),
+  publishedDate: z.coerce.date(),
+});
+
 const stories = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/stories' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    /** トップの「課題」カードのラベル（例: 紹介会社・SESの営業） */
-    who: z.string(),
-    /** トップの「課題」カードの見出し */
-    problem: z.string(),
-    lead: z.string(),
-    order: z.number(),
-    publishedDate: z.coerce.date(),
-  }),
+  loader: glob({ pattern: '*.md', base: './src/content/stories' }),
+  schema: storySchema,
+});
+
+const storiesEn = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/stories-en' }),
+  schema: storySchema,
 });
 
 // 記事とお知らせ。CMS（Sveltia）が編集する。下書き（isDraft）は各ページで除く。
@@ -80,4 +87,13 @@ const news = defineCollection({
   schema: newsFrontmatterSchema,
 });
 
-export const collections = { blog, docs, changelog, testimonials, stories, articles, news };
+export const collections = {
+  blog,
+  docs,
+  changelog,
+  testimonials,
+  stories,
+  storiesEn,
+  articles,
+  news,
+};

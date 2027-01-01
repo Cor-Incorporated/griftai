@@ -9,13 +9,13 @@
  * ほかの場所にキー名を書くと `npm run check:terms`（scripts/check-plain-terms.mjs）と e2e が落ちる。
  * 英語の指標名（test co-change など）とコマンド名は、元の語として括弧や脚注に出してよい。
  *
- * 事実の出典は Cor-Incorporated/grift-cli（v1.1.1。PyPI の配布物のコードで 2026-12-27 に確かめた。下の数の出典の file は
- * v1.0.2a2 と同じ内容で、timeline.py は除外の内訳を数える処理が増えただけ。数は v1.0.2a2・v1.0.0a1・v0.9.6 と同じ）。
+ * 出典は Cor-Incorporated/grift-cli の v1.1.2。計測条件と既存の検証用データは前の版から変更なし。
+ * 画面と比較表の用語は src/tep_core/person_render.py、匿名統計は contribution_v2.py も参照。
  * どの版で確かめたかは tepFactsConfirmedWith に書き、site.ts の griftCli.version と一致することを
  * tests/unit/tep-facts.test.ts が検査する。数は tepFacts にまとめた:
  * - 変えた部分: src/tep_core/v2_constants.py の SURFACES と path_surface.py（ファイルの場所と拡張子で分ける）
  * - 変更のペース: rhythm.py（間隔の中央値と 90 パーセンタイル、短い間隔と長い間隔の割合）
- * - テストの付け方: verification_profile.py
+ * - テストの付け方: paths.py の classify_commit_test_role、timeline.py の summarize、verification_profile.py
  * - いまのコードの新しさ: survival.py（いまの行の経過日数に exp(-日数/180) の重みを付けた平均）。
  *   180 日後に残った行の割合ではない。サイトの用語は 2026-10-26 に「定着率」から「コードの新しさ」へ改めた
  *   （「定着」とは逆向きに読めるため。grift-cli 0.9.0 の metrics-guide と同じ語で、英語は Code recency）
@@ -32,11 +32,11 @@
  * 版を上げるときは、公開リポジトリでの検証の数（validationFacts）も確かめ直す。
  * 2 つがずれると tests/unit/tep-facts.test.ts が両方の値を挙げて落ちる。
  */
-export const tepFactsConfirmedWith = '1.1.1';
+export const tepFactsConfirmedWith = '1.1.2';
 
 /** grift-cli のコードで決まっている数（確かめた版は tepFactsConfirmedWith）。本文に出す数はここから読む */
 export const tepFacts = {
-  /** これより少ない件数では割合を出さない（MIN_POPULATION_FOR_RATES） */
+  /** テスト併修率などを表示するために必要な母数（MIN_POPULATION_FOR_RATES、person.py の MIN_POOLED） */
   minCount: 20,
   /** 帰属の分類の数（origin） */
   originClassCount: 11,
@@ -48,7 +48,7 @@ export const tepFacts = {
   burstGapDays: 2,
   /** 長い間隔とみなす日数（long_gap_share の境界） */
   longGapDays: 30,
-  /** やり直しを数える窓の日数（rework） */
+  /** 再編集を数える窓の日数（rework） */
   reworkWindowDays: 21,
   /** いまのコードの新しさで重みの目安にする日数（survival の TAU_DAYS） */
   survivalTauDays: 180,
@@ -62,6 +62,11 @@ export const tepFacts = {
    */
   cochangeExample: { numerator: 12, denominator: 40, ratio: '0.3' },
 } as const;
+
+/** /tep/ と FAQ で共通の数え方。grift me の要約は person_render.py の _summary_overview_lines を参照。 */
+export const cochangeCountNote = `本番コードを変えたコミットが${tepFacts.minCount}件未満のとき、grift me の要約ではテスト併修率を出さず、件数だけを示します。`;
+export const standaloneTestDefinition =
+  '本番コードを変えずにテストを変えたコミットを数えます。文書や設定を一緒に変えた場合も含みます。';
 
 /** 出典: grift-cli の src/tep_core/patterns.py:21-40・src/tep_core/timeline.py:23 */
 export const patternFacts = {
@@ -83,11 +88,12 @@ export const patternFacts = {
 /**
  * 出典: grift-cli の `corpus/DISCRIMINANT-v2026.09.md`・`corpus/pins-v2026.11.toml`・
  * `corpus/DISCRIMINANT-v2026.11.md`・`docs/validation.md`。v0.9.6・v1.0.0a1・v1.0.2a2 で同じ値。
- * v1.1.1 の grift me の参考値の行（A群 n=18・中央値 24%、117件）も同じ値
+ * v1.1.2 の grift me の参考値の行（A群 n=18・中央値 24%、117件）も同じ値
  * 傾向の目安の検証は `docs/adr/ADR-0007-work-patterns.md:54,56`（v1.0.0a1 から）
  */
 export const validationFacts = {
   repoCount: 117,
+  testCochangeCount: 68,
   failureCount: 0,
   groups: {
     A: { repoCount: 22 },
@@ -101,7 +107,7 @@ export const validationFacts = {
   },
   comparisons: {
     aVsD: { aMedian: 0.2379, dMedian: 0.0718, aCount: 18, dCount: 18, cliffsDelta: 0.9198 },
-    aVsC: { aCount: 18, cCount: 21, cliffsDelta: 0.291 },
+    aVsC: { aCount: 18, cCount: 21, cMedian: 0.0769, cliffsDelta: 0.291 },
   },
   patternStudy: {
     repoCount: 29,
@@ -119,6 +125,7 @@ const { aMedian, dMedian, aCount, cliffsDelta } = comparisons.aVsD;
 const validationGroups = `検証の文化がある${groups.A.repoCount}・個人の代表作${groups.B.repoCount}・AIを多く使った${groups.C.repoCount}・テンプレートなどテストの無い${groups.D.repoCount}`;
 const validationAMedian = formatValidationPercentage(aMedian);
 const validationDMedian = formatValidationPercentage(dMedian);
+const validationCMedian = formatValidationPercentage(comparisons.aVsC.cMedian);
 const validationDelta = cliffsDelta.toFixed(2);
 const validationAudit = '社内での測定で、第三者による監査は受けていません。';
 const patternStudyLanguages = Object.entries(patternStudy.languages)
@@ -131,9 +138,9 @@ const patternStudyCheck = 'あわせて、どの傾向も半分以下にしか�
 const patternStudyText = `${patternStudyRepos}で、${patternStudyMeasure}ました。${patternStudyCheck}ました。`;
 
 export const validationText = {
-  card: `性格の違う公開リポジトリ${repoCount}件（${validationGroups}）で、処理に失敗したものは${failureCount}件でした。測る前に決めた合格の基準を、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べて、区別できました。一方、AIを多く使った群との差は基準に届かず、その結果もそのまま公開しています。${patternStudyText}${validationAudit}`,
-  faq: `公開${repoCount}リポジトリで指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。内訳は、${validationGroups}で、処理に失敗したものは${failureCount}件でした。測る前に合格の基準を決め、結果を見たあとも下げていません。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べ、差の大きさ（Cliff's δ）は${validationDelta}で、区別できました。AIを多く使った群との差は基準に届かず、区別できていません。${patternStudyText}${validationAudit}`,
-  llms: `- 検証: 公開${repoCount}リポジトリ（${validationGroups}）で指標を検証し、処理の失敗は${failureCount}件。測る前に決めた合格の基準を、結果を見たあとも下げていない。テスト併修率の中央値は検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつ、Cliff's δ は${validationDelta}）で、区別できた。AIを多く使った群との差は基準に届かず、区別できていない。${patternStudyRepos}の、${patternStudyMeasure}た。${patternStudyCheck}た。社内での測定で、第三者による監査は受けていない`,
+  card: `性格の違う公開リポジトリ${repoCount}件（${validationGroups}）で、処理に失敗したものは${failureCount}件でした。テスト併修率を計測できたのは${validationFacts.testCochangeCount}件です。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べて、区別できました。一方、AIを多く使った群との差は基準に届かず、その結果もそのまま公開しています。${patternStudyText}${validationAudit}`,
+  faq: `公開リポジトリ${repoCount}件（検証用データ v2026.11）で指標を検証し、区別できた比較と、まだ区別できていない比較の両方をGitHubで公開しています。内訳は、${validationGroups}で、処理に失敗したものは${failureCount}件でした。テスト併修率を計測できたのは${validationFacts.testCochangeCount}件です。テスト併修率の中央値は、検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}でした。率を出せる${aCount}件ずつで比べ、差の大きさ（Cliff's δ）は${validationDelta}で、区別できました。AIを多く使った群（${comparisons.aVsC.cCount}件）の中央値は${validationCMedian}です。検証の文化がある群との差（δ = ${comparisons.aVsC.cliffsDelta}）は事前の基準に届きませんでした。この指標だけでは両群を区別できません。${patternStudyText}${validationAudit}`,
+  llms: `- 検証: 公開${repoCount}リポジトリ（${validationGroups}）で指標を検証し、処理の失敗は${failureCount}件。テスト併修率の計測対象は${validationFacts.testCochangeCount}件。テスト併修率の中央値は検証の文化がある群で${validationAMedian}、テンプレートなどの群で${validationDMedian}（率を出せる${aCount}件ずつ、Cliff's δ は${validationDelta}）で、区別できた。AIを多く使った群（${comparisons.aVsC.cCount}件、中央値${validationCMedian}）との差（δ = ${comparisons.aVsC.cliffsDelta}）は事前の基準に届かなかった。${patternStudyRepos}の、${patternStudyMeasure}た。${patternStudyCheck}た。社内での測定で、第三者による監査は受けていない`,
 } as const;
 
 /** TEP が数えるもの 1 つ */
@@ -174,7 +181,7 @@ export const tepCliText = (item: { cli: string; cliNote?: string }): string =>
   item.cliNote ? `${item.cli}（${item.cliNote}）` : item.cli;
 
 const patternLimit =
-  '能力や役割の評価ではありません。どの傾向にも、根拠・統計確度・判定条件・確認観点が付きます。統計確度は、数えた件数が100件に満たないと「低」、100件以上なら「中」です。1人に複数出ることも、1つも出ないこともあります。';
+  '能力や役割の評価には使えません。根拠の件数、統計確度、判定条件と確認観点を示します。期間を比べられる項目には直近1年の件数も添えます。統計確度は、数えた件数が100件に満たないと「低」、100件以上なら「中」です。1人に複数出ることも、1つも出ないこともあります。';
 
 export const tepObservationGroups: readonly TepObservationGroup[] = [
   {
@@ -206,7 +213,7 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
       {
         plain: '変更1件の大きさ',
         site: '変更粒度',
-        counts: `コミット1件で変えた行数とファイル数を数え、それぞれの真ん中の値（中央値）を出します。行数には、真ん中の半分がどれくらい散らばっているか（IQR、四分位範囲）も添えます。数えたコミットが${tepFacts.minCount}件に満たないときは、中央値を出しません。`,
+        counts: `コミット1件で変えた行数とファイル数を数え、それぞれの真ん中の値（中央値）を出します。どちらにも中央の50%が収まる幅（四分位範囲、IQR）を添えます。数えたコミットが${tepFacts.minCount}件に満たないときは、中央値を出しません。`,
         cannotTell:
           '仕事の難しさや質は分かりません。変更を細かく分けるか、1件にまとめるかという、チームの進め方でも変わります。',
         cli: 'change_granularity',
@@ -235,16 +242,15 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
         plain: 'テストも一緒に変えた割合',
         site: 'テスト併修率',
         counts:
-          '本番のコード（テストと文書以外）を変えたコミットのうち、同じコミットでテストも変えたものの割合です。',
+          '本番コードを変えたコミットのうち、同じコミットでテストも変えた割合です。Griftはファイル名や場所からテスト・文書・設定を見分け、それ以外を本番コードとして数えます。',
         cannotTell:
-          'テストが通ったか、テストやコードの質は分かりません。文書や設計が中心の仕事のように、テストが前提でない仕事では低く出るのが自然です。',
+          'テストが通ったか、テストやコードの質は分かりません。文書や設計が中心の仕事では、本番コードの変更が少なく、併修率を出せないことがあります。',
         cli: 'test co-change',
       },
       {
-        plain: 'テストだけを変えた変更',
+        plain: '本番コードと別にテストを変えた件数',
         site: '単独テスト変更',
-        counts:
-          '本番のコードを変えずに、テストのファイルを変えたコミットの件数です。機能とテストを別のコミットに分ける人は、テスト併修率が0%でも、ここに件数が出ます。',
+        counts: `${standaloneTestDefinition}実装とテストを別のコミットに分けていれば、テスト併修率が0%でもここに件数が出ます。`,
         cannotTell: 'どの機能のためのテストかは分かりません。面談で本人に聞いてください。',
         cli: 'test_only',
       },
@@ -282,22 +288,22 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
   },
   {
     id: 'rework',
-    question: 'すぐに直したか',
+    question: '同じファイルをいつ編集したか',
     note: '傾向の記録で、合否には使いません。',
     observations: [
       {
-        plain: '修正でのやり直し',
-        site: '手戻り率',
+        plain: '修正や取り消しの記録が付いた変更',
+        site: `${tepFacts.reworkWindowDays}日内fix更新`,
         counts: `${tepFacts.reworkWindowDays}日以内に触ったファイルを、修正（fix）や取り消し（revert）などの件名で、もう一度変えたコミットの割合です。`,
         cannotTell:
           'バグの件数や品質ではありません。件名の付け方で出方が変わるので、人と比べたり合否に使ったりしません。',
         cli: 'corrective rework',
       },
       {
-        plain: '同じファイルへの戻り',
-        site: '磨き直し',
+        plain: '同じファイルを再び編集した割合',
+        site: '再編集（磨き直し）',
         counts: `本番のコードの同じファイルに、${tepFacts.reworkWindowDays}日以内にもう一度手を入れたコミットの割合です。`,
-        cannotTell: '手戻りや不具合の件数ではありません。',
+        cannotTell: '再編集の理由や不具合の件数は分かりません。',
         cli: 'path retouch',
       },
     ],
@@ -318,8 +324,8 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
   },
   {
     id: 'patterns',
-    question: 'どんな進め方の傾向が見られるか',
-    note: 'grift me で出ます。合否には使いません。',
+    question: 'どんな行動特性が条件に当てはまったか',
+    note: 'grift me は複数の事実を組み合わせたものを[複合観測]、一つの指標に基づくものを[単一観測]、複数のリポジトリにまたがるものを[横断観測]と表示します。',
     limit: patternLimit,
     observations: [
       {
@@ -398,9 +404,9 @@ export const tepComparisonSummary = `${tepComparisons.map((item) => item.site).j
  * レポートに出る文と確認観点（文は grift-cli 0.9.0 から。確認観点は 1.0.2a1 で、問いの文から名詞の形に変わった）。/tep/ の数え方の決まり、FAQ、
  * 案件側の道具（tepAlignmentTools の align）が読む。llms.txt は常体で同じ中身を書いているので、ここを直したら
  * src/pages/llms.txt.ts の「レポートの文と確認観点」の行も直す。
- * 出典: grift-cli v1.0.2a2 の docs/trait-profile.md（決定表）、README、src/tep_core/trait_sections.py・
- * trait_alignment.py・patterns.py・self_view.py と、架空のリポジトリで実行した出力。
- * - 4 つの観点の文・見えないこと・確認観点がそろうのは grift me と grift actor だけ。grift project は案件のリポジトリの
+ * 出典: grift-cli v1.1.2 の docs/trait-profile.md（決定表）、README、src/tep_core/trait_sections.py・
+ * trait_alignment.py・patterns.py・person_render.py と、架空のリポジトリで実行した出力。
+ * - grift me では短い要約を、grift actor では進め方の文・見えないこと・確認観点を出す。grift project は案件のリポジトリの
  *   進め方の文と見えないことを書き、人ごとの数字・関わり方・確認観点は出さない（person=False）。grift align は
  *   並びの表に確認観点を添え、進め方の文は出さない
  * - 文と確認観点は Markdown にだけ出て、JSON には入らない。Markdown は検算の対象外（LIMIT_NOTES の verify）
@@ -412,7 +418,7 @@ export const tepComparisonSummary = `${tepComparisons.map((item) => item.site).j
  *   浅い clone のときは表も確認観点も出さない
  */
 export const tepReportOpening = {
-  body: 'grift me と grift actor のレポートには、記録から見える仕事の進め方を短い文で書きます。変えた部分の区分、変更のペース、テストの付け方、関わり方について、件数と期間を添えて書き、続けて、この記録では見えないことを書き、面談で確認したいことを「確認観点」として並べます。見られる傾向と特性の仮説は文章にせず、根拠・統計確度・判定条件・確認観点で示します。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出しません。grift align は要求と記録の並びに、面談で確認したいことを確認観点として添えます。文と確認観点は公開した決定表で数字から選び、AIは使いません。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは、文の元になった数字のほうです。',
+  body: 'grift me は作業領域やテストの件数を要約します。条件に合う行動特性があるときは、根拠や統計確度、面談や振り返りでの確認観点も読めます。grift actor は変更のペースやテストの付け方を、件数と期間を添えて説明します。続けて、この記録では見えないことを書き、面談で確認したいことを「確認観点」として並べます。grift project は案件のリポジトリの進め方を同じ決まりで書き、人ごとの数字と関わり方は出しません。grift align は要求と記録の並びに、面談で確認したいことを確認観点として添えます。文と確認観点は公開した決定表で数字から選び、AIは使いません。検算に使うデータ（JSON）には入れないので、grift verify で確かめられるのは、文の元になった数字のほうです。',
   consent:
     '人についての文と確認観点は、本人が名乗ったIDに同意の記録があるときだけ出します。それ以外は、出していない理由を1文で書きます。複数の人をまとめて出す一覧には、文を出しません。',
   alignQuestions:
@@ -477,6 +483,30 @@ export interface TepTerm {
   cliNote?: string;
 }
 
+export const disclosureTerms = {
+  viewpoints: {
+    plain: '面談や振り返りで確かめたいこと',
+    site: '確認観点',
+    cli: 'grift me',
+    cliNote: 'メニューの [1]',
+  },
+  withheld: {
+    plain: '共有しないと決めた項目',
+    site: '開示範囲外',
+    cli: 'withheld_by_disclosure_level',
+  },
+  contribution: {
+    plain: '本人の選択で提供する集計値',
+    site: '匿名統計',
+    cli: 'tep-contribution-v2',
+  },
+  feedback: {
+    plain: '本人の実感との一致を3択で回答',
+    site: '任意の回答',
+    cli: 'observation_match',
+  },
+} as const;
+
 /**
  * 用語の対応表（このページの言い方・サイトの用語・CLI の出力での名前）。/tep/ の表と llms.txt の表が読む。
  * 観測と並びの道具の行は上の一覧から作るので、言い換えを変えるときは上だけを直す。
@@ -502,6 +532,7 @@ export const tepTerms: readonly TepTerm[] = [
     cli: tool.cli,
     cliNote: tool.cliNote,
   })),
+  ...Object.values(disclosureTerms),
   {
     plain: '数えられなかったもの',
     site: '未観測',

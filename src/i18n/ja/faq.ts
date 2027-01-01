@@ -1,11 +1,25 @@
 import { griftCli } from '@/config/site';
-import { tepComparisonSummary, tepFacts, tepReportOpening, validationText } from '@/config/tep';
+import {
+  cochangeCountNote,
+  standaloneTestDefinition,
+  tepComparisonSummary,
+  tepFacts,
+  tepReportOpening,
+  validationText,
+} from '@/config/tep';
 
 export interface FaqItem {
   question: string;
   answer: string;
+  steps?: { text: string; commands?: string[] }[];
   /** 答えのあとに出す、くわしい説明へのリンク（構造化データには入れない） */
   link?: { href: string; label: string };
+}
+
+/** 画面の手順と検索向けの回答に同じコマンドを載せる。 */
+export function faqProcedure(question: string, steps: NonNullable<FaqItem['steps']>): FaqItem {
+  const answer = steps.flatMap(({ text, commands }) => [text, ...(commands ?? [])]).join(' ');
+  return { question, answer, steps };
 }
 
 const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
@@ -47,7 +61,8 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '何を観測しますか？',
-        answer: `git履歴から、誰の変更か（本人・ほかの人・bot・自動生成されたファイル・fork元から引き継いだ記録などの区別）、どの部分を変えたか（画面・サーバー側・データ・テスト・文書など${tepFacts.surfaceCount}の区分）、変更1件の大きさ（行数とファイル数の中央値）、変更のペース（直近${tepFacts.rhythmWindowDays}日に変更を記録した日数と、変更の間隔）、テストも一緒に変えた割合とテストの種類、どんなリポジトリか（関わった人の数や取り込みの記録の割合など）を数えます。修正でのやり直しの割合も出しますが、傾向の記録として扱い、合否には使いません。指定したときだけ、いまのコードがどれだけ最近書かれたか（コードの新しさ）も出します。2〜3個の観測を組み合わせた「見られる傾向」も、本人向けの1枚に出ます（出ない人もいます）。どの数値にも「何件のうち何件か」が付き、職種や能力を決めるものではありません。`,
+        answer: `誰の変更かを${tepFacts.originClassCount}種類に分けて確認します。これとは別に、画面やサーバー側、文書など${tepFacts.surfaceCount}の作業領域で変更を数えます。変更粒度は1件ごとの行数とファイル数の中央値、四分位範囲で示します。テスト併修率は本番コードを変えた件数のうち、同じコミットでテストも変えた割合です。実装とテストを分けて記録する場合もあるので、単独テスト変更の件数も併記します。${standaloneTestDefinition}`,
+
         link: { href: '/tep/#what', label: 'TEPが見るもの（それぞれで分からないこと）' },
       },
       {
@@ -66,7 +81,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: 'コミットが少ない人や、非公開（private）の仕事が多い人は不利になりませんか？',
-        answer: `観測できなかったものは「実績なし」ではなく、理由付きの「未観測」として出します。数えた件数が${tepFacts.minCount}件に満たないときは、割合を出さずに件数だけを示します。gitに写らない仕事や非公開の経歴を不利に読む使い方は、利用規範で禁止しています。`,
+        answer: `観測できなかったものは「実績なし」ではなく、理由付きの「未観測」として出します。${cochangeCountNote}gitに写らない仕事や非公開の経歴を不利に読む使い方は、利用規範で禁止しています。`,
       },
       {
         question: '指標の信頼性はどう確かめていますか？',
@@ -93,7 +108,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '計測結果を提出する前に、中身を確かめられますか？',
-        answer: `確かめられます。${griftCli.contributeDryRun}`,
+        answer: `${griftCli.contributeDryRun}提出先は公開のGitHubリポジトリです。`,
       },
       {
         question: '非公開（private）のリポジトリでも使えますか？',
@@ -119,30 +134,66 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       {
         question: '料金はいくらですか？',
         answer:
-          'Grift CLI は無償（MITライセンス）です。紹介会社さま・SES企業さま・自社開発企業さまのテスト導入（PoC）は、対象・件数に応じて個別にご案内しています。企業向けの正式版は2027年の提供開始を目指しており、価格は決まってからお知らせします。',
+          'Grift CLI は無償（MITライセンス）です。紹介会社さま・SES企業さま・自社開発企業さまのテスト導入（PoC）は、対象・件数に応じて個別にご案内しています。営業・採用向けの読み解き画面（企業向けの正式版）は2027年の提供開始を目指しています。価格は未定です。',
       },
       {
         question: 'どうやって始めればよいですか？',
-        answer: `エンジニアの方は、${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行してください。インストールも PATH の設定もせずに、今すぐ1回だけ試すときは ${griftCli.tryCommand} を使います。複数のリポジトリをまとめて振り返るときは ${griftCli.multiRepoCommand} のように親のフォルダを渡し、全プロジェクトの表は ${griftCli.csvCommand} で CSV に書き出せます。${griftCli.releaseNote}手元に適したPythonがなければ、uvが用意します。uvを使わない場合は、Python ${griftCli.pythonRequires}の環境で pipx install ${griftCli.packageName} を使えます。ホストに Python を入れずに、grift-cli のリポジトリから作った Docker イメージでも実行できます。Docker での詳しい手順と注意点は、grift-cli の README をご覧ください。紹介会社さま・SES企業さま・自社開発企業さまは、Cor.株式会社のAI受付でテスト導入（PoC）についてご相談ください。`,
+        answer: `${griftCli.releaseNote}Gitとuvを用意して、${griftCli.installCommand} でインストールします。自分の変更があるリポジトリで ${griftCli.firstRunCommand} を実行してください。画面のメールアドレスと件数が自分の記録と合っていたら、yes と入力します。1回だけ試すなら、uvが使える環境で ${griftCli.tryCommand} を実行できます。`,
+        link: { href: '/faq/#windows', label: 'Windowsでの手順と困ったときの対処' },
       },
       {
-        question: 'Windows では、どう始めればよいですか？',
-        answer: `PowerShell で、次の順に進めます。まず、PowerShell を通常の権限で開きます。「管理者として実行」で開くと、winget でのインストールが拒否されることがあります。次に ${griftCli.windowsUvCommand} を実行し、ウィンドウを右上の × で閉じて、開き直します。続けて ${griftCli.installCommand} と ${griftCli.updateShellCommand} を実行し、Windows Terminal か PowerShell をもう一度 × で閉じて開き直してから、${griftCli.firstRunCommand} を実行します。`,
+        question: '実行すると、何が表示されますか？',
+        answer: `${griftCli.menu}最初から全文（約45行）を読むには ${griftCli.fullCommand} を実行します。`,
       },
       {
-        question:
-          'Windows で古い Python の設定が残っていて、pip が動きません。Python を入れ直す必要はありますか？',
-        answer:
-          '入れ直す必要はありません。uv は pip を使わずに Grift CLI を入れ、手元に適した Python がなければ、いまの Python とは別に用意します。pip が動かないままでも、上の手順で使えます。',
+        question: '複数のプロジェクトを比べて保存できますか？',
+        answer: `${griftCli.multiRepoCommand} のように、複数のリポジトリが入った親フォルダを指定します。親フォルダの中で ${griftCli.outputCommand} を実行すると、11列の比較表を grift-projects.md に保存します。${griftCli.csvCommand} なら、24列のデータを grift-projects.csv に保存します。`,
       },
       {
-        question: 'Windows でインストールした直後に、grift が見つからないと出ます。',
-        answer: `${griftCli.updateShellCommand} を実行したあと、ターミナルをタブだけでなく、ウィンドウ右上の × で完全に閉じて開き直してください。PATH の設定は、開き直したウィンドウから効きます。それでも見つからないときは、PATH の設定を通さずに動く ${griftCli.tryCommand} で実行できます。`,
+        question: '受け取ったJSONの数値を検算するには？',
+        answer: `リポジトリ全体のレポートなら、同じ履歴のあるフォルダで ${griftCli.verifyCommand} を実行します。本人用のJSONには、作成時に保存した識別ファイルも --identity で指定します。複数のリポジトリをまとめた場合は --repos で元と同じ順に指定します。`,
+        link: { href: griftCli.github, label: '検算に必要なファイルとコマンドの例' },
       },
       {
         question: 'Team Beta や Estimate Audit はまだ申し込めますか？',
         answer:
           '2026年10月に取り下げたため、新しいお申し込みは受け付けていません。以前のプランについてのお問い合わせは、AI受付でお受けします。',
+      },
+    ],
+  },
+  {
+    id: 'windows',
+    name: 'Windowsでの導入',
+    faqs: [
+      faqProcedure('WindowsのPowerShellでどう始めればよいですか？', [
+        {
+          text: '通常の権限でPowerShellを開きます。「管理者として実行」を選ぶと、winget がインストールを拒む場合があります。',
+        },
+        {
+          text: '次のコマンドでuvを入れ、右上の × でウィンドウを閉じて開き直します。',
+          commands: [griftCli.windowsUvCommand],
+        },
+        {
+          text: '次の2行を順に実行し、Grift CLIを入れて実行場所を登録します。',
+          commands: [griftCli.installCommand, griftCli.updateShellCommand],
+        },
+        {
+          text: 'Windows TerminalかPowerShellのウィンドウを右上の × で閉じて開き直します。自分のGitリポジトリに移動して、版を確認してから実行します。',
+          commands: [griftCli.versionCommand, griftCli.firstRunCommand],
+        },
+      ]),
+      {
+        question: '古いPythonの設定が残り、pip が動きません。Pythonを入れ直す必要はありますか？',
+        answer:
+          'Pythonの削除や再インストールは不要です。uv は pip を使わずにGrift CLIを入れます。適したPythonがなければ、uv が別に用意します。',
+      },
+      {
+        question: 'インストールしたのに grift が見つかりません。',
+        answer: `${griftCli.updateShellCommand} を実行します。タブを閉じるだけでは、コマンドの検索先（PATH）が更新されないことがあります。右上の × でウィンドウごと閉じて開き直し、${griftCli.versionCommand} を実行してください。`,
+      },
+      {
+        question: 'PATHの設定が反映される前に試せますか？',
+        answer: `uv が使えるなら、自分のGitリポジトリで ${griftCli.tryCommand} を実行します。Grift CLIのインストール先をPATHに登録する前でも試せます。`,
       },
     ],
   },
@@ -161,7 +212,8 @@ export const faq = {
   subtitle: 'Grift（Grift CLI）について、使う前に確認されやすい内容をまとめました。',
   navLabel: '質問カテゴリ',
   ctaHeading: '推薦や採用の業務で使えるか、自社でテストしてみませんか。',
-  ctaLead: '推薦や採用の流れをお聞かせいただければ、テストの範囲と費用を個別にご案内します。',
+  ctaLead:
+    '推薦や採用の流れをお聞かせいただければ、テストの範囲と費用を個別にご案内します。初回のご相談に候補者の氏名、ソースコード、機密資料、認証情報は不要です。',
   trialCta: 'テスト導入を相談する',
   githubCta: 'GitHubでGrift CLIを見る',
   pricingCta: '料金と提供状況を見る',

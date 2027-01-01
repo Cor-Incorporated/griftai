@@ -1,4 +1,4 @@
-/** ヘッダーとフッターの英語（config/navigation.ts の英語版）。英語の無いコラム・記事・お知らせは載せない。 */
+/** ヘッダーとフッターの英語（config/navigation.ts の英語版）。英語の無い受託開発の記事・お知らせは載せない。 */
 import type { Navigation } from '@/lib/types';
 import { corCta, getCorUrl } from '@/lib/cor-cta';
 import { griftArticlesEn, griftCliEn } from './site';
@@ -12,6 +12,7 @@ export const navigationEn: Navigation = {
       { label: 'How it works', href: '/en/#flow' },
       { label: 'Pricing', href: '/en/pricing/' },
       { label: 'FAQ', href: '/en/faq/' },
+      { label: 'Guides', href: '/en/column/' },
       { label: 'GitHub', href: griftCliEn.github },
     ],
     cta: [
@@ -28,6 +29,7 @@ export const navigationEn: Navigation = {
       { label: 'What is TEP?', href: '/en/tep/' },
       { label: 'Pricing and availability', href: '/en/pricing/' },
       { label: 'FAQ', href: '/en/faq/' },
+      { label: 'Hiring guides', href: '/en/column/' },
       { label: 'GitHub (grift-cli)', href: griftCliEn.github },
       { label: 'PyPI (grift-cli)', href: griftCliEn.pypi },
       { label: 'Contact', href: '/en/contact/' },

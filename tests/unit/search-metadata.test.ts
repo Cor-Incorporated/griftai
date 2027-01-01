@@ -42,6 +42,17 @@ describe('Grift と受託開発の解説を検索向けにも分ける', () => {
     expect(schema(html, 'BreadcrumbList')['@id']).toBe(page.breadcrumb['@id']);
   });
 
+  it('英語のコラム一覧にだけ自動パンくずを出し、各話は3階層のパンくずに任せる', async () => {
+    const index = await seo('/en/column/');
+    expect(
+      schema(index, 'BreadcrumbList').itemListElement.map(({ name }: { name: string }) => name)
+    ).toEqual(['Home', 'Hiring guides']);
+    const article = await seo('/en/column/story-java-5-years/');
+    expect(schema(article, 'BreadcrumbList')).toBeUndefined();
+    expect(schema(article, 'WebPage').inLanguage).toBe('en');
+    expect(schema(article, 'WebPage').about).toEqual({ '@id': `${siteConfig.url}/#software` });
+  });
+
   it.each(['/', '/column/story-java-5-years/'])('%s の主題は引き続き製品', async (path) => {
     const html = await seo(path);
     expect(schema(html, 'WebPage').about).toEqual({ '@id': `${siteConfig.url}/#software` });

@@ -3,31 +3,30 @@ import { corCta } from '@/lib/cor-cta';
 import type { home as homeJa } from '../ja/home';
 
 /** トップ（/en/）の文。日本語は ja/home.ts。 */
-// 英語の物語はまだ無いので、立場ごとの案内は TEP のページの該当する所へつなぐ。
 const audiences = [
   {
     id: 'for-sales',
-    label: 'For staffing and SES sales teams',
-    title: 'Explain why you are referring someone',
-    body: 'Set the work a role calls for beside what the person actually handled, and sort out what to tell the client and what to ask the person.',
-    linkLabel: 'See the steps from sharing to interview →',
-    story: '/en/tep/#use-sales',
+    label: 'For staffing teams',
+    title: 'What can you tell a client?',
+    body: 'A candidate shared a record of a personal booking service. Which changes can you describe in the referral, and which responsibilities do you still need to confirm?',
+    linkLabel: 'Read about a recruiter writing a referral →',
+    story: '/en/column/story-recommendation-reason/',
   },
   {
     id: 'for-hiring',
-    label: 'For in-house recruiters, and people leading a move to in-house development',
-    title: 'Prepare for the interview',
-    body: 'Look at the record of maintenance and tests, and talk with the person about the work you want them to take on after they join.',
-    linkLabel: 'See what the record shows →',
-    story: '/en/tep/#what',
+    label: 'For hiring teams',
+    title: 'Prepare for a technical interview',
+    body: 'When the recruiter and the engineering lead work in different time zones, a shared record can help them agree on what to ask about a fix.',
+    linkLabel: 'Read about an interview across time zones →',
+    story: '/en/column/story-inhouse-hiring-interview/',
   },
   {
     id: 'for-engineers',
     label: 'For engineers',
-    title: 'Add a record of your work to your résumé',
-    body: 'Check your own work on your own computer. You decide which records to share.',
-    linkLabel: 'See how to run it yourself →',
-    story: '/en/tep/#use-engineers',
+    title: 'What did five years of Java involve?',
+    body: 'Pick a project you can share. Walk through one change you made and explain which parts of your work have to stay private.',
+    linkLabel: 'Read about a remote Java application →',
+    story: '/en/column/story-java-5-years/',
   },
 ];
 
@@ -67,14 +66,14 @@ const pricingCards: (typeof homeJa)['pricingCards'] = [
   },
   {
     name: 'Test deployment (PoC)',
-    price: 'Quoted individually',
+    price: 'By request',
     description:
       'Open to staffing firms, SES firms and companies that build their own software. Tell us the roles and the number of candidates, and we will suggest a scope and a cost.',
     href: corCta.griftTrial('grift-lp-pricing-trial', 'en'),
     cta: 'Ask about a test deployment',
   },
   {
-    name: 'Full version for companies',
+    name: 'Interface for recruiters and hiring teams',
     price: 'In preparation',
     description:
       'We aim to release it in 2027, based on the results of test deployments. The price has not been set.',
@@ -83,15 +82,16 @@ const pricingCards: (typeof homeJa)['pricingCards'] = [
   },
 ];
 
-// 値は ja/home.ts と同じ出力の例（v1.1.1 の grift me）。CLI の出力は日本語が中心なので、ここでは訳して示す。
+// 値は ja/home.ts と同じ出力の例（v1.1.2 の grift me）。CLI の出力は日本語が中心なので、ここでは訳して示す。
 const areas = [
   { label: 'Server side', count: 28 },
   { label: 'Tests', count: 23 },
   { label: 'Docs', count: 7 },
 ];
-const total = 58;
+const total = 60;
 const viewpoint = 'How they prioritized quality and refactoring during long-term maintenance';
-const outputFunnel = 'Breakdown: 58 commits found → 58 real changes by the person (none excluded)';
+const outputFunnel =
+  'Breakdown: 60 commits found → 58 changes by the author (excluded 1 merge and 1 commit with no file changes)';
 const outputSummaryHeading = '1. Summary of work and style';
 const outputSummary: (typeof homeJa)['outputSummary'] = [
   { label: 'Main language and areas', value: 'py / server-side logic (28, 48%), docs (7, 12%)' },
@@ -164,10 +164,27 @@ const outputViewpoints = [
   'How they handled technical debt and refactoring while maintaining and improving existing code',
 ];
 
+const comparison: (typeof homeJa)['comparison'] = [
+  { label: 'Project', value: 'my-app' },
+  { label: 'Category', value: 'Major' },
+  { label: 'Primary language', value: 'py' },
+  { label: 'Author / total changes', value: '58 / 81' },
+  { label: 'Main areas (top 2)', value: 'Server-side logic (48%), docs (12%)' },
+  { label: 'Tests changed in the same commit', value: '0% (0 of 28)' },
+  { label: 'Test-only changes', value: '23' },
+  { label: 'Change size (median and IQR)', value: '18 lines (IQR 12) / 2 files (IQR 1)' },
+  { label: 'Edited / new files', value: 'Edited 84% / new 31%' },
+  { label: 'Period', value: '2024-01 to 2025-11' },
+  { label: 'History', value: 'Linear' },
+];
+
 export const home: typeof homeJa = {
   audiences,
-  otherStories: [],
-  otherStoriesLabel: '',
+  otherStories: [
+    { href: '/en/column/story-ai-activity/', label: 'What GitHub activity tells you about AI use' },
+    { href: '/en/column/story-score-cutoff/', label: 'When a hiring cutoff crosses borders' },
+  ],
+  otherStoriesLabel: 'More hiring guides',
   flowSteps,
   faqPreview,
   pricingCards,
@@ -181,80 +198,121 @@ export const home: typeof homeJa = {
   factSheets,
   outputTableHeading,
   outputExample,
+  comparison,
   outputViewpointsHeading,
   outputViewpoints,
   deckCta: (format, pages) => `Download the guide (${format}, ${pages} pages)`,
-  title: 'Grift | An open-source tool that extracts verifiable facts from git history',
-  titleTag: 'Grift | Check referrals and hires against git history',
-  ogTitle: 'Check referrals and hires against git history | Grift',
-  kicker: 'For staffing and SES (contract engineering) sales teams, and in-house recruiters',
-  h1: 'Check the basis for referrals and hires in git history',
-  lead: 'From records the candidate shares, see which parts of the code they changed and how they tested, what a referral can state, and what to ask in interviews. ',
-  leadLink: 'See how to read the output',
+  title: 'Grift | Use Git history in interviews and referrals',
+  titleTag: 'Grift | Use Git history in interviews and referrals',
+  ogTitle: 'Use Git history in interviews and referrals | Grift',
+  kicker: 'For staffing and in-house hiring teams',
+  h1: 'Explain why you’d refer an engineer',
+  lead: 'A résumé says “maintained the app.” What did that involve? Candidates run Grift on their computer to summarize their Git history and choose what to share. If they share test changes, ask what bug they wanted to prevent. Include their answer in your referral.',
+  leadLink: 'See a sample interview question',
   cliPrice: 'Free',
-  cliPriceNote: 'Run by the candidate, on their own computer',
+  cliPriceNote: 'Runs locally',
   trialName: 'Test deployment (PoC)',
-  trialPrice: 'Quoted individually',
-  trialPriceNote: 'The screen for sales is in preparation',
+  trialPrice: 'By request',
+  trialPriceNote: 'Recruiter interface in development',
   trialCta: 'Ask about a test deployment',
-  receptionNote: 'Cor.Inc., the company behind Grift, takes inquiries through its AI reception.',
-  githubCta: 'See the Grift CLI on GitHub (for engineers)',
+  receptionNote: 'Cor.Inc. handles inquiries through its AI assistant.',
+  githubCta: 'See Grift CLI on GitHub',
+  demo: {
+    together: 'Production changes that also changed tests',
+    separate: 'Changes to tests alone',
+    unit: '',
+    questionLabel: 'An interviewer might ask',
+    question: 'What kind of bug were you trying to prevent with this test?',
+    reading:
+      'Tests may be committed separately. A zero here alone tells you little about coverage.',
+  },
   viewpointNote:
-    'The report lists points to confirm in the interview. They appear only when there is a record that the person gave consent for the ID they claimed.',
-  cliDetailSummary: 'See what grift me returns, and the commands',
-  cliFigureLabel: 'Example of how to use the Grift CLI',
-  cmdInstall: '# Install',
-  cmdFirst: '# Put your own record on one page (check the emails and counts, then type yes)',
-  cmdTry: '# Try it once right now, without installing it or setting PATH',
-  cmdMulti: '# Look back over several repositories together (pass the parent folder)',
-  cmdCsv: '# Export the table of all projects to CSV',
-  cmdSave: '# Save it to hand over',
-  cmdAnon: '# Save it with repository and author names masked',
-  cmdDisclosure: '# Save it with fewer items included (minimal, standard or full)',
-  cmdContribute:
-    '# Before giving it as research data, check on screen exactly what would be sent (nothing is sent)',
-  cmdVerify:
-    '# The recipient recomputes it on the same repository (VERIFIED means the numbers match)',
-  outputLabel: 'What grift me returns',
-  outputHeading: 'The result of running grift me on a sample repository',
+    'Interview topics appear only if Grift has a record of consent for the identity the person claimed.',
+  cliDetailSummary: 'Try Grift CLI and explore a sample report',
+  cliFigureLabel: 'Grift CLI commands and sample results',
+  cmdInstall:
+    'With uv installed, run these commands in your repository. Check the email addresses and counts before typing yes.',
+  cmdTry: 'Try it once without installing Grift or setting PATH',
+  cmdMulti: 'Scan several repositories under a parent directory',
+  windows: 'Windows installation and PowerShell troubleshooting',
+  outputLabel: 'Sample grift me report',
+  outputHeading: 'Start with about 15 lines of highlights',
   outputIntro:
-    " It counts the person's own changes, leaving out merges, generated and vendored files, records inherited from a fork, and diffs duplicated in other repositories. The breakdown line shows what was left out. Behaviors are not stated as conclusions: each carries a label, [composite observation], [single observation] or [cross observation], with its evidence (how many out of how many), confidence, count for the last year and fixed threshold. Cross observations appear when several repositories are read together.",
-  outputTableLabel: 'Table of what grift me returns',
+    'In an interactive terminal, choose a number below the highlights. Options 1, 2 and 4 reuse the scan. Option 3 checks the data for a separate contribution. The examples here translate the Japanese output.',
+  menuLabel: 'Choose a number to explore the sample',
+  menu: [
+    'Evidence and interview topics',
+    'Project comparison',
+    'Preview a contribution',
+    'Full report',
+  ],
+  outputEvidence:
+    'Each observation lists the evidence, confidence and, where applicable, the count for the last year. Single observations use one measure, composite observations combine several, and cross observations span repositories.',
+  outputFull:
+    'Use grift me --full to see the whole report at once. Here are four sections from a typical report of about 45 lines. The length depends on the history.',
+  outputFilter:
+    'Grift excludes merges and, depending on the settings, generated and vendored files. It also removes duplicate changes and inherited fork history when it can identify them.',
+  outputTableLabel: 'Projects in the grift me report',
   outputReading:
-    'Test co-change is the share of the 28 commits that changed production code which also changed tests in the same commit. 0% does not mean the person writes no tests. Here, 23 commits changed only tests, so the tests were written in separate commits. That is why both numbers are shown side by side. The reference values are the same share measured on 68 of 117 public repositories, for comparison only. They are not a pass line. Size is how large a single change is, and the IQR (interquartile range) shows how spread out the middle half is. Existing-file edits is the share of changes that edited files that already existed.',
+    'The public results give context only. Never use them as hiring cutoffs. Change size refers to one commit. The IQR measures the spread of the middle half of the values.',
+  comparisonHeading: 'Save the 11-column comparison',
+  comparisonBody:
+    'Save the table as Markdown, CSV or JSON. The example shows one Markdown row vertically. The author made 58 of the 81 changes across all contributors in the same period.',
+  mdLabel: 'Save as Markdown (grift-projects.md)',
+  csvLabel: 'Save 24 columns as CSV (grift-projects.csv)',
+  contributeHeading: 'Preview anonymous statistics locally',
+  contributeBody:
+    'Contributing is optional. You can preview without saving a report first. The preview groups percentages into ten-point ranges and counts into logarithmic ranges. The number of contributors and the total commit count remain exact.',
+  checksHeading: 'Five checks for information that should stay private',
+  checks: [
+    'Source code',
+    'File paths',
+    'Email addresses',
+    'Repository names and URLs',
+    'Author names',
+  ],
+  previewNote:
+    'This command sends nothing. Review the preview before choosing whether to contribute. You can also choose one of three responses about how well the results reflect your experience.',
+  sharing: 'Choose what to share and verify the numbers',
+  glossaryLink: 'Look up contribution and disclosure terms',
+  cmdVerifyReport: 'Check a repository report against the original Git history',
+  cmdSave: 'Save the identity settings separately from the report',
+  cmdVerify: 'Recompute using the same repository and identity settings',
   outputCaptionBefore: 'For details of the commands, see ',
   outputCaptionAfter: '.',
-  scenariosHeading: 'Where Grift is used',
+  scenariosHeading: 'How teams use a shared record',
   scenariosWho1: 'Grift is for sales teams and recruiters, ',
   scenariosWho2: 'people leading a move to in-house development,',
   scenariosWho3: ' and engineers themselves.',
   scenariosNavLabel: 'Uses by role',
-  statusHeading: 'What you can use now, and what is in preparation',
-  statusNow: 'Available now',
+  statusHeading: 'What you can try with a hiring team',
+  statusNow: 'Free to use',
   statusNowBody:
-    'A tool engineers use to extract numbers from the history on their own computer. No generative AI is used in measurement.',
-  statusNowLink: 'See how each metric is counted, and its limits →',
-  statusNowGithub: '→ See the Grift CLI on GitHub',
-  statusNext: 'In preparation',
-  statusNextName: 'Screen for sales and HR',
+    'Engineers review their Git history on their own computers and choose the fields to share. Grift uses no generative AI to calculate metrics.',
+  statusNowLink: 'Explore the metrics and their limits',
+  statusNowGithub: 'Read the guide on GitHub',
+  statusTrial: 'Open for inquiries',
+  statusTrialBody:
+    'For a maintenance role, we can review the job description and a shared record with your team, then work through a referral or interview questions together.',
+  statusNext: 'In development',
+  statusNextName: 'Interface for recruiters and hiring teams',
   statusNextBody:
-    'We are preparing a screen that helps sales and HR read the record and compare it with the experience a role calls for.',
-  statusNextLink: 'See who the test deployment is for and what it costs →',
-  statusNextContact: "Ask through Cor.'s AI reception →",
+    'We are working on a way to compare role requirements with a shared record. We are aiming for 2027, subject to feedback from test deployments.',
+  statusNextLink: 'See availability and pricing',
   whoTerm: 'Who uses it',
   whoBody:
     'Staffing and SES sales teams, recruiters at companies that build their own software, people leading a move to in-house development, and engineers themselves.',
   whoPhrase: 'in-house development',
   valueNote:
-    "One of Cor.'s values is “Put facts in between.” Grift shows records that give you something concrete to talk about with the person.",
-  compareHeading: 'Reading it alongside a résumé',
+    'Cor.Inc. builds tools that let people discuss a shared set of facts. With Grift, a candidate can use a specific change to explain a decision.',
+  compareHeading: 'Ask about work that Git can’t show',
   compareBody:
     'Git does not show decisions made in meetings, or work that left no record. What could not be observed is never treated as a score of zero.',
   compareResume: 'Résumé',
-  compareResumeBody: 'Read the roles they held and the background.',
+  compareResumeBody: '“Maintained a payments service” names a responsibility.',
   compareTest: 'Practical task',
-  compareTestBody: 'See how they approach a problem.',
-  compareGriftBody: 'Follow the record of day-to-day changes and maintenance.',
+  compareTestBody: 'Watch how the candidate investigates a bug you give them.',
+  compareGriftBody: 'Look at a real change and ask how they tested it.',
   flowHeading: 'From the record to the referral',
   proofHeadingBefore: 'What we checked on ',
   proofHeadingAfter: ' public repositories',
@@ -269,21 +327,21 @@ export const home: typeof homeJa = {
   metricsLink: 'See how to read the metrics',
   promisesHeading: 'Three promises',
   promise1: 'No scores.',
-  promise1Body: ' Grift makes what to ask the person more concrete.',
-  promise2: 'The numbers can be verified.',
+  promise1Body: ' Use the record to ask about a specific change.',
+  promise2: 'Repeatable results.',
   promise2Body:
-    ' Use the same input range and commits, CLI version, metric definitions and settings.',
-  promise3: 'The person decides what to share.',
+    ' Run grift verify with the same scope, commits, CLI version, definitions and settings.',
+  promise3: 'Local by default.',
   promise3Body:
-    ' Ordinary measurement never sends records to us automatically. They can mask names or narrow down the items before handing the record over.',
+    ' Routine measurement sends nothing. Engineers decide which fields to include and which names to mask.',
   pricingHeading: 'Pricing and availability',
   pricingLink: 'See pricing and how a test deployment works →',
   pypiLink: 'See the package on PyPI →',
   faqHeading: 'Frequently asked questions',
   faqLink: 'See all FAQs',
-  ctaHeading: 'Talk to us about where referrals are hard to explain',
+  ctaHeading: 'Try Grift with your hiring team',
   ctaBody:
-    "Cor.Inc., the company behind Grift, takes inquiries through its AI reception. For the first conversation, you do not need candidates' personal information, actual code, confidential materials or credentials.",
+    "Cor.Inc. handles inquiries through its AI assistant. For the first conversation, you do not need candidates' personal information, actual code, confidential materials or credentials.",
   ctaContactLink: 'Before you contact us',
   asOf: 'Information as of',
   howtoName: 'How to refer an engineer with evidence, using Grift',

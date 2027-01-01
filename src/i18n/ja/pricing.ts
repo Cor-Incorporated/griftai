@@ -9,6 +9,7 @@ const contactUrl = corCta.griftTrial('grift-pricing');
 const offerings = [
   {
     name: 'Grift CLI',
+    status: `公開中 · v${griftCli.version}`,
     target: 'エンジニア本人・どなたでも',
     price: '無償',
     priceNote: 'MITライセンスのOSS',
@@ -26,6 +27,7 @@ const offerings = [
   },
   {
     name: 'テスト導入（PoC）',
+    status: '相談受付中',
     target: '人材紹介会社・SES企業・自社開発企業',
     price: '個別にご案内',
     priceNote: '対象・件数に応じて',
@@ -33,7 +35,7 @@ const offerings = [
       '候補者本人が共有した記録をもとに、推薦の理由を根拠とともに伝える流れや、候補者がどんな仕事をしてきたかを確かめる流れを、実際の業務で試していただく取り組みです。',
     features: [
       'テストの範囲（対象の職種・件数・期間）を一緒に決めます',
-      '営業向けの画面はテスト導入に向けて準備中です',
+      '営業・採用向けの読み解き画面は準備中です',
       '候補者の同意と共有の手順を含めて設計します',
       '費用は範囲が決まってから個別にお見積りします',
     ],
@@ -94,16 +96,23 @@ export const pricing = {
   h1: 'Griftの料金と提供状況',
   subtitle:
     'Grift CLI は無償。紹介会社さま・SES企業さま・自社開発企業さまのテスト導入（PoC）は、対象・件数に応じて個別にご案内します。',
-  summaryHeading: '料金の要点',
+  summaryHeading: '料金と提供時期',
+  upcoming: {
+    status: '準備中',
+    name: '営業・採用向けの読み解き画面',
+    price: '価格未定',
+    target: '2027年の提供開始が目標',
+  },
   summaryNote:
-    'いまはCLIを公開し、紹介会社さま向けの機能をテスト導入に向けて準備している段階です。企業向けの正式版は2027年の提供開始を目指しており、価格は決まってからお知らせします。',
+    '企業向けの正式版を準備している間も、候補者が共有したCLIの記録を、推薦や面談でどう使うかご相談いただけます。',
   withdrawn:
     '以前ご案内していた Team Beta・Paid Trial・Estimate Audit は、2026年10月に取り下げました。',
   faqHeading: 'よくある質問',
   stepsKicker: 'テスト導入の進め方',
   stepsHeading: 'お問い合わせからテストまでの3ステップ',
   ctaHeading: '推薦業務で使えるか、自社でテストしてみませんか。',
-  ctaLead: '推薦の流れをお聞かせいただければ、テストの範囲と費用を個別にご案内します。',
+  ctaLead:
+    '推薦の流れをお聞かせいただければ、テストの範囲と費用を個別にご案内します。初回のご相談に候補者の氏名、ソースコード、機密資料、認証情報は不要です。',
   trialCta: 'テスト導入を相談する',
   githubCta: 'GitHubでGrift CLIを見る',
   faqCta: 'よくある質問を見る',

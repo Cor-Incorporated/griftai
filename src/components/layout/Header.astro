@@ -242,6 +242,15 @@ const corHomeUrl = siteLinksFor(locale).find((site) => site.id === 'cor')?.href;
       text-align: center;
     }
   }
+  /* 8つの英語リンクと相談ボタンが重ならないよう、狭いデスクトップだけ余白を詰める。 */
+  @container site-header (width >= 62.5rem) and (width < 75rem) {
+    #site-header:lang(en) .header-main {
+      gap: 0;
+    }
+    #site-header:lang(en) .header-main a {
+      padding-inline: 0.25rem;
+    }
+  }
   /* 横の余白が足りない幅（1024px 前後）では、いまの言語の名前を省き、移る先だけを出す。 */
   @container site-header (width >= 60rem) and (width < 72rem) {
     #site-header :global([data-language-current]) {

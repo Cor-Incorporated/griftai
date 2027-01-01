@@ -1,5 +1,12 @@
 import { griftCli } from '@/config/site';
-import { tepComparisonSummary, tepFacts, tepReportOpening, validationText } from '@/config/tep';
+import {
+  cochangeCountNote,
+  standaloneTestDefinition,
+  tepComparisonSummary,
+  tepFacts,
+  tepReportOpening,
+  validationText,
+} from '@/config/tep';
 
 export interface FaqItem {
   question: string;
@@ -54,7 +61,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: '何を観測しますか？',
-        answer: `誰の変更かを${tepFacts.originClassCount}種類に分けて確認します。これとは別に、画面やサーバー側、文書など${tepFacts.surfaceCount}の作業領域で変更を数えます。変更粒度は1件ごとの行数とファイル数の中央値、四分位範囲で示します。テスト併修率は本番コードを変えた件数のうち、同じコミットでテストも変えた割合です。実装とテストを分けて記録する場合もあるので、単独テスト変更の件数も併記します。`,
+        answer: `誰の変更かを${tepFacts.originClassCount}種類に分けて確認します。これとは別に、画面やサーバー側、文書など${tepFacts.surfaceCount}の作業領域で変更を数えます。変更粒度は1件ごとの行数とファイル数の中央値、四分位範囲で示します。テスト併修率は本番コードを変えた件数のうち、同じコミットでテストも変えた割合です。実装とテストを分けて記録する場合もあるので、単独テスト変更の件数も併記します。${standaloneTestDefinition}`,
 
         link: { href: '/tep/#what', label: 'TEPが見るもの（それぞれで分からないこと）' },
       },
@@ -74,7 +81,7 @@ const faqSections: Array<{ id: string; name: string; faqs: FaqItem[] }> = [
       },
       {
         question: 'コミットが少ない人や、非公開（private）の仕事が多い人は不利になりませんか？',
-        answer: `観測できなかったものは「実績なし」ではなく、理由付きの「未観測」として出します。数えた件数が${tepFacts.minCount}件に満たないときは、割合を出さずに件数だけを示します。gitに写らない仕事や非公開の経歴を不利に読む使い方は、利用規範で禁止しています。`,
+        answer: `観測できなかったものは「実績なし」ではなく、理由付きの「未観測」として出します。${cochangeCountNote}gitに写らない仕事や非公開の経歴を不利に読む使い方は、利用規範で禁止しています。`,
       },
       {
         question: '指標の信頼性はどう確かめていますか？',

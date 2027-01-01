@@ -1,7 +1,7 @@
 import { tepFacts } from '@/config/tep';
 import type { tepPage as tepPageJa } from '../ja/tep-page';
 import { griftArticlesEn as griftArticles, griftCliEn as griftCli } from './site';
-import { tepEn } from './tep';
+import { cochangeCountNote, tepEn } from './tep';
 
 /** /en/tep/ の文。日本語は ja/tep-page.ts。 */
 const example = tepFacts.cochangeExample;
@@ -26,7 +26,7 @@ const tocItems = [
 const rules = [
   {
     title: 'Show how it was counted, and out of how many',
-    body: `Every number comes with “how many out of how many,” the version of the counting method, and the point in the history that was counted. For example, say that of ${example.denominator} commits that changed production code, ${example.numerator} also changed tests. As a rate alone that is ${example.ratio}, but TEP keeps it in a form you can read as “${example.numerator} of ${example.denominator}.” When fewer than ${tepFacts.minCount} items were counted, only the count is shown, not a rate.`,
+    body: `Every number comes with “how many out of how many,” the version of the counting method, and the point in the history that was counted. For example, say that of ${example.denominator} commits that changed production code, ${example.numerator} also changed tests. As a rate alone that is ${example.ratio}, but TEP keeps it in a form you can read as “${example.numerator} of ${example.denominator}.” ${cochangeCountNote}`,
   },
   {
     title: 'Say so when something cannot be seen',

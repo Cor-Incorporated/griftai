@@ -1,7 +1,7 @@
 import { tepFacts } from '@/config/tep';
 import { faqProcedure, type faq as faqJa } from '../ja/faq';
 import { griftCliEn as griftCli } from './site';
-import { tepEn } from './tep';
+import { cochangeCountNote, standaloneTestDefinition, tepEn } from './tep';
 
 const { reportOpening, comparisonSummary, validationText } = tepEn;
 
@@ -44,7 +44,7 @@ const faqSections: (typeof faqJa)['faqSections'] = [
       },
       {
         question: 'What does it observe?',
-        answer: `Grift uses ${tepFacts.originClassCount} categories to identify the origin of changes and a separate set of ${tepFacts.surfaceCount} categories for areas of work, such as UI, server code and documentation. It reports the median and interquartile range for lines and files changed per commit. Test co-change is the share of production changes that included tests in the same commit. The count of test-only changes appears alongside it because teams sometimes commit tests separately.`,
+        answer: `Grift uses ${tepFacts.originClassCount} categories to identify the origin of changes and a separate set of ${tepFacts.surfaceCount} categories for areas of work, such as UI, server code and documentation. It reports the median and interquartile range for lines and files changed per commit. Test co-change is the share of production changes that included tests in the same commit. The count of standalone test changes appears alongside it because teams sometimes commit tests separately. ${standaloneTestDefinition}`,
         link: {
           href: '/tep/#what',
           label: 'What TEP looks at (and what each item does not tell you)',
@@ -66,7 +66,7 @@ const faqSections: (typeof faqJa)['faqSections'] = [
       },
       {
         question: 'Does it put people with few commits, or mostly private work, at a disadvantage?',
-        answer: `What could not be observed is shown as “not observed,” with a reason, not as “no experience.” When fewer than ${tepFacts.minCount} items were counted, only the count is shown, not a rate. The usage norms prohibit holding work that git does not show, or a private work history, against someone.`,
+        answer: `What could not be observed is shown as “not observed,” with a reason, not as “no experience.” ${cochangeCountNote} The usage norms prohibit holding work that git does not show, or a private work history, against someone.`,
       },
       {
         question: 'How do you check that the metrics are reliable?',

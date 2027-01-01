@@ -15,7 +15,7 @@
  * tests/unit/tep-facts.test.ts が検査する。数は tepFacts にまとめた:
  * - 変えた部分: src/tep_core/v2_constants.py の SURFACES と path_surface.py（ファイルの場所と拡張子で分ける）
  * - 変更のペース: rhythm.py（間隔の中央値と 90 パーセンタイル、短い間隔と長い間隔の割合）
- * - テストの付け方: verification_profile.py
+ * - テストの付け方: paths.py の classify_commit_test_role、timeline.py の summarize、verification_profile.py
  * - いまのコードの新しさ: survival.py（いまの行の経過日数に exp(-日数/180) の重みを付けた平均）。
  *   180 日後に残った行の割合ではない。サイトの用語は 2026-10-26 に「定着率」から「コードの新しさ」へ改めた
  *   （「定着」とは逆向きに読めるため。grift-cli 0.9.0 の metrics-guide と同じ語で、英語は Code recency）
@@ -36,7 +36,7 @@ export const tepFactsConfirmedWith = '1.1.2';
 
 /** grift-cli のコードで決まっている数（確かめた版は tepFactsConfirmedWith）。本文に出す数はここから読む */
 export const tepFacts = {
-  /** これより少ない件数では割合を出さない（MIN_POPULATION_FOR_RATES） */
+  /** テスト併修率などを表示するために必要な母数（MIN_POPULATION_FOR_RATES、person.py の MIN_POOLED） */
   minCount: 20,
   /** 帰属の分類の数（origin） */
   originClassCount: 11,
@@ -62,6 +62,11 @@ export const tepFacts = {
    */
   cochangeExample: { numerator: 12, denominator: 40, ratio: '0.3' },
 } as const;
+
+/** /tep/ と FAQ で共通の数え方。grift me の要約は person_render.py の _summary_overview_lines を参照。 */
+export const cochangeCountNote = `本番コードを変えたコミットが${tepFacts.minCount}件未満のとき、grift me の要約ではテスト併修率を出さず、件数だけを示します。`;
+export const standaloneTestDefinition =
+  '本番コードを変えずにテストを変えたコミットを数えます。文書や設定を一緒に変えた場合も含みます。';
 
 /** 出典: grift-cli の src/tep_core/patterns.py:21-40・src/tep_core/timeline.py:23 */
 export const patternFacts = {
@@ -237,16 +242,15 @@ export const tepObservationGroups: readonly TepObservationGroup[] = [
         plain: 'テストも一緒に変えた割合',
         site: 'テスト併修率',
         counts:
-          '本番のコード（テストと文書以外）を変えたコミットのうち、同じコミットでテストも変えたものの割合です。',
+          '本番コードを変えたコミットのうち、同じコミットでテストも変えた割合です。Griftはファイル名や場所からテスト・文書・設定を見分け、それ以外を本番コードとして数えます。',
         cannotTell:
-          'テストが通ったか、テストやコードの質は分かりません。文書や設計が中心の仕事のように、テストが前提でない仕事では低く出るのが自然です。',
+          'テストが通ったか、テストやコードの質は分かりません。文書や設計が中心の仕事では、本番コードの変更が少なく、併修率を出せないことがあります。',
         cli: 'test co-change',
       },
       {
-        plain: 'テストだけを変えた変更',
+        plain: '本番コードと別にテストを変えた件数',
         site: '単独テスト変更',
-        counts:
-          '本番のコードを変えずに、テストのファイルを変えたコミットの件数です。機能とテストを別のコミットに分ける人は、テスト併修率が0%でも、ここに件数が出ます。',
+        counts: `${standaloneTestDefinition}実装とテストを別のコミットに分けていれば、テスト併修率が0%でもここに件数が出ます。`,
         cannotTell: 'どの機能のためのテストかは分かりません。面談で本人に聞いてください。',
         cli: 'test_only',
       },

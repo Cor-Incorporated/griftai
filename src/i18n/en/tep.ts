@@ -34,6 +34,10 @@ interface GroupText {
   observations: ObservationText[];
 }
 
+export const cochangeCountNote = `If fewer than ${tepFacts.minCount} commits changed production code, the grift me summary shows counts and omits the test co-change rate.`;
+export const standaloneTestDefinition =
+  'Grift counts commits that changed tests without changing production code. These can also include changes to documentation or configuration files.';
+
 const groupTexts: Record<string, GroupText> = {
   who: {
     question: 'Whose change it was',
@@ -85,15 +89,14 @@ const groupTexts: Record<string, GroupText> = {
         plain: 'Share of changes that also touched tests',
         site: 'test co-change',
         counts:
-          'Of the commits that changed production code (anything other than tests and docs), the share in which the same commit also changed tests.',
+          'Among commits that changed production code, this is the share that also changed tests. Grift identifies tests, documentation and configuration files by name and path. It treats the remaining files as production code.',
         cannotTell:
-          'It does not tell you whether the tests passed, or the quality of the tests or the code. It is naturally low in work that does not assume tests, such as work centered on documents or design.',
+          'The rate cannot tell you whether the tests passed or how good the tests or code were. Work focused on documentation or design may have too few production changes to report a rate.',
       },
       {
-        plain: 'Changes that touched only tests',
-        site: 'test-only changes',
-        counts:
-          'The number of commits that changed test files without changing production code. For people who put features and tests in separate commits, the count appears here even if test co-change is 0%.',
+        plain: 'Test changes made separately from production code',
+        site: 'standalone test changes',
+        counts: `${standaloneTestDefinition} If you commit features and tests separately, this count can be positive even when test co-change is 0%.`,
         cannotTell:
           'It does not tell you which feature a test is for. Ask the person in the interview.',
       },
@@ -101,7 +104,7 @@ const groupTexts: Record<string, GroupText> = {
         plain: 'How tests are added',
         site: 'verification profile',
         counts:
-          'This shows the share of commits that touched tests (a reference value: out of all changes, including test-only changes, so the denominator differs from test co-change), the types of tests (unit, integration, E2E, contract), and the share of bug fixes (fix and revert) that also changed tests.',
+          'Grift counts the share of all commits that changed tests, including standalone test changes. This uses a different denominator from test co-change. Grift also lists the types of tests (unit, integration, E2E, contract) and the share of fixes and reverts that also changed tests.',
         cannotTell: 'It does not tell you whether the person is suited to a testing (QA) role.',
       },
     ],

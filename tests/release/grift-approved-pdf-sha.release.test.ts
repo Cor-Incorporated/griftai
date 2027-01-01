@@ -3,9 +3,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-/** 顧客向け原本（2026-12-28 の版・約 15MB・Canva DAHdlFbOzLs。代表の写真を差し替えた版）。リポには含めない。 */
+/** 顧客向け原本（2026-12-29 時点の Grift CLI v1.1.2・約 6MB。公開前に承認原本と照合）。リポには含めない。 */
 export const APPROVED_GRIFT_CUSTOMER_PDF_SHA256 =
-  'b223c286986b2584c13a97b1b9ebe72f5ae5f2b87d96af3b99ccb497ad65bf84';
+  '1593705d2e46375bd7131dca6d8d3fe3bc8f11bc06d04ce5a1dc0b34f0876c68';
 
 export const APPROVED_NAMED_ORIGINAL_FILENAME = 'grift-cli-overview-approved.pdf';
 

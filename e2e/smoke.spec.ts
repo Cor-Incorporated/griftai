@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { cliKeyNames, keyNamePattern } from '../scripts/lib/cli-key-names.mjs';
+import { griftCliDeck } from '../src/config/documents';
 import { griftCli } from '../src/config/site';
 import { keepTogetherClass } from '../src/lib/nowrap-pins';
 import { tepComparisons, tepTerms } from '../src/config/tep';
@@ -232,7 +233,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(sample).toContainText('サンプルリポジトリの実行結果');
     await expect(sample).toContainText(griftCli.sampleNote);
     await expect(sample).toContainText('本人が名乗ったIDに同意の記録がある場合に限ります');
-    await expect(sample).toContainText(/本人の変更\s*58\s*件\s*／\s*検出58件/);
+    await expect(sample).toContainText(/本人の変更\s*58\s*件\s*／\s*検出60件/);
     for (const value of ['サーバー側 28件', 'テスト 23件', '文書 7件', '23か月すべて']) {
       await expect(sample).toContainText(value);
     }
@@ -260,7 +261,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     for (const value of [
       '無償',
       '個別にご案内',
-      '営業向け画面は準備中',
+      '営業・採用向け画面は準備中',
       'テスト導入を相談する',
       '資料をダウンロード',
     ]) {
@@ -271,7 +272,7 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     await expect(example).toBeInViewport({ ratio: 1 });
     await expect(hero.locator('a').first()).toHaveAttribute('href', '#product-demo');
     expect((await example.boundingBox())!.y).toBeLessThan((await deck.boundingBox())!.y);
-    await expect(deck).toHaveAccessibleDescription(/2026年12月28日.*最新版（導入検討企業向け）/);
+    await expect(deck).toHaveAccessibleDescription(griftCliDeck.note);
     await expect(hero.locator('#deck-note')).toBeVisible();
     await expect(hero.locator('#deck-note')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#pricing')).toContainText('人材紹介会社、SES企業、自社開発企業');
@@ -424,8 +425,58 @@ test.describe('Grift CLI positioning (2026-10)', () => {
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText(griftCli.releaseNote);
     await expect(pricing).not.toContainText('alpha');
-    await expect(page.locator('#product-demo')).toContainText('サンプルリポジトリで実行した結果');
+    await expect(page.locator('#product-demo')).toContainText(griftCli.sampleNote);
   });
+
+  for (const path of ['/', '/en/']) {
+    test(`home pairs test counts and explores all four CLI options at ${path}`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const sample = page.locator('#product-demo');
+      await expect(sample.locator('dd')).toHaveText([/0\s*\/\s*28/, /23/]);
+      const [first, second] = await sample
+        .locator('dd')
+        .evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
+      expect(first).toBe(second);
+      await expect(sample.locator('h2')).toContainText(/[?？]/);
+      const prefix = path === '/' ? '' : '/en';
+      await expect(page.locator(`#problem a[href^="${prefix}/column/story-"]`)).toHaveCount(5);
+      await page.locator('#cli-detail summary').click();
+      const demo = page.locator('#cli-output');
+      await expect(demo.locator(`a[href="${prefix}/faq/#windows"]`)).toBeVisible();
+      for (const key of [
+        'installCommand',
+        'firstRunCommand',
+        'tryCommand',
+        'multiRepoCommand',
+        'verifyCommand',
+      ] as const) {
+        await expect(demo).toContainText(griftCli[key]);
+      }
+      await expect(demo.locator('input[type="radio"]')).toHaveCount(4);
+      await expect(demo.getByTestId('fact-sheets')).toBeVisible();
+      await expect(demo.getByTestId('output-viewpoints')).toBeVisible();
+      await demo.locator('input[value="2"]').check();
+      await expect(demo.getByTestId('fact-sheets')).toBeHidden();
+      const table = demo.getByTestId('project-comparison');
+      await expect(table).toBeVisible();
+      await expect(table.locator('dt')).toHaveCount(11);
+      await expect(table.locator('dd')).toHaveCount(11);
+      await expect(table).toContainText('58 / 81');
+      await expect(demo.getByText(griftCli.outputCommand, { exact: true })).toBeVisible();
+      await expect(demo.getByText(griftCli.csvCommand, { exact: true })).toBeVisible();
+      await demo.locator('input[value="3"]').check();
+      await expect(table).toBeHidden();
+      await expect(demo.getByText(griftCli.dryRunCommand, { exact: true })).toBeVisible();
+      await expect(demo.getByTestId('privacy-checks').locator('li')).toHaveCount(5);
+      await demo.locator('input[value="4"]').check();
+      await expect(demo.getByTestId('privacy-checks')).toBeHidden();
+      await expect(demo.getByText(griftCli.fullCommand, { exact: true })).toBeVisible();
+      await expect(demo.locator('#cli-results h4:visible')).toHaveCount(4);
+      await expect(demo.locator('#cli-results dl[aria-label]:visible dt')).toHaveCount(7);
+    });
+  }
 
   // 2026-12-09: 幅 375 で「出力の例」の表が横に切れて読めなかった。
   // 幅ごとに、9 項目がどの並びで出るか（縦に積む・左右に並べる）と、割れてはいけない塊を確かめる。
@@ -467,6 +518,7 @@ test.describe('Grift CLI positioning (2026-10)', () => {
       });
 
       await page.locator('#cli-detail summary').click();
+      await page.locator('#cli-output input[value="4"]').check();
       const demo = page.locator('#cli-output');
       const list = demo.locator('dl[aria-label="grift me の実行結果の表"]');
       await expect(list).toBeVisible();

@@ -5,6 +5,7 @@
  * scripts/i18n/grift-terms.mjs（検査値 = observed values など）にそろえる。
  */
 import {
+  disclosureTerms,
   formatValidationPercentage,
   patternFacts,
   tepAlignmentTools,
@@ -59,7 +60,7 @@ const groupTexts: Record<string, GroupText> = {
       {
         plain: 'Size of a single change',
         site: 'change size',
-        counts: `The number of lines and files changed in each commit is counted, and the middle value (median) of each is shown. For lines, the spread of the middle half (IQR, interquartile range) is added. If fewer than ${tepFacts.minCount} commits were counted, no median is shown.`,
+        counts: `The number of lines and files changed in each commit is counted, and the middle value (median) of each is shown. The interquartile range (IQR) shows how far the middle half of the values spread for both measures. If fewer than ${tepFacts.minCount} commits were counted, no median is shown.`,
         cannotTell:
           'It does not tell you how hard the work was or how good it was. It also changes with how the team works, such as whether changes are split up or combined into one.',
       },
@@ -126,21 +127,21 @@ const groupTexts: Record<string, GroupText> = {
     ],
   },
   rework: {
-    question: 'Whether it was fixed soon after',
+    question: 'When the same file was edited again',
     note: 'A record of tendency. It is not used for pass or fail.',
     observations: [
       {
-        plain: 'Reworked by a fix',
-        site: 'corrective rework',
+        plain: 'Changes marked as fixes or reverts',
+        site: `fixes within ${tepFacts.reworkWindowDays} days`,
         counts: `The share of commits that changed a file touched within the previous ${tepFacts.reworkWindowDays} days again, with a subject line such as a fix or a revert.`,
         cannotTell:
           'It is not the number of bugs or a measure of quality. It depends on how subject lines are written, so it is not used to compare people or to decide pass or fail.',
       },
       {
         plain: 'Returning to the same file',
-        site: 'path retouch',
+        site: 'repeat edits',
         counts: `The share of commits that touched the same production file again within ${tepFacts.reworkWindowDays} days.`,
-        cannotTell: 'It is not a count of rework or defects.',
+        cannotTell: 'This cannot tell you why the file changed or how many bugs there were.',
       },
     ],
   },
@@ -158,9 +159,9 @@ const groupTexts: Record<string, GroupText> = {
   },
   patterns: {
     question: 'What tendencies appear in how the work was done',
-    note: 'Shown by grift me. Not used for pass or fail.',
+    note: 'Grift labels observations as [Composite observation] for a combination of measures, [Single observation] for one measure, or [Cross-project observation] for several repositories.',
     limit:
-      'These do not evaluate ability or role. Each tendency comes with its evidence, statistical confidence, criteria and points to confirm. Statistical confidence is “low” when fewer than 100 items were counted and “medium” when there were 100 or more. One person may show several tendencies or none.',
+      'These do not evaluate ability or role. Read the evidence, confidence level, thresholds and interview topics together. Where applicable, the report includes counts from the past year. Statistical confidence is “low” when fewer than 100 items were counted and “medium” when there were 100 or more. One person may show several tendencies or none.',
     observations: [
       {
         plain: 'Changing an area together with its tests',
@@ -242,7 +243,7 @@ const comparisonSummary =
   'one of five results: overlap, outside the range, zero, not observed or not required';
 
 const reportOpening = {
-  body: "The reports from grift me and grift actor describe, in short sentences, how the work was done as far as the record shows. They cover the parts that were changed, the pace of changes, how tests were added and how the person was involved, with counts and periods. They then state what this record does not show, and list what to ask in the interview as points to confirm. Tendencies and hypotheses about the person's traits are not written as prose. They are shown as evidence, statistical confidence, criteria and points to confirm. grift project describes how work is done in the role's repository under the same rules, without individual numbers or how each person was involved. grift align adds points to confirm to the comparison between requirements and record. The sentences and points are chosen from the numbers using a published decision table, without AI. They are not included in the data used for verification (JSON), so what grift verify can check is the numbers behind the sentences. ",
+  body: "grift me summarizes work areas and test counts. When a pattern meets a fixed threshold, you can read the evidence, statistical confidence and topics for interviews or reflection. grift actor explains the pace of changes and how tests were added, with counts and dates. It then lists what the record cannot show and what to ask in the interview. grift project describes how work is done in the role's repository under the same rules, without individual numbers or how each person was involved. grift align adds points to confirm to the comparison between requirements and record. The sentences and points are chosen from the numbers using a published decision table, without AI. They are not included in the data used for verification (JSON), so what grift verify can check is the numbers behind the sentences. ",
   consent:
     'Sentences and points about a person are shown only when there is a record of consent for the ID the person claimed. Otherwise, one sentence explains why they are not shown. Lists that cover several people at once contain no such sentences.',
   alignQuestions:
@@ -292,6 +293,27 @@ const terms: readonly TepTerm[] = [
   ),
   ...alignmentTools.map(({ plain, site, cli, cliNote }) => ({ plain, site, cli, cliNote })),
   {
+    plain: 'Topics for an interview or a personal review',
+    site: 'points to confirm',
+    cli: disclosureTerms.viewpoints.cli,
+    cliNote: 'menu option [1]',
+  },
+  {
+    plain: 'Items the person chose to leave out',
+    site: 'withheld',
+    cli: disclosureTerms.withheld.cli,
+  },
+  {
+    plain: 'Aggregate values volunteered by the person',
+    site: 'anonymous statistics',
+    cli: disclosureTerms.contribution.cli,
+  },
+  {
+    plain: 'Whether the result matches the person’s experience',
+    site: 'optional feedback',
+    cli: disclosureTerms.feedback.cli,
+  },
+  {
     plain: 'What could not be counted',
     site: 'not observed',
     cli: mustFind(tepComparisons[3], 'not observed').cli,
@@ -316,8 +338,8 @@ const auditText =
   'These are our own internal measurements and have not been audited by a third party.';
 
 const validationText = {
-  card: `We ran Grift on ${repoCount} public repositories of different kinds (${groupList}), and ${failureCount} failed to process. We set the passing threshold before measuring and did not lower it after seeing the results. ${medians} Comparing ${aCount} repositories from each group for which a rate could be calculated, we could tell the two groups apart. The difference from the group that relied heavily on AI did not reach the threshold, and we publish that result as it is. ${patternText} ${auditText}`,
-  faq: `We validated the metrics on ${repoCount} public repositories and publish on GitHub both the comparisons that could be told apart and those that could not yet. The breakdown is ${groupList}, and ${failureCount} failed to process. We set the passing threshold before measuring and did not lower it after seeing the results. ${medians} Comparing ${aCount} repositories from each group for which a rate could be calculated, the size of the difference (Cliff's δ) was ${cliffsDelta.toFixed(2)}, and we could tell them apart. The difference from the group that relied heavily on AI did not reach the threshold, so we cannot tell those apart. ${patternText} ${auditText}`,
+  card: `We ran Grift on ${repoCount} public repositories of different kinds (${groupList}), and ${failureCount} failed to process. We could calculate test co-change for ${validationFacts.testCochangeCount} repositories. ${medians} Comparing ${aCount} repositories from each group for which a rate could be calculated, we could tell the two groups apart. The difference from the group that relied heavily on AI did not reach the threshold, and we publish that result as it is. ${patternText} ${auditText}`,
+  faq: `We validated the metrics on ${repoCount} public repositories and publish on GitHub both the comparisons that could be told apart and those that could not yet. The breakdown is ${groupList}, and ${failureCount} failed to process. We could calculate test co-change for ${validationFacts.testCochangeCount} repositories. ${medians} Comparing ${aCount} repositories from each group for which a rate could be calculated, the size of the difference (Cliff's δ) was ${cliffsDelta.toFixed(2)}, and we could tell them apart. The ${tested.aVsC.cCount} repositories that relied heavily on AI had a median of ${formatValidationPercentage(tested.aVsC.cMedian)}. Their difference from the established testing group (δ = ${tested.aVsC.cliffsDelta}) fell short of our pre-set threshold. Test co-change alone cannot distinguish those groups. ${patternText} ${auditText}`,
 };
 
 export const tepEn = {

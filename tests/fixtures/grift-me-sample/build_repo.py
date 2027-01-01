@@ -1,11 +1,17 @@
 """トップの「出力の例」の元になる、架空のリポジトリ my-app を作る（人・メール・中身はすべて架空）。
 
 使い方（版を上げたら作り直し、me.md.txt とトップの見本を合わせる）:
+  grift --version
   python3 -I tests/fixtures/grift-me-sample/build_repo.py /tmp/my-app
   cd /tmp/my-app
   grift me --email hanako@example.com --yes --save-identity ../me-identity.toml --format both --out ../me
   grift verify ../me/me.json --repo . --identity ../me-identity.toml
-できた ../me/me.md を me.md.txt に写す。乱数の種と日付を固定しているので、同じ履歴になる。
+  grift me --email hanako@example.com
+  grift output --email hanako@example.com --yes --save
+  grift output --email hanako@example.com --yes --format csv --save
+../me/me.md と grift-projects.md・grift-projects.csv を各ファイル名に .txt を付けて写す。
+対話端末では yes のあと、見出しから [4] の行までを me.tty.txt に写し、q で閉じる。
+乱数の種と日付を固定しているので、同じ履歴になる。
 """
 
 import datetime as dt
@@ -25,7 +31,7 @@ def git(*args: str, **env: str) -> None:
     subprocess.run(
         ["git", "-C", str(repo), "-c", "commit.gpgsign=false", *args],
         check=True,
-        env={**os.environ, **env},
+        env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, **env},
         stdout=subprocess.DEVNULL,
     )
 
@@ -83,3 +89,17 @@ for n, (day, name, email, kind, total, file_count) in enumerate(events):
         GIT_AUTHOR_DATE=stamp,
         GIT_COMMITTER_DATE=stamp,
     )
+
+# 比較表の読み方を示すため、本人の空コミットと、その取り込みを1件ずつ含める。
+example_author = {
+    "GIT_AUTHOR_NAME": hanako[0],
+    "GIT_AUTHOR_EMAIL": hanako[1],
+    "GIT_COMMITTER_NAME": hanako[0],
+    "GIT_COMMITTER_EMAIL": hanako[1],
+    "GIT_AUTHOR_DATE": "2025-11-12T18:00:00+00:00",
+    "GIT_COMMITTER_DATE": "2025-11-12T18:00:00+00:00",
+}
+git("checkout", "--quiet", "-b", "example")
+git("commit", "--allow-empty", "-m", "ci: trigger checks", **example_author)
+git("checkout", "--quiet", "main")
+git("merge", "--no-ff", "example", "-m", "Merge example", **example_author)

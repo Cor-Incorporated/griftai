@@ -109,10 +109,10 @@ const salesSteps = [
 ];
 
 const engineerSteps = [
-  `${griftCli.installCommand} でインストールし、リポジトリの中で ${griftCli.firstRunCommand} を実行します。数えるメールと件数が画面に出るので、自分のものなら yes と入力して、同意を記録します。すると、担った領域・テストの添え方・変更粒度・見られる傾向と、面談で確認したいことをまとめた確認観点が、本人向けの1枚として出ます。複数のリポジトリを振り返るときは、grift me のあとに場所を並べます。`,
-  '出てきた数字が自分の経験と合っているかを確かめてください。数字だけでは誤解されそうなところや違和感があれば、GitHubのIssuesで教えてください。',
-  '共有するかどうか、どのリポジトリを出すかは自分で決められます。非公開のリポジトリでも、集計した値だけを渡せます。コードを相手に見せる必要はありません。',
-  `${griftCli.verification}「未観測」は数えられなかったという意味です。非公開の仕事やgitに残らない期間の実績は分かりません。`,
+  `${griftCli.installCommand} でインストールし、リポジトリで ${griftCli.firstRunCommand} を実行します。画面のメールアドレスと件数が自分の記録と合っていたら、yes と入力して同意します。`,
+  `${griftCli.menu}最初から全文を見るときは ${griftCli.fullCommand} を使います。`,
+  `複数のリポジトリは ${griftCli.multiRepoCommand} のように親フォルダを指定します。比較表は ${griftCli.outputCommand} で保存します。共有するかどうかは本人が決めます。`,
+  `${griftCli.verification}「未観測」には、記録から読み取れない仕事や本人が開示しなかった項目も含みます。`,
 ];
 
 const nextReads = [

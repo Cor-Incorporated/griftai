@@ -16,20 +16,21 @@ const { version } = griftCli;
 
 export const griftCliEn: { [K in keyof typeof griftCli]: string } = {
   ...griftCli,
-  releaseNote: `v${version} (released on December 27, 2026) is the stable release. If you install without a version, you get this one. The report is written mainly in Japanese.`,
-  sampleNote: `This is the result of running v${version} on a sample repository. The output is translated from Japanese.`,
+  releaseNote: `Grift CLI v${version} was released on December 29, 2026. The report is mainly in Japanese.`,
+  sampleNote: `This is the result of running v${version} on a fictional repository. The output is translated from Japanese.`,
   measurement:
     'No AI (LLM) is used in measurement. With the same input range and commits, Grift CLI version, metric definitions and settings, the numbers come out the same. ',
   verification:
-    "You can verify the numbers in a report with grift verify. It does not verify the interview text or the person's ability. ",
+    "With the original Git history and the person's identity file, grift verify can recompute the numbers in their JSON report. It cannot verify the text, someone's ability or who they are. ",
   dataHandling:
-    'Ordinary measurement runs on your own computer, and results are never sent to Cor.Inc. automatically. Some operations do go online when you ask for them, such as fetching data from a public repository. ',
+    'Ordinary measurement runs on your computer. Grift sends no data to Cor.Inc. automatically. It connects to the network only for actions you request, such as fetching public data or submitting statistics. ',
+  menu: 'After you confirm consent in an interactive terminal, you get a summary of about 15 lines. Choose [1] for evidence and interview topics, [2] to view or save the comparison as Markdown, CSV or JSON, [3] to preview or volunteer anonymous statistics, or [4] for the full report. Options [1], [2] and [4] reuse the results. Option [3] runs a separate analysis of the repository you choose. ',
   anonymize:
-    'Add --anonymize to grift me or grift repo, and repository names, author names and the names of dependencies outside the list of major public packages are replaced with serial numbers or counts. This applies to both the report for reading (Markdown) and the data for verification (JSON), and the result can still be verified with grift verify. ',
+    'Add --anonymize to grift me or grift repo to replace repository and author names with numbered IDs and mask remote URLs. Dependencies outside the list of major public packages appear as counts only. This applies to Markdown and JSON. You can still verify the anonymized JSON. ',
   disclosure:
-    'With --disclosure-level you can choose how much to include: minimal, standard or full. If you do not specify it, the level is full and everything is included. For items you decide to leave out, the value is removed from the JSON as well and replaced with “not observed,” with the reason that it is outside the disclosed range. ',
+    'Choose minimal, standard or full with --disclosure-level. The default is full. Grift omits withheld items from Markdown and replaces their values in JSON with “not observed”, giving the disclosure level as the reason. ',
   contributeDryRun:
-    'grift contribute is the command for submitting measurement results as data for validation. With --dry-run, it shows on screen the full content to be submitted and the result of checking that it contains no code, file paths, email addresses, repository names or author names. Nothing is written to a file or sent. ',
+    'Run grift contribute --dry-run to preview anonymous statistics without preparing a report. Metric values appear in bands of ten percentage points for rates and in ranges such as 5–19 for counts. The number of people and the number of commits in the population remain exact. Five checks look for code, file paths, raw email addresses, actual repository names and URLs, and author names. This command saves and sends nothing. You can choose whether to contribute and whether to answer one optional three-choice question about how well the result matches your experience. ',
   pythonRequires: '3.11 or later',
   norms: griftCli.norms.replace('/docs/', '/docs/en/'),
   metricsGuide: griftCli.metricsGuide.replace('/docs/', '/docs/en/'),

@@ -120,10 +120,10 @@ const salesSteps = [
 ];
 
 const engineerSteps = [
-  `Install it with ${griftCli.installCommand}, then run ${griftCli.firstRunCommand} inside a repository. The email addresses to be counted and the number of commits appear on screen. If they are yours, type yes to record your consent. You then get one page for yourself: the areas you handled, how you add tests, the size of your changes, tendencies that appear, and points to confirm in an interview. To look back over several repositories, list their locations after grift me.`,
-  'Check whether the numbers match your own experience. If the numbers alone could be misread, or something looks off, tell us in GitHub Issues.',
-  'You decide whether to share, and which repositories to include. Even for a private repository, you can hand over only the aggregated values. You do not have to show anyone your code.',
-  `${griftCli.verification}“Not observed” means it could not be counted. The report says nothing about private work or about periods that are not in git.`,
+  `Install with ${griftCli.installCommand} and run ${griftCli.firstRunCommand} inside your repository. Check that the email addresses and counts match your work, then type yes to consent.`,
+  `${griftCli.menu}Use ${griftCli.fullCommand} to go straight to the full report.`,
+  `Pass a parent folder, as in ${griftCli.multiRepoCommand}, to include several repositories. Save the comparison with ${griftCli.outputCommand}. You decide whether to share it.`,
+  `${griftCli.verification}“Not observed” can mean that the work is missing from the record or that the person chose to withhold an item.`,
 ];
 
 export const tepPage: typeof tepPageJa = {

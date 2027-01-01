@@ -141,7 +141,7 @@ test.describe('Text resize', () => {
   }
 
   for (const { path, label, role = 'heading' } of [
-    { path: '/', label: /経歴書だけでは分からない/ },
+    { path: '/', label: /推薦理由が書けない/ },
     { path: '/tep/', label: '使い方' },
     { path: '/pricing/', label: 'テスト導入を相談する', role: 'link' as const },
     { path: '/contact/', label: /電話.*で相談する/, role: 'link' as const },

@@ -15,7 +15,7 @@ export const name = import.meta.env?.SITE_NAME || 'Grift';
 /** Site description for SEO and meta tags */
 export const description =
   import.meta.env?.SITE_DESCRIPTION ||
-  'Griftは、エンジニアのGit履歴から変更の件数や期間などの「確かめられる事実」を取り出すOSSのツールです。人材紹介会社・SESの営業や自社開発企業の採用担当は、本人が共有した記録をもとに面談で確認したいことを整理できます。点数や順位は付けません。';
+  'Griftは、エンジニアのGit履歴から変更の件数や期間などの「確かめられる事実」を取り出すOSSのツールです。人材紹介会社・SESの営業や自社開発企業の採用担当は、本人が選んで共有した記録をもとに面談で質問し、確かめた経験を推薦文に添えられます。点数や順位は付けません。';
 
 /** Production URL of your site (used for sitemap, RSS, canonical URLs) */
 export const url = import.meta.env?.SITE_URL || 'https://griftai.org';

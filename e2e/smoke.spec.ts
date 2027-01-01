@@ -214,6 +214,9 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
     const viewportHeight = page.viewportSize()?.height ?? 0;
     const hero = page.locator('#hero');
     await expect(hero.getByText(/人材紹介会社・SESの営業や自社の採用担当/)).toBeVisible();
+    await expect(hero.locator('h1')).toContainText('推薦理由が書けない');
+    await expect(hero).toContainText(/候補者がGriftで.*集計し、共有する記録を選びます/);
+    await expect(hero).toContainText(/テストの変更件数.*不具合.*本人の工夫を推薦文に/);
     for (const locator of [
       hero.locator('a[href*="intent=grift-team-beta"]'),
       hero.locator('a[href="/materials/"]'),
@@ -223,6 +226,17 @@ test.describe('First view for agency sales and in-house hiring teams (2026-10-26
       expect(box, 'CTA is rendered').not.toBeNull();
       expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(viewportHeight);
     }
+  });
+
+  test('the English introduction explains how a candidate can inform a referral', async ({
+    page,
+  }) => {
+    await page.goto('/en/');
+    const hero = page.locator('#hero');
+    await expect(hero).toContainText('For staffing and in-house hiring teams');
+    await expect(hero).toContainText(/Candidates run Grift.*choose what to share/);
+    await expect(hero).toContainText(/test changes.*ask what bug.*their answer in your referral/);
+    await expect(hero).toContainText('Recruiter interface in development');
   });
 
   test('the report is beside the hero and CLI commands are optional', async ({ page }) => {

@@ -8,7 +8,7 @@ import { griftCliDeck, griftCliDeckEn } from '@/config/documents';
 import { griftArticles, griftCli } from '@/config/site';
 
 export const description =
-  "Grift is an open-source tool that extracts verifiable facts, such as the number and period of changes, from an engineer's git history. Staffing and SES sales teams and in-house recruiters use the records a person chooses to share to decide what to ask in interviews. It gives no scores or rankings.";
+  "Grift is an open-source tool that counts changes in an engineer's Git history. Recruiting teams can use what candidates choose to share to ask about their work and explain a referral. Grift gives no scores or rankings.";
 
 export const author = 'Cor.Inc.';
 

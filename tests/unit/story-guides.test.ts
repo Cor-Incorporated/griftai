@@ -10,6 +10,27 @@ function story(slug: string, locale: 'ja' | 'en' = 'ja') {
 }
 
 describe('推薦・採用コラムの計測範囲と開示', () => {
+  it('架空の人物を実話の匿名事例と取り違えない', () => {
+    for (const slug of [
+      'ai-activity',
+      'inhouse-hiring-interview',
+      'java-5-years',
+      'recommendation-reason',
+      'score-cutoff',
+    ]) {
+      expect(story(slug)).not.toMatch(/仮名|実名を伏せ/);
+    }
+  });
+
+  it('テストの件数からは修正理由や仕事の速さを断定しない', () => {
+    expect(story('ai-activity')).toContain('本番コードを変えずにテストを直した');
+    expect(story('ai-activity', 'en')).toContain('changed tests without changing production code');
+    for (const slug of ['recommendation-reason', 'inhouse-hiring-interview']) {
+      expect(story(slug)).toContain('どの修正にどのテストが対応するかは、件数だけでは分かりません');
+    }
+    expect(story('ai-activity')).toContain('仕事の速さは判断できません');
+  });
+
   it('同じコミットの件数と別のテスト変更を切り分ける', () => {
     const sample = readFileSync(
       new URL('../fixtures/grift-me-sample/me.tty.txt', import.meta.url),

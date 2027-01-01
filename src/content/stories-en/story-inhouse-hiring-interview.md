@@ -12,7 +12,9 @@ publishedDate: 2027-01-01
 
 “Do you write tests?” had produced four yeses in a row. Sam left a message for Elise in Sydney before going home.
 
-One applicant had chosen to share part of a Grift CLI summary for a personal project. The applicant had selected `[1]` in the interactive menu to read the reasons behind an observation and the suggested interview topics. In a separate note, the applicant explained that they had added a test after fixing a date picker.
+One applicant had chosen to share part of a Grift CLI summary for a personal project. The applicant had selected `[1]` in the interactive menu to read the reasons behind an observation and the suggested interview topics.
+
+In a separate note, the applicant explained that they had added a test after fixing a date picker.
 
 Sam asked Elise, “What would you want to know about that gap?”
 
@@ -27,6 +29,6 @@ The applicant described changing the phone’s time zone and reopening the calen
 
 ## The next call
 
-The next applicant had no code they could share. Sam used a sample calendar from the interview pack and asked the same two questions.
+The next applicant had no code to share. Sam used a sample calendar from the interview pack and asked the same two questions.
 
 Both candidates could explain how they decided what to test. The team made clear in every invitation that a Git record was optional and that declining to share one would have no effect on the hiring decision.

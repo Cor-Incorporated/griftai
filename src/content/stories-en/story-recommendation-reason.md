@@ -14,13 +14,13 @@ Priya had written “led the checkout redesign” in her referral. She called An
 
 “I worked on retries,” Ana said. “The checkout team had eight people. I’d hate to take credit for the whole thing.”
 
-The client needed someone who could maintain the payments service when customers pressed Pay twice. That made retries worth a paragraph.
+The client needed someone who could maintain the payments service when customers pressed Pay twice. Priya needed to explain how Ana had worked on retries.
 
 ## What Ana agreed to share
 
 The store’s code was private. Ana had also built a small public booking service with a friend. She ran `grift me` on that project locally, read the summary and picked out a few details Priya could pass on.
 
-The summary showed changes to server code and separate commits for tests. It couldn’t tell Priya who had decided how the store should handle retries. Priya asked which change Ana remembered best.
+The summary showed changes to server code and separate commits for tests on the booking service. It couldn’t tell Priya who had decided how the store should handle retries. Priya asked which change Ana remembered best.
 
 > I sent the same booking twice and checked that the second request got the original reservation number. My friend wrote the mobile app.
 

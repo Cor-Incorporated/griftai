@@ -21,11 +21,13 @@ uv tool install grift-cli
 grift me
 ```
 
-After Ken confirmed which changes to count, the summary showed how often he changed tests alongside production code. It also counted commits that changed tests without changing production code. In the interactive menu, Ken chose `[2]` and then `[s]` to check the dates in the project table. He went back to Git and found the test he had added the evening before the fix.
+After Ken confirmed which changes to count, the summary showed how often he changed tests alongside production code. It also counted commits that changed tests without changing production code. In the interactive menu, Ken chose `[2]` and then `[s]` to check the dates in the project table.
+
+Ken went back to Git and found the test he had added the evening before the fix.
 
 ## Two lines on an English résumé
 
-Ken kept his job history under Employment. Under Personal projects, he wrote the two lines he wanted the interviewer to read.
+Ken put his job history under Employment. He wrote two lines under Personal projects.
 
 > Built a Java importer for my household budget. Added a test that imports the same statement twice and checks that each payment appears only once.
 
